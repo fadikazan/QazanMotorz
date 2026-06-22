@@ -1,0 +1,46 @@
+{
+  "nav": {
+    "home": "Home",
+    "inventory": "Inventory",
+    "financing": "Financing",
+    "about": "About",
+    "services": "Services",
+    "contact": "Contact",
+    "sell": "Sell Your Car",
+    "wholesale": "Wholesale"
+  },
+  "hero": {
+    "title": "Qazan Motors",
+    "subtitle": "Professional car dealership — cash, installment, brokerage & wholesale",
+    "browse": "Browse Inventory",
+    "calculate": "Calculate Payment"
+  },
+  "inventory": {
+    "title": "Car Inventory",
+    "filters": "Filters",
+    "noResults": "No matching cars found",
+    "monthlyFrom": "From",
+    "cashPrice": "Cash Price"
+  },
+  "car": {
+    "book": "Book Viewing",
+    "installment": "Apply for Installment",
+    "specs": "Specifications",
+    "mileage": "Mileage",
+    "fuel": "Fuel",
+    "transmission": "Transmission",
+    "year": "Year"
+  },
+  "financing": {
+    "title": "Financing Calculator",
+    "carValue": "Car Value",
+    "downPayment": "Down Payment",
+    "months": "Term (months)",
+    "calculate": "Calculate",
+    "monthlyInstallment": "Monthly Installment",
+    "totalCost": "Total Cost"
+  },
+  "footer": {
+    "rights": "All rights reserved — Qazan Motors"
+  }
+}

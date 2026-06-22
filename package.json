@@ -1,0 +1,28 @@
+{
+  "name": "qazan-motors",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "db:generate": "pnpm --filter @qazan/db generate",
+    "db:migrate": "pnpm --filter @qazan/db migrate:deploy",
+    "db:seed": "pnpm --filter @qazan/db seed",
+    "db:studio": "pnpm --filter @qazan/db studio",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "docker:seed": "docker compose exec api pnpm db:seed",
+    "test": "pnpm --filter @qazan/api test"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "nav": {
+    "home": "الرئيسية",
+    "inventory": "مخزون السيارات",
+    "financing": "التمويل",
+    "about": "من نحن",
+    "services": "خدماتنا",
+    "contact": "اتصل بنا",
+    "sell": "بيع سيارتك",
+    "wholesale": "الجملة"
+  },
+  "hero": {
+    "title": "Qazan Motors",
+    "subtitle": "معرض سيارات احترافي — كاش وتقسيط ووساطة وجملة",
+    "browse": "تصفّح المخزون",
+    "calculate": "احسب قسطك"
+  },
+  "inventory": {
+    "title": "مخزون السيارات",
+    "filters": "الفلاتر",
+    "noResults": "لا توجد سيارات مطابقة",
+    "monthlyFrom": "قسط من",
+    "cashPrice": "سعر الكاش"
+  },
+  "car": {
+    "book": "احجز معاينة",
+    "installment": "اطلب بالتقسيط",
+    "specs": "المواصفات",
+    "mileage": "الممشى",
+    "fuel": "الوقود",
+    "transmission": "ناقل الحركة",
+    "year": "سنة الصنع"
+  },
+  "financing": {
+    "title": "حاسبة التمويل",
+    "carValue": "قيمة السيارة",
+    "downPayment": "الدفعة الأولى",
+    "months": "مدة التمويل (شهر)",
+    "calculate": "احسب",
+    "monthlyInstallment": "القسط الشهري",
+    "totalCost": "إجمالي التكلفة"
+  },
+  "footer": {
+    "rights": "جميع الحقوق محفوظة — Qazan Motors"
+  }
+}

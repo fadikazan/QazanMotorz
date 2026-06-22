@@ -1,0 +1,1161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum CountryCode {
+  JO
+  EG
+  SY
+  IQ
+}
+
+enum CurrencyCode {
+  JOD
+  EGP
+  SYP
+  IQD
+}
+
+enum UserStatus {
+  active
+  suspended
+}
+
+enum RoleScope {
+  global
+  tenant
+  branch
+  self
+}
+
+enum CarStatus {
+  pending
+  available
+  reserved
+  sold
+  maintenance
+  hidden
+}
+
+enum FuelType {
+  petrol
+  diesel
+  hybrid
+  electric
+}
+
+enum TransmissionType {
+  auto
+  manual
+  cvt
+}
+
+enum BodyType {
+  sedan
+  suv
+  hatchback
+  coupe
+  pickup
+  van
+  other
+}
+
+enum CustomerSource {
+  website
+  whatsapp
+  phone
+  walk_in
+  referral
+  ad
+  wholesale
+  other
+}
+
+enum CustomerStatus {
+  lead
+  active
+  inactive
+  blacklisted
+}
+
+enum LeadStage {
+  new
+  contacted
+  qualified
+  offer
+  negotiation
+  won
+  lost
+}
+
+enum InteractionType {
+  call
+  message
+  meeting
+  visit
+  request
+  interest
+  offer
+}
+
+enum InteractionDirection {
+  in
+  out
+}
+
+enum FinancingRequestStatus {
+  draft
+  submitted
+  under_review
+  pre_approved
+  approved
+  rejected
+  cancelled
+}
+
+enum ContractType {
+  sale
+  installment
+  brokerage
+  listing
+  reservation
+}
+
+enum ContractStatus {
+  draft
+  pending
+  signed
+  active
+  completed
+  cancelled
+}
+
+enum InstallmentPlanStatus {
+  active
+  closed
+  defaulted
+}
+
+enum InstallmentStatus {
+  pending
+  paid
+  partial
+  overdue
+  rescheduled
+  waived
+}
+
+enum PaymentMethod {
+  cash
+  transfer
+  card
+  wallet
+}
+
+enum AppointmentStatus {
+  requested
+  confirmed
+  done
+  cancelled
+  no_show
+}
+
+enum NotificationChannel {
+  whatsapp
+  sms
+  email
+  push
+  inapp
+}
+
+enum NotificationStatus {
+  queued
+  sent
+  failed
+  read
+}
+
+enum TransactionType {
+  sale
+  down_payment
+  installment
+  expense
+  refund
+  wholesale
+  payout
+}
+
+enum TransactionDirection {
+  in
+  out
+}
+
+enum WholesaleDealerStatus {
+  pending
+  approved
+  suspended
+}
+
+enum WholesaleOrderStatus {
+  draft
+  submitted
+  quoted
+  approved
+  contracted
+  preparing
+  delivered
+  closed
+}
+
+// ─── Foundation ──────────────────────────────────────────────────────────────
+
+model Tenant {
+  id            String       @id @default(uuid()) @db.Uuid
+  name          String
+  slug          String       @unique
+  country       CountryCode
+  currency      CurrencyCode
+  localeDefault String       @default("ar") @map("locale_default")
+  timezone      String       @default("Asia/Amman")
+  settings      Json         @default("{}")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+  deletedAt     DateTime?    @map("deleted_at")
+
+  branches            Branch[]
+  users               User[]
+  roles               Role[]
+  employees           Employee[]
+  owners              Owner[]
+  cars                Car[]
+  customers           Customer[]
+  leads               Lead[]
+  financingPartners   FinancingPartner[]
+  financingRequests   FinancingRequest[]
+  contracts           Contract[]
+  contractTemplates   ContractTemplate[]
+  installmentPlans    InstallmentPlan[]
+  payments            Payment[]
+  appointments        Appointment[]
+  notifications       Notification[]
+  notificationTemplates NotificationTemplate[]
+  transactions        Transaction[]
+  expenses            Expense[]
+  wholesaleDealers    WholesaleDealer[]
+  wholesaleOrders     WholesaleOrder[]
+  priceLists          PriceList[]
+  auditLogs           AuditLog[]
+  settingsRecords     Setting[]
+  reportsCache        ReportsCache[]
+
+  @@map("tenants")
+}
+
+model Branch {
+  id        String    @id @default(uuid()) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  name      String
+  address   String?
+  phone     String?
+  isActive  Boolean   @default(true) @map("is_active")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  tenant      Tenant       @relation(fields: [tenantId], references: [id])
+  employees   Employee[]
+  cars        Car[]
+  userRoles   UserRole[]
+  appointments Appointment[]
+  expenses    Expense[]
+  transactions Transaction[]
+
+  @@index([tenantId])
+  @@map("branches")
+}
+
+model User {
+  id            String     @id @default(uuid()) @db.Uuid
+  tenantId      String?    @map("tenant_id") @db.Uuid
+  email         String
+  phone         String?
+  passwordHash  String     @map("password_hash")
+  fullName      String     @map("full_name")
+  status        UserStatus @default(active)
+  is2faEnabled  Boolean    @default(false) @map("is_2fa_enabled")
+  totpSecret    String?    @map("totp_secret")
+  lastLoginAt   DateTime?  @map("last_login_at")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+  deletedAt     DateTime?  @map("deleted_at")
+
+  tenant              Tenant?              @relation(fields: [tenantId], references: [id])
+  userRoles           UserRole[]
+  employee            Employee?
+  assignedLeads       Lead[]               @relation("AssignedLeads")
+  assignedCustomers   Customer[]           @relation("AssignedCustomers")
+  createdFinancing    FinancingRequest[]   @relation("CreatedFinancing")
+  createdContracts    Contract[]           @relation("CreatedContracts")
+  receivedPayments    Payment[]            @relation("ReceivedPayments")
+  assignedAppointments Appointment[]       @relation("AssignedAppointments")
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+  refreshTokens       RefreshToken[]
+  wholesaleDealer     WholesaleDealer?
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  tokenHash String   @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model Role {
+  id        String    @id @default(uuid()) @db.Uuid
+  tenantId  String?   @map("tenant_id") @db.Uuid
+  name      String
+  scope     RoleScope @default(tenant)
+  isSystem  Boolean   @default(false) @map("is_system")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  tenant          Tenant?          @relation(fields: [tenantId], references: [id])
+  rolePermissions RolePermission[]
+  userRoles       UserRole[]
+
+  @@unique([tenantId, name])
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(uuid()) @db.Uuid
+  key         String   @unique
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String @map("role_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  userId   String  @map("user_id") @db.Uuid
+  roleId   String  @map("role_id") @db.Uuid
+  branchId String? @map("branch_id") @db.Uuid
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role    @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  branch Branch? @relation(fields: [branchId], references: [id])
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model Employee {
+  id             String    @id @default(uuid()) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  userId         String    @unique @map("user_id") @db.Uuid
+  branchId       String    @map("branch_id") @db.Uuid
+  jobTitle       String?   @map("job_title")
+  hireDate       DateTime? @map("hire_date")
+  commissionRate Decimal?  @map("commission_rate") @db.Decimal(5, 2)
+  targetMonthly  Decimal?  @map("target_monthly") @db.Decimal(14, 2)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
+  branch Branch @relation(fields: [branchId], references: [id])
+
+  @@index([tenantId])
+  @@map("employees")
+}
+
+model Owner {
+  id         String    @id @default(uuid()) @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  fullName   String    @map("full_name")
+  nationalId String?   @map("national_id")
+  phone      String?
+  email      String?
+  payoutInfo String?   @map("payout_info")
+  notes      String?
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  deletedAt  DateTime? @map("deleted_at")
+
+  tenant    Tenant     @relation(fields: [tenantId], references: [id])
+  cars      Car[]
+  contracts Contract[]
+
+  @@index([tenantId])
+  @@map("owners")
+}
+
+// ─── Inventory ─────────────────────────────────────────────────────────────────
+
+model Make {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique
+  logo      String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  models Model[]
+  cars   Car[]
+
+  @@map("makes")
+}
+
+model Model {
+  id        String   @id @default(uuid()) @db.Uuid
+  makeId    String   @map("make_id") @db.Uuid
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  make  Make   @relation(fields: [makeId], references: [id])
+  trims Trim[]
+  cars  Car[]
+
+  @@unique([makeId, name])
+  @@map("models")
+}
+
+model Trim {
+  id        String   @id @default(uuid()) @db.Uuid
+  modelId   String   @map("model_id") @db.Uuid
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  model Model @relation(fields: [modelId], references: [id])
+  cars  Car[]
+
+  @@unique([modelId, name])
+  @@map("trims")
+}
+
+model Car {
+  id                  String           @id @default(uuid()) @db.Uuid
+  tenantId            String           @map("tenant_id") @db.Uuid
+  branchId            String           @map("branch_id") @db.Uuid
+  internalCode        String           @map("internal_code")
+  vin                 String?
+  plateNumber         String?          @map("plate_number")
+  makeId              String           @map("make_id") @db.Uuid
+  modelId             String           @map("model_id") @db.Uuid
+  trimId              String?          @map("trim_id") @db.Uuid
+  year                Int
+  colorExterior       String?          @map("color_exterior")
+  colorInterior       String?          @map("color_interior")
+  fuelType            FuelType         @map("fuel_type")
+  transmission        TransmissionType
+  engine              String?
+  mileage             Int              @default(0)
+  bodyType            BodyType         @default(sedan) @map("body_type")
+  status              CarStatus        @default(pending)
+  purchasePrice       Decimal?         @map("purchase_price") @db.Decimal(14, 2)
+  cashPrice           Decimal          @map("cash_price") @db.Decimal(14, 2)
+  installmentPrice    Decimal?         @map("installment_price") @db.Decimal(14, 2)
+  downPayment         Decimal?         @map("down_payment") @db.Decimal(14, 2)
+  monthlyInstallment  Decimal?         @map("monthly_installment") @db.Decimal(14, 2)
+  financingMonths     Int?             @map("financing_months")
+  fees                Decimal?         @db.Decimal(14, 2)
+  warranty            String?
+  currency            CurrencyCode
+  ownerId             String?          @map("owner_id") @db.Uuid
+  isWholesale         Boolean          @default(false) @map("is_wholesale")
+  internalNotes       String?          @map("internal_notes")
+  publishedAt         DateTime?        @map("published_at")
+  createdAt           DateTime         @default(now()) @map("created_at")
+  updatedAt           DateTime         @updatedAt @map("updated_at")
+  deletedAt           DateTime?        @map("deleted_at")
+
+  tenant            Tenant             @relation(fields: [tenantId], references: [id])
+  branch            Branch             @relation(fields: [branchId], references: [id])
+  make              Make               @relation(fields: [makeId], references: [id])
+  model             Model              @relation(fields: [modelId], references: [id])
+  trim              Trim?              @relation(fields: [trimId], references: [id])
+  owner             Owner?             @relation(fields: [ownerId], references: [id])
+  images            CarImage[]
+  videos            CarVideo[]
+  priceHistory      CarPriceHistory[]
+  leads             Lead[]
+  financingRequests FinancingRequest[]
+  contracts         Contract[]
+  appointments      Appointment[]
+  wholesaleItems    WholesaleOrderItem[]
+  priceListItems    PriceListItem[]
+
+  @@unique([tenantId, internalCode])
+  @@unique([vin])
+  @@index([tenantId, status, makeId, modelId, year])
+  @@map("cars")
+}
+
+model CarImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  carId     String   @map("car_id") @db.Uuid
+  url       String
+  sortOrder Int      @default(0) @map("sort_order")
+  isCover   Boolean  @default(false) @map("is_cover")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  car Car @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@index([carId])
+  @@map("car_images")
+}
+
+model CarVideo {
+  id        String   @id @default(uuid()) @db.Uuid
+  carId     String   @map("car_id") @db.Uuid
+  url       String
+  provider  String?
+  duration  Int?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  car Car @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@index([carId])
+  @@map("car_videos")
+}
+
+model CarPriceHistory {
+  id        String   @id @default(uuid()) @db.Uuid
+  carId     String   @map("car_id") @db.Uuid
+  field     String
+  oldValue  String?  @map("old_value")
+  newValue  String?  @map("new_value")
+  changedBy String?  @map("changed_by") @db.Uuid
+  changedAt DateTime @default(now()) @map("changed_at")
+
+  car Car @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@index([carId])
+  @@map("car_price_history")
+}
+
+// ─── CRM ───────────────────────────────────────────────────────────────────────
+
+model Customer {
+  id         String         @id @default(uuid()) @db.Uuid
+  tenantId   String         @map("tenant_id") @db.Uuid
+  fullName   String         @map("full_name")
+  nationalId String?        @map("national_id")
+  phone      String?
+  email      String?
+  address    String?
+  source     CustomerSource @default(website)
+  status     CustomerStatus @default(lead)
+  assignedTo String?        @map("assigned_to") @db.Uuid
+  userId     String?        @map("user_id") @db.Uuid
+  notes      String?
+  createdAt  DateTime       @default(now()) @map("created_at")
+  updatedAt  DateTime       @updatedAt @map("updated_at")
+  deletedAt  DateTime?      @map("deleted_at")
+
+  tenant              Tenant               @relation(fields: [tenantId], references: [id])
+  assignee            User?                @relation("AssignedCustomers", fields: [assignedTo], references: [id])
+  leads               Lead[]
+  interactions        Interaction[]
+  documents           CustomerDocument[]
+  financingRequests   FinancingRequest[]
+  contracts           Contract[]
+  appointments        Appointment[]
+  notifications       Notification[]
+
+  @@index([tenantId, assignedTo])
+  @@map("customers")
+}
+
+model Lead {
+  id             String    @id @default(uuid()) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  customerId     String    @map("customer_id") @db.Uuid
+  carId          String?   @map("car_id") @db.Uuid
+  assignedTo     String?   @map("assigned_to") @db.Uuid
+  stage          LeadStage @default(new)
+  source         CustomerSource @default(website)
+  expectedValue  Decimal?  @map("expected_value") @db.Decimal(14, 2)
+  lostReason     String?   @map("lost_reason")
+  nextFollowupAt DateTime? @map("next_followup_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id])
+  customer     Customer      @relation(fields: [customerId], references: [id])
+  car          Car?          @relation(fields: [carId], references: [id])
+  assignee     User?         @relation("AssignedLeads", fields: [assignedTo], references: [id])
+  interactions Interaction[]
+
+  @@index([tenantId, assignedTo, stage])
+  @@map("leads")
+}
+
+model Interaction {
+  id          String               @id @default(uuid()) @db.Uuid
+  leadId      String?              @map("lead_id") @db.Uuid
+  customerId  String               @map("customer_id") @db.Uuid
+  type        InteractionType
+  direction   InteractionDirection @default(out)
+  summary     String?
+  outcome     String?
+  occurredAt  DateTime             @map("occurred_at")
+  createdBy   String?              @map("created_by") @db.Uuid
+  createdAt   DateTime             @default(now()) @map("created_at")
+
+  lead     Lead?    @relation(fields: [leadId], references: [id])
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@index([customerId])
+  @@map("interactions")
+}
+
+model CustomerDocument {
+  id         String   @id @default(uuid()) @db.Uuid
+  customerId String   @map("customer_id") @db.Uuid
+  type       String
+  fileUrl    String   @map("file_url")
+  uploadedBy String?  @map("uploaded_by") @db.Uuid
+  verified   Boolean  @default(false)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@map("customer_documents")
+}
+
+// ─── Financing ─────────────────────────────────────────────────────────────────
+
+model FinancingPartner {
+  id               String   @id @default(uuid()) @db.Uuid
+  tenantId         String   @map("tenant_id") @db.Uuid
+  name             String
+  type             String   @default("bank")
+  minDownPaymentPct Decimal @default(20) @map("min_down_payment_pct") @db.Decimal(5, 2)
+  availableTerms   Int[]    @map("available_terms")
+  profitRate       Decimal? @map("profit_rate") @db.Decimal(5, 4)
+  adminFee         Decimal? @map("admin_fee") @db.Decimal(14, 2)
+  apiEndpoint      String?  @map("api_endpoint")
+  apiCredentials   String?  @map("api_credentials")
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  tenant   Tenant              @relation(fields: [tenantId], references: [id])
+  requests FinancingRequest[]
+
+  @@index([tenantId])
+  @@map("financing_partners")
+}
+
+model FinancingRequest {
+  id                 String                 @id @default(uuid()) @db.Uuid
+  tenantId           String                 @map("tenant_id") @db.Uuid
+  customerId         String                 @map("customer_id") @db.Uuid
+  carId              String                 @map("car_id") @db.Uuid
+  partnerId          String?                @map("partner_id") @db.Uuid
+  carValue           Decimal                @map("car_value") @db.Decimal(14, 2)
+  downPayment        Decimal                @map("down_payment") @db.Decimal(14, 2)
+  months             Int
+  monthlyInstallment Decimal?               @map("monthly_installment") @db.Decimal(14, 2)
+  rate               Decimal?               @db.Decimal(5, 4)
+  fees               Decimal?               @db.Decimal(14, 2)
+  monthlyIncome      Decimal?               @map("monthly_income") @db.Decimal(14, 2)
+  employer           String?
+  status             FinancingRequestStatus @default(draft)
+  externalRef        String?                @map("external_ref")
+  decisionNotes      String?                @map("decision_notes")
+  createdBy          String?                @map("created_by") @db.Uuid
+  createdAt          DateTime               @default(now()) @map("created_at")
+  updatedAt          DateTime               @updatedAt @map("updated_at")
+
+  tenant    Tenant            @relation(fields: [tenantId], references: [id])
+  customer  Customer          @relation(fields: [customerId], references: [id])
+  car       Car               @relation(fields: [carId], references: [id])
+  partner   FinancingPartner? @relation(fields: [partnerId], references: [id])
+  creator   User?             @relation("CreatedFinancing", fields: [createdBy], references: [id])
+  documents FinancingDocument[]
+  contract  Contract?
+
+  @@index([tenantId, status])
+  @@map("financing_requests")
+}
+
+model FinancingDocument {
+  id        String   @id @default(uuid()) @db.Uuid
+  requestId String   @map("request_id") @db.Uuid
+  type      String
+  fileUrl   String   @map("file_url")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  request FinancingRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+  @@map("financing_documents")
+}
+
+// ─── Contracts ─────────────────────────────────────────────────────────────────
+
+model ContractTemplate {
+  id        String       @id @default(uuid()) @db.Uuid
+  tenantId  String       @map("tenant_id") @db.Uuid
+  type      ContractType
+  locale    String       @default("ar")
+  name      String
+  body      String
+  version   Int          @default(1)
+  isActive  Boolean      @default(true) @map("is_active")
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  tenant    Tenant     @relation(fields: [tenantId], references: [id])
+  contracts Contract[]
+
+  @@index([tenantId, type])
+  @@map("contract_templates")
+}
+
+model Contract {
+  id                 String         @id @default(uuid()) @db.Uuid
+  tenantId           String         @map("tenant_id") @db.Uuid
+  contractNumber     String         @map("contract_number")
+  type               ContractType
+  customerId         String?        @map("customer_id") @db.Uuid
+  ownerId            String?        @map("owner_id") @db.Uuid
+  carId              String?        @map("car_id") @db.Uuid
+  financingRequestId String?        @unique @map("financing_request_id") @db.Uuid
+  status             ContractStatus @default(draft)
+  totalAmount        Decimal?       @map("total_amount") @db.Decimal(14, 2)
+  downPayment        Decimal?       @map("down_payment") @db.Decimal(14, 2)
+  currency           CurrencyCode?
+  templateId         String?        @map("template_id") @db.Uuid
+  locale             String         @default("ar")
+  signedAt           DateTime?      @map("signed_at")
+  signedIp           String?        @map("signed_ip")
+  signatureHash      String?        @map("signature_hash")
+  createdBy          String?        @map("created_by") @db.Uuid
+  createdAt          DateTime       @default(now()) @map("created_at")
+  updatedAt          DateTime       @updatedAt @map("updated_at")
+
+  tenant           Tenant            @relation(fields: [tenantId], references: [id])
+  customer         Customer?         @relation(fields: [customerId], references: [id])
+  owner            Owner?            @relation(fields: [ownerId], references: [id])
+  car              Car?              @relation(fields: [carId], references: [id])
+  financingRequest FinancingRequest? @relation(fields: [financingRequestId], references: [id])
+  template         ContractTemplate? @relation(fields: [templateId], references: [id])
+  creator          User?             @relation("CreatedContracts", fields: [createdBy], references: [id])
+  files            ContractFile[]
+  signatures       ContractSignature[]
+  installmentPlan  InstallmentPlan?
+  payments         Payment[]
+  transactions     Transaction[]
+  wholesaleOrder   WholesaleOrder?
+
+  @@unique([tenantId, contractNumber])
+  @@index([tenantId, status])
+  @@map("contracts")
+}
+
+model ContractFile {
+  id          String   @id @default(uuid()) @db.Uuid
+  contractId  String   @map("contract_id") @db.Uuid
+  fileUrl     String   @map("file_url")
+  version     Int      @default(1)
+  generatedAt DateTime @default(now()) @map("generated_at")
+  hash        String?
+
+  contract Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+
+  @@index([contractId])
+  @@map("contract_files")
+}
+
+model ContractSignature {
+  id          String   @id @default(uuid()) @db.Uuid
+  contractId  String   @map("contract_id") @db.Uuid
+  signerType  String   @map("signer_type")
+  method      String   @default("otp")
+  otpVerified Boolean  @default(false) @map("otp_verified")
+  signedAt    DateTime @default(now()) @map("signed_at")
+  ip          String?
+  userAgent   String?  @map("user_agent")
+
+  contract Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+
+  @@index([contractId])
+  @@map("contract_signatures")
+}
+
+// ─── Collections ───────────────────────────────────────────────────────────────
+
+model InstallmentPlan {
+  id              String                @id @default(uuid()) @db.Uuid
+  tenantId        String                @map("tenant_id") @db.Uuid
+  contractId      String                @unique @map("contract_id") @db.Uuid
+  principal       Decimal               @db.Decimal(14, 2)
+  totalWithProfit Decimal               @map("total_with_profit") @db.Decimal(14, 2)
+  months          Int
+  monthlyAmount   Decimal               @map("monthly_amount") @db.Decimal(14, 2)
+  startDate       DateTime              @map("start_date")
+  status          InstallmentPlanStatus @default(active)
+  createdAt       DateTime              @default(now()) @map("created_at")
+  updatedAt       DateTime              @updatedAt @map("updated_at")
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id])
+  contract     Contract      @relation(fields: [contractId], references: [id])
+  installments Installment[]
+
+  @@index([tenantId])
+  @@map("installment_plans")
+}
+
+model Installment {
+  id               String            @id @default(uuid()) @db.Uuid
+  planId           String            @map("plan_id") @db.Uuid
+  seqNo            Int               @map("seq_no")
+  dueDate          DateTime          @map("due_date")
+  amount           Decimal           @db.Decimal(14, 2)
+  status           InstallmentStatus @default(pending)
+  paidAmount       Decimal           @default(0) @map("paid_amount") @db.Decimal(14, 2)
+  paidAt           DateTime?         @map("paid_at")
+  lateFee          Decimal           @default(0) @map("late_fee") @db.Decimal(14, 2)
+  rescheduledFrom  String?           @map("rescheduled_from") @db.Uuid
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+
+  plan     InstallmentPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  payments Payment[]
+
+  @@index([planId, dueDate, status])
+  @@map("installments")
+}
+
+model Payment {
+  id            String        @id @default(uuid()) @db.Uuid
+  tenantId      String        @map("tenant_id") @db.Uuid
+  installmentId String?       @map("installment_id") @db.Uuid
+  contractId    String?       @map("contract_id") @db.Uuid
+  amount        Decimal       @db.Decimal(14, 2)
+  currency      CurrencyCode
+  method        PaymentMethod
+  reference     String?
+  receivedBy    String?       @map("received_by") @db.Uuid
+  receivedAt    DateTime      @default(now()) @map("received_at")
+  gateway       String?
+  gatewayRef    String?       @map("gateway_ref")
+  createdAt     DateTime      @default(now()) @map("created_at")
+
+  tenant      Tenant       @relation(fields: [tenantId], references: [id])
+  installment Installment? @relation(fields: [installmentId], references: [id])
+  contract    Contract?    @relation(fields: [contractId], references: [id])
+  receiver    User?        @relation("ReceivedPayments", fields: [receivedBy], references: [id])
+
+  @@index([tenantId, receivedAt])
+  @@map("payments")
+}
+
+model LateFeePolicy {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  type       String   @default("fixed")
+  value      Decimal  @db.Decimal(14, 2)
+  graceDays  Int      @default(3) @map("grace_days")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId])
+  @@map("late_fee_policies")
+}
+
+// ─── Appointments & Notifications ──────────────────────────────────────────────
+
+model Appointment {
+  id          String            @id @default(uuid()) @db.Uuid
+  tenantId    String            @map("tenant_id") @db.Uuid
+  branchId    String            @map("branch_id") @db.Uuid
+  carId       String            @map("car_id") @db.Uuid
+  customerId  String            @map("customer_id") @db.Uuid
+  scheduledAt DateTime          @map("scheduled_at")
+  status      AppointmentStatus @default(requested)
+  assignedTo  String?           @map("assigned_to") @db.Uuid
+  notes       String?
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id])
+  branch   Branch   @relation(fields: [branchId], references: [id])
+  car      Car      @relation(fields: [carId], references: [id])
+  customer Customer @relation(fields: [customerId], references: [id])
+  assignee User?    @relation("AssignedAppointments", fields: [assignedTo], references: [id])
+
+  @@index([tenantId, scheduledAt])
+  @@map("appointments")
+}
+
+model NotificationTemplate {
+  id        String              @id @default(uuid()) @db.Uuid
+  tenantId  String              @map("tenant_id") @db.Uuid
+  eventType String              @map("event_type")
+  channel   NotificationChannel
+  locale    String              @default("ar")
+  subject   String?
+  body      String
+  isActive  Boolean             @default(true) @map("is_active")
+  createdAt DateTime            @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, eventType, channel, locale])
+  @@map("notification_templates")
+}
+
+model Notification {
+  id         String              @id @default(uuid()) @db.Uuid
+  tenantId   String              @map("tenant_id") @db.Uuid
+  userId     String?             @map("user_id") @db.Uuid
+  customerId String?             @map("customer_id") @db.Uuid
+  channel    NotificationChannel
+  templateKey String             @map("template_key")
+  payload    Json                @default("{}")
+  status     NotificationStatus  @default(queued)
+  eventType  String              @map("event_type")
+  sentAt     DateTime?           @map("sent_at")
+  createdAt  DateTime            @default(now()) @map("created_at")
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id])
+  user     User?     @relation(fields: [userId], references: [id])
+  customer Customer? @relation(fields: [customerId], references: [id])
+
+  @@index([tenantId, status])
+  @@map("notifications")
+}
+
+// ─── Finance & Wholesale ───────────────────────────────────────────────────────
+
+model Transaction {
+  id            String               @id @default(uuid()) @db.Uuid
+  tenantId      String               @map("tenant_id") @db.Uuid
+  branchId      String?              @map("branch_id") @db.Uuid
+  type          TransactionType
+  direction     TransactionDirection
+  amount        Decimal              @db.Decimal(14, 2)
+  currency      CurrencyCode
+  fxRate        Decimal?             @map("fx_rate") @db.Decimal(10, 6)
+  referenceType String?              @map("reference_type")
+  referenceId   String?              @map("reference_id") @db.Uuid
+  contractId    String?              @map("contract_id") @db.Uuid
+  occurredAt    DateTime             @map("occurred_at")
+  createdBy     String?              @map("created_by") @db.Uuid
+  createdAt     DateTime             @default(now()) @map("created_at")
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id])
+  branch   Branch?   @relation(fields: [branchId], references: [id])
+  contract Contract? @relation(fields: [contractId], references: [id])
+
+  @@index([tenantId, occurredAt, type])
+  @@map("transactions")
+}
+
+model Expense {
+  id            String       @id @default(uuid()) @db.Uuid
+  tenantId      String       @map("tenant_id") @db.Uuid
+  branchId      String       @map("branch_id") @db.Uuid
+  category      String
+  amount        Decimal      @db.Decimal(14, 2)
+  currency      CurrencyCode
+  description   String?
+  paidAt        DateTime     @map("paid_at")
+  createdBy     String?      @map("created_by") @db.Uuid
+  attachmentUrl String?      @map("attachment_url")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  branch Branch @relation(fields: [branchId], references: [id])
+
+  @@index([tenantId, paidAt])
+  @@map("expenses")
+}
+
+model WholesaleDealer {
+  id           String                @id @default(uuid()) @db.Uuid
+  tenantId     String                @map("tenant_id") @db.Uuid
+  userId       String                @unique @map("user_id") @db.Uuid
+  companyName  String                @map("company_name")
+  taxId        String?               @map("tax_id")
+  tier         String                @default("standard")
+  creditLimit  Decimal               @default(0) @map("credit_limit") @db.Decimal(14, 2)
+  balance      Decimal               @default(0) @db.Decimal(14, 2)
+  status       WholesaleDealerStatus @default(pending)
+  createdAt    DateTime              @default(now()) @map("created_at")
+  updatedAt    DateTime              @updatedAt @map("updated_at")
+
+  tenant Tenant           @relation(fields: [tenantId], references: [id])
+  user   User             @relation(fields: [userId], references: [id])
+  orders WholesaleOrder[]
+
+  @@index([tenantId])
+  @@map("wholesale_dealers")
+}
+
+model PriceList {
+  id        String    @id @default(uuid()) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  name      String
+  tier      String    @default("standard")
+  validFrom DateTime  @map("valid_from")
+  validTo   DateTime? @map("valid_to")
+  isActive  Boolean   @default(true) @map("is_active")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  tenant Tenant          @relation(fields: [tenantId], references: [id])
+  items  PriceListItem[]
+
+  @@index([tenantId])
+  @@map("price_lists")
+}
+
+model PriceListItem {
+  id          String   @id @default(uuid()) @db.Uuid
+  priceListId String   @map("price_list_id") @db.Uuid
+  carId       String?  @map("car_id") @db.Uuid
+  minQty      Int      @default(1) @map("min_qty")
+  unitPrice   Decimal  @map("unit_price") @db.Decimal(14, 2)
+  discountPct Decimal? @map("discount_pct") @db.Decimal(5, 2)
+
+  priceList PriceList @relation(fields: [priceListId], references: [id], onDelete: Cascade)
+  car       Car?      @relation(fields: [carId], references: [id])
+
+  @@index([priceListId])
+  @@map("price_list_items")
+}
+
+model WholesaleOrder {
+  id         String               @id @default(uuid()) @db.Uuid
+  tenantId   String               @map("tenant_id") @db.Uuid
+  dealerId   String               @map("dealer_id") @db.Uuid
+  status     WholesaleOrderStatus @default(draft)
+  subtotal   Decimal              @default(0) @db.Decimal(14, 2)
+  discount   Decimal              @default(0) @db.Decimal(14, 2)
+  total      Decimal              @default(0) @db.Decimal(14, 2)
+  currency   CurrencyCode
+  contractId String?              @unique @map("contract_id") @db.Uuid
+  notes      String?
+  createdAt  DateTime             @default(now()) @map("created_at")
+  updatedAt  DateTime             @updatedAt @map("updated_at")
+
+  tenant   Tenant               @relation(fields: [tenantId], references: [id])
+  dealer   WholesaleDealer      @relation(fields: [dealerId], references: [id])
+  contract Contract?            @relation(fields: [contractId], references: [id])
+  items    WholesaleOrderItem[]
+
+  @@index([tenantId, status])
+  @@map("wholesale_orders")
+}
+
+model WholesaleOrderItem {
+  id        String  @id @default(uuid()) @db.Uuid
+  orderId   String  @map("order_id") @db.Uuid
+  carId     String  @map("car_id") @db.Uuid
+  qty       Int     @default(1)
+  unitPrice Decimal @map("unit_price") @db.Decimal(14, 2)
+  lineTotal Decimal @map("line_total") @db.Decimal(14, 2)
+
+  order WholesaleOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  car   Car            @relation(fields: [carId], references: [id])
+
+  @@index([orderId])
+  @@map("wholesale_order_items")
+}
+
+// ─── System ────────────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String?  @map("tenant_id") @db.Uuid
+  actorUserId String? @map("actor_user_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id") @db.Uuid
+  before     Json?
+  after      Json?
+  ip         String?
+  userAgent  String?  @map("user_agent")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id])
+  actor  User?   @relation(fields: [actorUserId], references: [id])
+
+  @@index([tenantId, entityType, entityId, createdAt])
+  @@map("audit_logs")
+}
+
+model Setting {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String?  @map("tenant_id") @db.Uuid
+  key       String
+  value     Json
+  group     String   @default("general")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, key])
+  @@map("settings")
+}
+
+model ReportsCache {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  reportKey   String   @map("report_key")
+  paramsHash  String   @map("params_hash")
+  data        Json
+  generatedAt DateTime @default(now()) @map("generated_at")
+  expiresAt   DateTime @map("expires_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, reportKey, paramsHash])
+  @@map("reports_cache")
+}
+
+model FxRate {
+  id     String       @id @default(uuid()) @db.Uuid
+  base   CurrencyCode
+  quote  CurrencyCode
+  rate   Decimal      @db.Decimal(10, 6)
+  asOf   DateTime     @map("as_of")
+
+  @@index([base, quote, asOf])
+  @@map("fx_rates")
+}
