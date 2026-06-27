@@ -17,6 +17,13 @@ export class CarsController {
   }
 
   @Public()
+  @Get('search')
+  @ApiOperation({ summary: 'Full-text search via Meilisearch' })
+  search(@Query('q') q: string) {
+    return this.carsService.search(q ?? '');
+  }
+
+  @Public()
   @Get('makes')
   @ApiOperation({ summary: 'List makes and models' })
   getMakes() {

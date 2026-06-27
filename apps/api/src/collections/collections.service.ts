@@ -97,6 +97,9 @@ export class CollectionsService {
   async markOverdue() {
     const tenantId = await getTenantId(this.prisma);
     const now = new Date();
+    const policy = await this.prisma.lateFeePolicy.findFirst({
+      where: { tenantId },
+    });
     const result = await this.prisma.installment.updateMany({
       where: {
         status: 'pending',
@@ -105,6 +108,20 @@ export class CollectionsService {
       },
       data: { status: 'overdue' },
     });
+    if (policy && result.count > 0) {
+      const overdue = await this.prisma.installment.findMany({
+        where: { status: 'overdue', plan: { tenantId } },
+      });
+      for (const inst of overdue) {
+        const fee = policy.type === 'percent'
+          ? Number(inst.amount) * (Number(policy.value) / 100)
+          : Number(policy.value);
+        await this.prisma.installment.update({
+          where: { id: inst.id },
+          data: { amount: Number(inst.amount) + fee },
+        });
+      }
+    }
     return { updated: result.count };
   }
 

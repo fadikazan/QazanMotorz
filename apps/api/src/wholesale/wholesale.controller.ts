@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, Req } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { WholesaleService } from './wholesale.service';
-import { CreateWholesaleOrderDto, QuoteWholesaleOrderDto } from './dto/wholesale.dto';
+import { CreateWholesaleOrderDto, QuoteWholesaleOrderDto, RegisterDealerDto } from './dto/wholesale.dto';
 import { Public, RequirePermissions } from '../auth/guards/auth.guards';
 import type { RequestUser } from '../auth/guards/auth.guards';
 
@@ -12,8 +12,22 @@ export class WholesaleController {
 
   @Public()
   @Get('catalog')
-  catalog() {
-    return this.service.catalog();
+  catalog(@Query('tier') tier?: string) {
+    return this.service.catalog(tier ?? 'standard');
+  }
+
+  @Get('price-lists')
+  @ApiBearerAuth()
+  @RequirePermissions('wholesale:read')
+  priceLists() {
+    return this.service.listPriceLists();
+  }
+
+  @Post('dealers/register')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Register as wholesale dealer' })
+  registerDealer(@Body() dto: RegisterDealerDto, @Req() req: { user: RequestUser }) {
+    return this.service.registerDealer(dto, req.user.id);
   }
 
   @Get('orders')

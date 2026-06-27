@@ -13,17 +13,20 @@ done
 echo "✅ PostgreSQL is ready"
 
 if [ -n "$PRISMA_BIN" ]; then
-  echo "📦 Syncing database schema..."
-  node "$PRISMA_BIN" db push --schema="$SCHEMA" --accept-data-loss --skip-generate || true
+  echo "📦 Running database migrations..."
+  node "$PRISMA_BIN" migrate deploy --schema="$SCHEMA" || \
+    node "$PRISMA_BIN" db push --schema="$SCHEMA" --skip-generate || true
 
   echo "🔄 Generating Prisma client..."
   cd "$DB_PKG"
   PRISMA_GENERATE_SKIP_AUTOINSTALL=1 node "$PRISMA_BIN" generate || \
     node "$PRISMA_BIN" generate --schema="$SCHEMA" || true
 
-  echo "🌱 Seeding database..."
-  if [ -n "$TSX_BIN" ] && [ -f "$DB_PKG/prisma/seed.ts" ]; then
-    node "$TSX_BIN" prisma/seed.ts || echo "Seed skipped"
+  if [ "${RUN_SEED:-true}" = "true" ]; then
+    echo "🌱 Seeding database..."
+    if [ -n "$TSX_BIN" ] && [ -f "$DB_PKG/prisma/seed.ts" ]; then
+      node "$TSX_BIN" prisma/seed.ts || echo "Seed skipped"
+    fi
   fi
 else
   echo "⚠️ Prisma CLI not found, skipping migrations"

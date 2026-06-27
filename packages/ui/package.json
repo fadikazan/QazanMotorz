@@ -1,0 +1,11 @@
+{
+  "name": "@qazan/ui",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./src/index.tsx",
+  "types": "./src/index.tsx",
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "clsx": "^2.1.1"
+  }
+}

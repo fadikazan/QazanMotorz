@@ -31,11 +31,25 @@ export class ContractsController {
     return this.service.get(id);
   }
 
+  @Post(':id/sign-otp')
+  @ApiBearerAuth()
+  @RequirePermissions('contracts:sign')
+  requestOtp(@Param('id') id: string) {
+    return this.service.requestSignOtp(id);
+  }
+
   @Post(':id/sign')
   @ApiBearerAuth()
   @RequirePermissions('contracts:sign')
-  sign(@Param('id') id: string, @Body() _dto: SignContractDto, @Req() req: { ip?: string }) {
-    return this.service.sign(id, req.ip);
+  sign(@Param('id') id: string, @Body() dto: SignContractDto, @Req() req: { ip?: string }) {
+    return this.service.sign(id, dto.otp, req.ip);
+  }
+
+  @Post(':id/archive')
+  @ApiBearerAuth()
+  @RequirePermissions('contracts:approve')
+  archive(@Param('id') id: string) {
+    return this.service.archive(id);
   }
 
   @Post(':id/installment-plan')

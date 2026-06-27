@@ -5,6 +5,16 @@ import helmet from 'helmet';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
+  if (process.env.SENTRY_DSN) {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Sentry = require('@sentry/node');
+      Sentry.init({ dsn: process.env.SENTRY_DSN, tracesSampleRate: 0.1 });
+    } catch {
+      console.warn('Sentry not installed — skipping');
+    }
+  }
+
   const app = await NestFactory.create(AppModule);
 
   app.use(helmet());

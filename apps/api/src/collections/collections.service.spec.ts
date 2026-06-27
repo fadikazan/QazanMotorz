@@ -20,7 +20,12 @@ vi.mock('../common/helpers', () => ({
 
 describe('CollectionsService', () => {
   let prisma: {
-    installment: { findMany: ReturnType<typeof vi.fn>; count: ReturnType<typeof vi.fn> };
+    installment: {
+      findMany: ReturnType<typeof vi.fn>;
+      count: ReturnType<typeof vi.fn>;
+      updateMany: ReturnType<typeof vi.fn>;
+    };
+    lateFeePolicy: { findFirst: ReturnType<typeof vi.fn> };
   };
   let service: CollectionsService;
 
@@ -32,7 +37,9 @@ describe('CollectionsService', () => {
           { id: 'i2', amount: 500, status: 'pending' },
         ]),
         count: vi.fn().mockResolvedValue(2),
+        updateMany: vi.fn().mockResolvedValue({ count: 3 }),
       },
+      lateFeePolicy: { findFirst: vi.fn().mockResolvedValue(null) },
     };
     service = new CollectionsService(prisma as never);
   });

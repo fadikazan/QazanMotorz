@@ -1,0 +1,26 @@
+# Production overrides — use with: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+
+services:
+  api:
+    environment:
+      NODE_ENV: production
+      RUN_SEED: "false"
+    restart: always
+
+  web:
+    restart: always
+
+  admin:
+    restart: always
+
+  worker:
+    restart: always
+
+  postgres:
+    restart: always
+
+  redis:
+    restart: always
+
+  meilisearch:
+    restart: always

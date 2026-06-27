@@ -3,10 +3,17 @@ import { PrismaService } from '../prisma/prisma.service';
 import { FinancingQuoteDto } from './dto/financing.dto';
 import { CreateFinancingRequestDto, UpdateFinancingStatusDto } from './dto/financing-request.dto';
 import { getTenantId, paginate, paginatedMeta } from '../common/helpers';
+import { fetchPartnerQuote } from './partner.adapter';
+import { NotificationsService } from '../notifications/notifications.service';
+import { QueueService } from '../queue/queue.service';
 
 @Injectable()
 export class FinancingService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notifications: NotificationsService,
+    private queue: QueueService,
+  ) {}
 
   async getPartners(tenantSlug = 'qazan-amman') {
     const tenant = await this.prisma.tenant.findUnique({ where: { slug: tenantSlug } });
@@ -40,9 +47,23 @@ export class FinancingService {
         where: { id: dto.partnerId, tenantId: tenant.id, isActive: true },
       });
       if (partner) {
-        rate = partner.profitRate ? Number(partner.profitRate) : rate;
-        adminFee = partner.adminFee ? Number(partner.adminFee) : 0;
+        rate = partner.profitRate != null ? Number(partner.profitRate) : rate;
+        adminFee = partner.adminFee != null ? Number(partner.adminFee) : 0;
         source = partner.apiEndpoint ? 'partner_api' : 'partner_config';
+        if (partner.apiEndpoint) {
+          const partnerQuote = await fetchPartnerQuote(partner.apiEndpoint, dto);
+          if (partnerQuote) {
+            return {
+              monthlyInstallment: Math.round(partnerQuote.monthlyInstallment * 100) / 100,
+              totalCost: Math.round(partnerQuote.totalCost * 100) / 100,
+              principal: Math.round((dto.carValue - dto.downPayment) * 100) / 100,
+              rate: partnerQuote.rate,
+              fees: partnerQuote.fees,
+              currency: tenant.currency,
+              source: 'partner_api',
+            };
+          }
+        }
       }
     }
 
@@ -132,9 +153,24 @@ export class FinancingService {
   }
 
   async updateRequestStatus(id: string, dto: UpdateFinancingStatusDto) {
-    return this.prisma.financingRequest.update({
+    const updated = await this.prisma.financingRequest.update({
       where: { id },
       data: { status: dto.status as never, decisionNotes: dto.decisionNotes },
+      include: { customer: true },
     });
+    if (['approved', 'rejected'].includes(dto.status) && updated.customerId) {
+      await this.notifications.send({
+        channel: 'inapp',
+        templateKey: `financing_${dto.status}`,
+        eventType: `financing_${dto.status}`,
+        customerId: updated.customerId,
+        payload: { requestId: id, status: dto.status },
+      });
+      await this.queue.enqueueNotification(`financing_${dto.status}`, {
+        customerId: updated.customerId,
+        requestId: id,
+      });
+    }
+    return updated;
   }
 }

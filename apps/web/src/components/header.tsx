@@ -14,6 +14,7 @@ export function Header() {
     { href: '/services', label: t('services') },
     { href: '/sell', label: t('sell') },
     { href: '/wholesale', label: t('wholesale') },
+    { href: '/wholesale/portal', label: 'B2B' },
     { href: '/faq', label: 'FAQ' },
     { href: '/contact', label: t('contact') },
   ];

@@ -19,9 +19,12 @@
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f",
     "docker:seed": "docker compose exec api pnpm db:seed",
-    "test": "pnpm --filter @qazan/api test"
+    "test": "pnpm --filter @qazan/api test",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "test:k6": "k6 run tests/k6/smoke.js"
   },
   "devDependencies": {
+    "@playwright/test": "^1.49.1",
     "turbo": "^2.3.3",
     "typescript": "^5.7.2"
   }

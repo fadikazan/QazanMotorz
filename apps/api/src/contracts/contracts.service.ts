@@ -1,9 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { ContractType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { getTenant, getTenantId, paginate, paginatedMeta } from '../common/helpers';
 import { CreateContractDto } from './dto/contract.dto';
-import { createHash } from 'crypto';
+import { QueueService } from '../queue/queue.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { createHash, randomInt } from 'crypto';
 
 const TYPE_PREFIX: Record<ContractType, string> = {
   sale: 'SAL',
@@ -13,9 +15,15 @@ const TYPE_PREFIX: Record<ContractType, string> = {
   reservation: 'RSV',
 };
 
+const otpStore = new Map<string, { code: string; expires: number }>();
+
 @Injectable()
 export class ContractsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private queue: QueueService,
+    private notifications: NotificationsService,
+  ) {}
 
   private async nextNumber(type: ContractType) {
     const tenant = await getTenant(this.prisma);
@@ -89,8 +97,35 @@ export class ContractsService {
     return contract;
   }
 
-  async sign(id: string, ip?: string) {
+  async requestSignOtp(id: string) {
     const contract = await this.get(id);
+    const code = String(randomInt(100000, 999999));
+    otpStore.set(id, { code, expires: Date.now() + 10 * 60 * 1000 });
+    if (contract.customerId) {
+      await this.notifications.send({
+        channel: 'sms',
+        templateKey: 'contract_sign_otp',
+        eventType: 'contract_sign_otp',
+        customerId: contract.customerId,
+        payload: { contractNumber: contract.contractNumber, code },
+      });
+    }
+    await this.queue.enqueueNotification('contract-sign-otp', { contractId: id });
+    return { sent: true, expiresIn: 600 };
+  }
+
+  async sign(id: string, otp?: string, ip?: string) {
+    const contract = await this.get(id);
+    const stored = otpStore.get(id);
+    if (stored && stored.expires > Date.now()) {
+      if (!otp || otp !== stored.code) {
+        throw new BadRequestException('Invalid OTP');
+      }
+      otpStore.delete(id);
+    } else if (stored) {
+      otpStore.delete(id);
+      throw new BadRequestException('OTP expired');
+    }
     const hash = createHash('sha256').update(`${contract.id}-${Date.now()}`).digest('hex');
     await this.prisma.contractSignature.create({
       data: {
@@ -101,9 +136,18 @@ export class ContractsService {
         ip,
       },
     });
-    return this.prisma.contract.update({
+    const updated = await this.prisma.contract.update({
       where: { id },
       data: { status: 'signed', signedAt: new Date(), signedIp: ip, signatureHash: hash },
+    });
+    await this.queue.enqueueJob('generate-pdf', { contractId: id });
+    return updated;
+  }
+
+  async archive(id: string) {
+    return this.prisma.contract.update({
+      where: { id },
+      data: { status: 'completed' },
     });
   }
 

@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, CarStatus } from '@qazan/db';
 import { PrismaService } from '../prisma/prisma.service';
+import { SearchService } from '../search/search.service';
 import { CarFiltersDto, CreateCarDto } from './dto/car.dto';
 
 @Injectable()
 export class CarsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private searchService: SearchService,
+  ) {}
 
   async findAll(filters: CarFiltersDto, tenantSlug = 'qazan-amman') {
     const tenant = await this.prisma.tenant.findUnique({ where: { slug: tenantSlug } });
@@ -52,6 +56,25 @@ export class CarsService {
         { make: { name: { contains: filters.search, mode: 'insensitive' } } },
         { model: { name: { contains: filters.search, mode: 'insensitive' } } },
       ];
+    }
+
+    if (filters.search && this.searchService.enabled()) {
+      const hits = await this.searchService.search(filters.search, {
+        status: (where.status as string) ?? 'available',
+        tenantId: tenant.id,
+      }, limit);
+      if (hits?.length) {
+        const ids = hits.map((h) => (h as { id: string }).id);
+        const cars = await this.prisma.car.findMany({
+          where: { id: { in: ids }, deletedAt: null },
+          include: { make: true, model: true, images: { where: { isCover: true }, take: 1 } },
+        });
+        const ordered = ids.map((id) => cars.find((c) => c.id === id)).filter(Boolean) as typeof cars;
+        return {
+          data: ordered.map((car) => this.toListItem(car)),
+          meta: { page, limit, total: ordered.length, totalPages: 1 },
+        };
+      }
     }
 
     const [cars, total] = await Promise.all([
@@ -143,7 +166,51 @@ export class CarsService {
       },
       include: { make: true, model: true, images: true },
     });
+    if (status === 'available') {
+      await this.syncSearch(car, car.tenantId);
+    } else {
+      await this.searchService.removeCar(id);
+    }
     return this.toDetail(car);
+  }
+
+  async search(query: string, tenantSlug = 'qazan-amman') {
+    const tenant = await this.prisma.tenant.findUnique({ where: { slug: tenantSlug } });
+    if (!tenant) throw new NotFoundException('Tenant not found');
+    if (this.searchService.enabled()) {
+      const hits = await this.searchService.search(query, { status: 'available', tenantId: tenant.id });
+      if (hits?.length) return hits;
+    }
+    const result = await this.findAll({ search: query, page: 1, limit: 20 });
+    return result.data;
+  }
+
+  private async syncSearch(
+    car: {
+      id: string;
+      tenantId: string;
+      year: number;
+      status: CarStatus;
+      internalCode: string;
+      vin: string | null;
+      isWholesale: boolean;
+      make: { name: string };
+      model: { name: string };
+    },
+    tenantId: string,
+  ) {
+    await this.searchService.indexCar({
+      id: car.id,
+      tenantId,
+      title: `${car.make.name} ${car.model.name} ${car.year}`,
+      make: car.make.name,
+      model: car.model.name,
+      year: car.year,
+      internalCode: car.internalCode,
+      vin: car.vin,
+      status: car.status,
+      isWholesale: car.isWholesale,
+    });
   }
 
   async getMakes() {

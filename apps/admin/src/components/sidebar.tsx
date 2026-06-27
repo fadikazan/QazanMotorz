@@ -12,6 +12,9 @@ import {
   BarChart3,
   Settings,
   Package,
+  Calendar,
+  Bell,
+  LineChart,
   LogOut,
 } from 'lucide-react';
 import { logout } from '@/lib/api';
@@ -23,6 +26,9 @@ const nav = [
   { href: '/financing', icon: CreditCard, label: 'التمويل' },
   { href: '/contracts', icon: FileText, label: 'العقود' },
   { href: '/collections', icon: BarChart3, label: 'التحصيل' },
+  { href: '/appointments', icon: Calendar, label: 'المواعيد' },
+  { href: '/reports', icon: LineChart, label: 'التقارير' },
+  { href: '/notifications', icon: Bell, label: 'الإشعارات' },
   { href: '/wholesale', icon: Package, label: 'الجملة' },
   { href: '/settings', icon: Settings, label: 'الإعدادات' },
 ];

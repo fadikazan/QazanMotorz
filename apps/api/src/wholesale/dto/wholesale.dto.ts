@@ -21,3 +21,8 @@ export class CreateWholesaleOrderDto {
 export class QuoteWholesaleOrderDto {
   discount!: number;
 }
+
+export class RegisterDealerDto {
+  companyName!: string;
+  taxId?: string;
+}

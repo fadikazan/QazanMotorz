@@ -108,6 +108,10 @@ export function getTenant() {
   return apiFetch<{ id: string; branches: Array<{ id: string; name: string }> }>('/tenants/current');
 }
 
+export function getFinancingPartners() {
+  return apiFetch<Array<{ id: string; name: string; type: string }>>('/financing/partners');
+}
+
 export function getWholesaleCatalog() {
   return apiFetch<Array<Record<string, unknown>>>('/wholesale/catalog');
 }

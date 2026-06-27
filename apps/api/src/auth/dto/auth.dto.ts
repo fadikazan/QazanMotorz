@@ -10,6 +10,11 @@ export class LoginDto {
   @IsString()
   @MinLength(6)
   password!: string;
+
+  @ApiPropertyOptional({ description: 'Required when 2FA is enabled' })
+  @IsOptional()
+  @IsString()
+  totpCode?: string;
 }
 
 export class RegisterDto {

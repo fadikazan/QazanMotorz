@@ -322,8 +322,71 @@ async function main() {
     data: { isWholesale: true },
   });
 
+  const priceList = await prisma.priceList.upsert({
+    where: { id: '00000000-0000-4000-8000-000000000040' },
+    update: {},
+    create: {
+      id: '00000000-0000-4000-8000-000000000040',
+      tenantId: tenant.id,
+      name: 'قائمة أسعار الجملة — Standard',
+      tier: 'standard',
+      validFrom: new Date('2025-01-01'),
+      isActive: true,
+    },
+  });
+
+  await prisma.priceListItem.upsert({
+    where: { id: '00000000-0000-4000-8000-000000000041' },
+    update: {},
+    create: {
+      id: '00000000-0000-4000-8000-000000000041',
+      priceListId: priceList.id,
+      discountPct: 8,
+      minQty: 1,
+      unitPrice: 0,
+    },
+  });
+
+  await prisma.lateFeePolicy.upsert({
+    where: { id: '00000000-0000-4000-8000-000000000042' },
+    update: {},
+    create: {
+      id: '00000000-0000-4000-8000-000000000042',
+      tenantId: tenant.id,
+      type: 'percent',
+      value: 2,
+      graceDays: 3,
+    },
+  });
+
+  const dealerUser = await prisma.user.upsert({
+    where: { tenantId_email: { tenantId: tenant.id, email: 'dealer@qazanmotors.com' } },
+    update: {},
+    create: {
+      tenantId: tenant.id,
+      email: 'dealer@qazanmotors.com',
+      passwordHash: await argon2.hash('Dealer@123456'),
+      fullName: 'تاجر الجملة',
+      status: 'active',
+    },
+  });
+
+  await prisma.wholesaleDealer.upsert({
+    where: { userId: dealerUser.id },
+    update: { status: 'approved' },
+    create: {
+      tenantId: tenant.id,
+      userId: dealerUser.id,
+      companyName: 'معرض الشام للسيارات',
+      tier: 'standard',
+      status: 'approved',
+      creditLimit: 100000,
+    },
+  });
+
   console.log('✅ Seed completed');
   console.log('   Admin: admin@qazanmotors.com / Admin@123456');
+  console.log('   Dealer: dealer@qazanmotors.com / Dealer@123456');
 }
 
 main()

@@ -59,6 +59,26 @@ pnpm dev
 ## أوامر مفيدة
 
 ```bash
+pnpm test          # Vitest (API)
+pnpm test:e2e      # Playwright (web)
+pnpm test:k6       # k6 load test (requires k6 installed)
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d  # إنتاج
+```
+
+## حالة المشروع
+
+| المرحلة | الحالة |
+|---------|--------|
+| Phase 0 — التأسيس | مكتمل |
+| Phase 1 — المخزون + الموقع | مكتمل |
+| Phase 2 — CRM + التمويل | مكتمل |
+| Phase 3 — العقود + التحصيل | مكتمل |
+| Phase 4 — الجملة + التقارير + الإشعارات | مكتمل |
+| Phase 5 — اختبارات + CI + Docker prod | مكتمل (تكاملات خارجية اختيارية) |
+
+**بيانات إضافية (Seed):** `dealer@qazanmotors.com` / `Dealer@123456`
+
+```bash
 pnpm docker:up      # تشغيل Docker
 pnpm docker:down    # إيقاف Docker
 pnpm docker:logs    # السجلات

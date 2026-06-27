@@ -15,7 +15,11 @@ describe('FinancingService', () => {
       tenant: { findUnique: vi.fn().mockResolvedValue(tenant) },
       financingPartner: { findFirst: vi.fn().mockResolvedValue(null) },
     };
-    service = new FinancingService(prisma as never);
+    service = new FinancingService(
+      prisma as never,
+      { send: vi.fn() } as never,
+      { enqueueNotification: vi.fn() } as never,
+    );
   });
 
   it('calculates monthly installment with default 9% rate', async () => {

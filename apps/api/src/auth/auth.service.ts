@@ -2,10 +2,12 @@ import {
   Injectable,
   UnauthorizedException,
   ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as argon2 from 'argon2';
+import { authenticator } from 'otplib';
 import { createHash, randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto, RegisterDto } from './dto/auth.dto';
@@ -35,6 +37,15 @@ export class AuthService {
 
     const valid = await argon2.verify(user.passwordHash, dto.password);
     if (!valid) throw new UnauthorizedException('Invalid credentials');
+
+    if (user.is2faEnabled) {
+      if (!dto.totpCode) {
+        return { requires2fa: true, userId: user.id };
+      }
+      if (!user.totpSecret || !authenticator.verify({ token: dto.totpCode, secret: user.totpSecret })) {
+        throw new UnauthorizedException('Invalid 2FA code');
+      }
+    }
 
     await this.prisma.user.update({
       where: { id: user.id },
@@ -161,5 +172,42 @@ export class AuthService {
     });
 
     return { accessToken, refreshToken };
+  }
+
+  async setup2fa(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException();
+    const secret = authenticator.generateSecret();
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { totpSecret: secret },
+    });
+    const otpauth = authenticator.keyuri(user.email, 'Qazan Motors', secret);
+    return { secret, otpauth };
+  }
+
+  async enable2fa(userId: string, totpCode: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user?.totpSecret) throw new BadRequestException('Setup 2FA first');
+    if (!authenticator.verify({ token: totpCode, secret: user.totpSecret })) {
+      throw new UnauthorizedException('Invalid 2FA code');
+    }
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { is2faEnabled: true },
+    });
+    return { enabled: true };
+  }
+
+  async disable2fa(userId: string, totpCode: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user?.totpSecret || !authenticator.verify({ token: totpCode, secret: user.totpSecret })) {
+      throw new UnauthorizedException('Invalid 2FA code');
+    }
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { is2faEnabled: false, totpSecret: null },
+    });
+    return { enabled: false };
   }
 }
