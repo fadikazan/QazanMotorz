@@ -1,3 +1,4 @@
+uploads
 node_modules
 .next
 dist
@@ -9,3 +10,6 @@ dist
 coverage
 *.tsbuildinfo
 .prisma
+
+# أصول إعلانية ثقيلة (فيديو/صور) — لا تُرفع إلى git
+apps/web/public/ads/

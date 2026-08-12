@@ -67,6 +67,12 @@ enum BodyType {
   other
 }
 
+/// تصنيف جمركي للسيارة — التأمين الإسلامي يظهر للحرة فقط
+enum CustomsStatus {
+  free
+  cleared
+}
+
 enum CustomerSource {
   website
   whatsapp
@@ -95,6 +101,14 @@ enum LeadStage {
   lost
 }
 
+/// مستوى اهتمام الزبون المحتمل
+enum InterestLevel {
+  unknown
+  cold
+  warm
+  hot
+}
+
 enum InteractionType {
   call
   message
@@ -108,6 +122,23 @@ enum InteractionType {
 enum InteractionDirection {
   in
   out
+}
+
+enum ValuationCondition {
+  excellent
+  good
+  fair
+  poor
+}
+
+enum ValuationRequestStatus {
+  new
+  contacted
+  inspection
+  offered
+  accepted
+  declined
+  expired
 }
 
 enum FinancingRequestStatus {
@@ -254,27 +285,49 @@ model Tenant {
   auditLogs           AuditLog[]
   settingsRecords     Setting[]
   reportsCache        ReportsCache[]
+  valuationGuides     ValuationGuide[]
+  valuationRequests   ValuationRequest[]
+  insuranceCompanies  InsuranceCompany[]
+  inspectionProviders InspectionProvider[]
+  warrantyCompanies   WarrantyCompany[]
 
   @@map("tenants")
 }
 
 model Branch {
-  id        String    @id @default(uuid()) @db.Uuid
-  tenantId  String    @map("tenant_id") @db.Uuid
-  name      String
-  address   String?
-  phone     String?
-  isActive  Boolean   @default(true) @map("is_active")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
-  deletedAt DateTime? @map("deleted_at")
+  id            String    @id @default(uuid()) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  name          String
+  /// لوقو المعرض المعتمد
+  logoUrl       String?   @map("logo_url")
+  /// عنوان المعرض التفصيلي
+  address       String?
+  /// المدينة
+  city          String?
+  /// الحي / المنطقة المعروضة على الموقع
+  locationLabel String?   @map("location_label")
+  phone         String?
+  /// ساعات العمل المعروضة للزائر
+  workingHours  String?   @map("working_hours")
+  /// وصف قصير للمعرض
+  description   String?   @db.Text
+  /// خط العرض
+  lat           Decimal?  @db.Decimal(10, 7)
+  /// خط الطول
+  lng           Decimal?  @db.Decimal(10, 7)
+  /// رابط خرائط Google / Apple
+  mapUrl        String?   @map("map_url")
+  isActive      Boolean   @default(true) @map("is_active")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
 
-  tenant      Tenant       @relation(fields: [tenantId], references: [id])
-  employees   Employee[]
-  cars        Car[]
-  userRoles   UserRole[]
+  tenant       Tenant        @relation(fields: [tenantId], references: [id])
+  employees    Employee[]
+  cars         Car[]
+  userRoles    UserRole[]
   appointments Appointment[]
-  expenses    Expense[]
+  expenses     Expense[]
   transactions Transaction[]
 
   @@index([tenantId])
@@ -475,9 +528,16 @@ model Car {
   year                Int
   colorExterior       String?          @map("color_exterior")
   colorInterior       String?          @map("color_interior")
+  /// ألوان متوفرة للاختيار (بطاقات ألوان متعددة)
+  availableColors     String[]         @default([]) @map("available_colors")
+  /// لون المقصورة لكل لون هيكل: { "أبيض": "أسود", "أحمر": "بيج" }
+  interiorByExterior  Json             @default("{}") @map("interior_by_exterior")
+  /// مجموعة متغيرات اللون — نفس السيارة بعدة إعلانات (لون لكل إعلان)
+  variantGroupId      String?          @map("variant_group_id") @db.Uuid
   fuelType            FuelType         @map("fuel_type")
   transmission        TransmissionType
   engine              String?
+  wheelSize           String?          @map("wheel_size")
   mileage             Int              @default(0)
   bodyType            BodyType         @default(sedan) @map("body_type")
   status              CarStatus        @default(pending)
@@ -492,11 +552,37 @@ model Car {
   currency            CurrencyCode
   ownerId             String?          @map("owner_id") @db.Uuid
   isWholesale         Boolean          @default(false) @map("is_wholesale")
+  /// شارة العرض (مثل: كهربائية)
+  badge               String?
+  /// عنوان تسويقي يظهر في المعرض
+  headline            String?
+  /// وصف مختصر للمعرض
+  summary             String?          @db.Text
+  /// مميزات تظهر كقائمة في صفحة السيارة
+  highlights          String[]         @default([])
+  /// جدول مواصفات فنية: [{label, value, labelEn?, valueEn?}]
+  specs               Json             @default("[]")
+  seats               Int?
+  videoUrl            String?          @map("video_url")
+  /// ملاحظات عامة تظهر للزائر
+  publicNotes         String?          @map("public_notes") @db.Text
   internalNotes       String?          @map("internal_notes")
+  /// باقة بيع: سيارة + رقم مميز
+  bundleActive        Boolean          @default(false) @map("bundle_active")
+  bundlePlateId       String?          @map("bundle_plate_id")
+  bundlePlateNumber   String?          @map("bundle_plate_number")
+  bundlePlatePrice    Decimal?         @map("bundle_plate_price") @db.Decimal(14, 2)
+  /// سعر الحزمة النهائي (أقل من مجموع السيارة + الرقم)
+  bundlePrice         Decimal?         @map("bundle_price") @db.Decimal(14, 2)
+  /// حرة أو مجمركة — شركات التأمين تظهر للحرة فقط
+  customsStatus       CustomsStatus    @default(cleared) @map("customs_status")
   publishedAt         DateTime?        @map("published_at")
   createdAt           DateTime         @default(now()) @map("created_at")
   updatedAt           DateTime         @updatedAt @map("updated_at")
   deletedAt           DateTime?        @map("deleted_at")
+
+  @@index([bundlePlateId, bundleActive])
+  @@index([tenantId, customsStatus])
 
   tenant            Tenant             @relation(fields: [tenantId], references: [id])
   branch            Branch             @relation(fields: [branchId], references: [id])
@@ -513,11 +599,157 @@ model Car {
   appointments      Appointment[]
   wholesaleItems    WholesaleOrderItem[]
   priceListItems    PriceListItem[]
+  valuationRequests ValuationRequest[]
+  insurancePrices   CarInsurancePrice[]
+  inspectionPrices  CarInspectionPrice[]
+  warrantyPrices    CarWarrantyPrice[]
 
   @@unique([tenantId, internalCode])
   @@unique([vin])
   @@index([tenantId, status, makeId, modelId, year])
+  @@index([tenantId, variantGroupId])
   @@map("cars")
+}
+
+/// شركات كفالة السيارات المرخصة (أوتو هب، …) — للسيارات الحرة فقط
+model WarrantyCompany {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  slug        String
+  nameAr      String   @map("name_ar")
+  nameEn      String   @map("name_en")
+  logoUrl     String   @map("logo_url")
+  website     String?
+  description   String?  @db.Text
+  descriptionEn String?  @map("description_en") @db.Text
+  details       String?  @db.Text
+  detailsEn     String?  @map("details_en") @db.Text
+  isActive      Boolean  @default(true) @map("is_active")
+  sortOrder     Int      @default(0) @map("sort_order")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  tenant    Tenant             @relation(fields: [tenantId], references: [id])
+  carPrices CarWarrantyPrice[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, isActive, sortOrder])
+  @@map("warranty_companies")
+}
+
+/// سعر كفالة شركة معيّنة لسيارة حرة
+model CarWarrantyPrice {
+  id        String   @id @default(uuid()) @db.Uuid
+  carId     String   @map("car_id") @db.Uuid
+  companyId String   @map("company_id") @db.Uuid
+  price     Decimal  @db.Decimal(14, 2)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  car     Car             @relation(fields: [carId], references: [id], onDelete: Cascade)
+  company WarrantyCompany @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([carId, companyId])
+  @@index([companyId])
+  @@map("car_warranty_prices")
+}
+
+/// مزوّدو فحص السيارات (أوتوسكور، الشريف، …) — لجميع السيارات
+model InspectionProvider {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  slug        String
+  nameAr      String   @map("name_ar")
+  nameEn      String   @map("name_en")
+  logoUrl     String   @map("logo_url")
+  website     String?
+  description   String?  @db.Text
+  descriptionEn String?  @map("description_en") @db.Text
+  /// تفاصيل خدمة الفحص المعروضة في الأدمن/الموقع
+  details       String?  @db.Text
+  detailsEn     String?  @map("details_en") @db.Text
+  isActive      Boolean  @default(true) @map("is_active")
+  sortOrder     Int      @default(0) @map("sort_order")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  tenant    Tenant               @relation(fields: [tenantId], references: [id])
+  carPrices CarInspectionPrice[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, isActive, sortOrder])
+  @@map("inspection_providers")
+}
+
+/// سعر فحص مزوّد معيّن لسيارة معيّنة (يختلف لكل سيارة)
+model CarInspectionPrice {
+  id         String   @id @default(uuid()) @db.Uuid
+  carId      String   @map("car_id") @db.Uuid
+  providerId String   @map("provider_id") @db.Uuid
+  price      Decimal  @db.Decimal(14, 2)
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  car      Car                @relation(fields: [carId], references: [id], onDelete: Cascade)
+  provider InspectionProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@unique([carId, providerId])
+  @@index([providerId])
+  @@map("car_inspection_prices")
+}
+
+/// شركات تأمين إسلامية معتمدة (عرض اللوقو على السيارات الحرة)
+model InsuranceCompany {
+  id                   String   @id @default(uuid()) @db.Uuid
+  tenantId             String   @map("tenant_id") @db.Uuid
+  slug                 String
+  nameAr               String   @map("name_ar")
+  nameEn               String   @map("name_en")
+  logoUrl              String   @map("logo_url")
+  website              String?
+  description            String?  @db.Text
+  descriptionEn          String?  @map("description_en") @db.Text
+  /// تفاصيل تأمين ضد الغير
+  detailsThirdParty      String?  @map("details_third_party") @db.Text
+  detailsThirdPartyEn    String?  @map("details_third_party_en") @db.Text
+  /// تفاصيل التأمين الشامل
+  detailsComprehensive   String?  @map("details_comprehensive") @db.Text
+  detailsComprehensiveEn String?  @map("details_comprehensive_en") @db.Text
+  isIslamic              Boolean  @default(true) @map("is_islamic")
+  isActive               Boolean  @default(true) @map("is_active")
+  sortOrder              Int      @default(0) @map("sort_order")
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  tenant    Tenant              @relation(fields: [tenantId], references: [id])
+  carPrices CarInsurancePrice[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, isActive, sortOrder])
+  @@map("insurance_companies")
+}
+
+/// أسعار تأمين شركة معيّنة لسيارة معيّنة (ضد الغير + شامل)
+model CarInsurancePrice {
+  id                 String   @id @default(uuid()) @db.Uuid
+  carId              String   @map("car_id") @db.Uuid
+  companyId          String   @map("company_id") @db.Uuid
+  /// توافق خلفي — يُفضّل thirdPartyPrice
+  price              Decimal  @default(0) @db.Decimal(14, 2)
+  thirdPartyPrice    Decimal? @map("third_party_price") @db.Decimal(14, 2)
+  comprehensivePrice Decimal? @map("comprehensive_price") @db.Decimal(14, 2)
+  isActive           Boolean  @default(true) @map("is_active")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  car     Car              @relation(fields: [carId], references: [id], onDelete: Cascade)
+  company InsuranceCompany @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([carId, companyId])
+  @@index([companyId])
+  @@map("car_insurance_prices")
 }
 
 model CarImage {
@@ -526,11 +758,14 @@ model CarImage {
   url       String
   sortOrder Int      @default(0) @map("sort_order")
   isCover   Boolean  @default(false) @map("is_cover")
+  /** اسم اللون الخارجي لهذه الصورة — null = معرض عام / افتراضي */
+  colorName String?  @map("color_name")
   createdAt DateTime @default(now()) @map("created_at")
 
   car Car @relation(fields: [carId], references: [id], onDelete: Cascade)
 
   @@index([carId])
+  @@index([carId, colorName])
   @@map("car_images")
 }
 
@@ -597,19 +832,23 @@ model Customer {
 }
 
 model Lead {
-  id             String    @id @default(uuid()) @db.Uuid
-  tenantId       String    @map("tenant_id") @db.Uuid
-  customerId     String    @map("customer_id") @db.Uuid
-  carId          String?   @map("car_id") @db.Uuid
-  assignedTo     String?   @map("assigned_to") @db.Uuid
-  stage          LeadStage @default(new)
+  id             String         @id @default(uuid()) @db.Uuid
+  tenantId       String         @map("tenant_id") @db.Uuid
+  customerId     String         @map("customer_id") @db.Uuid
+  carId          String?        @map("car_id") @db.Uuid
+  assignedTo     String?        @map("assigned_to") @db.Uuid
+  stage          LeadStage      @default(new)
   source         CustomerSource @default(website)
-  expectedValue  Decimal?  @map("expected_value") @db.Decimal(14, 2)
-  lostReason     String?   @map("lost_reason")
-  nextFollowupAt DateTime? @map("next_followup_at")
-  createdAt      DateTime  @default(now()) @map("created_at")
-  updatedAt      DateTime  @updatedAt @map("updated_at")
-  deletedAt      DateTime? @map("deleted_at")
+  /// مستوى الاهتمام (حار / دافئ / بارد)
+  interestLevel  InterestLevel  @default(unknown) @map("interest_level")
+  /// ملاحظة قصيرة عن الاهتمام
+  interestNote   String?        @map("interest_note")
+  expectedValue  Decimal?       @map("expected_value") @db.Decimal(14, 2)
+  lostReason     String?        @map("lost_reason")
+  nextFollowupAt DateTime?      @map("next_followup_at")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  deletedAt      DateTime?      @map("deleted_at")
 
   tenant       Tenant        @relation(fields: [tenantId], references: [id])
   customer     Customer      @relation(fields: [customerId], references: [id])
@@ -618,6 +857,7 @@ model Lead {
   interactions Interaction[]
 
   @@index([tenantId, assignedTo, stage])
+  @@index([tenantId, source, nextFollowupAt])
   @@map("leads")
 }
 
@@ -658,24 +898,41 @@ model CustomerDocument {
 // ─── Financing ─────────────────────────────────────────────────────────────────
 
 model FinancingPartner {
-  id               String   @id @default(uuid()) @db.Uuid
-  tenantId         String   @map("tenant_id") @db.Uuid
-  name             String
-  type             String   @default("bank")
-  minDownPaymentPct Decimal @default(20) @map("min_down_payment_pct") @db.Decimal(5, 2)
-  availableTerms   Int[]    @map("available_terms")
-  profitRate       Decimal? @map("profit_rate") @db.Decimal(5, 4)
-  adminFee         Decimal? @map("admin_fee") @db.Decimal(14, 2)
-  apiEndpoint      String?  @map("api_endpoint")
-  apiCredentials   String?  @map("api_credentials")
-  isActive         Boolean  @default(true) @map("is_active")
-  createdAt        DateTime @default(now()) @map("created_at")
-  updatedAt        DateTime @updatedAt @map("updated_at")
+  id                String   @id @default(uuid()) @db.Uuid
+  tenantId          String   @map("tenant_id") @db.Uuid
+  /// اسم عرض (غالباً عربي) — للتوافق مع الطلبات القديمة
+  name              String
+  slug              String?
+  nameAr            String?  @map("name_ar")
+  nameEn            String?  @map("name_en")
+  logoUrl           String?  @map("logo_url")
+  website           String?
+  productAr         String?  @map("product_ar")
+  productEn         String?  @map("product_en")
+  formalNameAr      String?  @map("formal_name_ar")
+  rateFromLabelAr   String?  @map("rate_from_label_ar")
+  rateFromLabelEn   String?  @map("rate_from_label_en")
+  /// تفاصيل التمويل المعروضة في الأدمن/الموقع
+  details           String?  @db.Text
+  detailsEn         String?  @map("details_en") @db.Text
+  isHalal           Boolean  @default(true) @map("is_halal")
+  sortOrder         Int      @default(0) @map("sort_order")
+  type              String   @default("bank")
+  minDownPaymentPct Decimal  @default(20) @map("min_down_payment_pct") @db.Decimal(5, 2)
+  availableTerms    Int[]    @map("available_terms")
+  profitRate        Decimal? @map("profit_rate") @db.Decimal(5, 4)
+  adminFee          Decimal? @map("admin_fee") @db.Decimal(14, 2)
+  apiEndpoint       String?  @map("api_endpoint")
+  apiCredentials    String?  @map("api_credentials")
+  isActive          Boolean  @default(true) @map("is_active")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
 
-  tenant   Tenant              @relation(fields: [tenantId], references: [id])
+  tenant   Tenant             @relation(fields: [tenantId], references: [id])
   requests FinancingRequest[]
 
-  @@index([tenantId])
+  @@unique([tenantId, slug])
+  @@index([tenantId, isActive, sortOrder])
   @@map("financing_partners")
 }
 
@@ -1158,4 +1415,79 @@ model FxRate {
 
   @@index([base, quote, asOf])
   @@map("fx_rates")
+}
+
+// ─── Valuation / Trade-in ────────────────────────────────────────────────────
+
+/// جدول أسعار مرجعية لتقييم الاستبدال (يحدّثه الأدمن)
+model ValuationGuide {
+  id          String       @id @default(uuid()) @db.Uuid
+  tenantId    String       @map("tenant_id") @db.Uuid
+  makeName    String       @map("make_name")
+  modelName   String       @map("model_name")
+  yearFrom    Int          @map("year_from")
+  yearTo      Int          @map("year_to")
+  /// سعر السوق المتوقع للبيع بالتجزئة
+  marketPrice Decimal      @map("market_price") @db.Decimal(14, 2)
+  currency    CurrencyCode @default(JOD)
+  notes       String?
+  active      Boolean      @default(true)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId, makeName, modelName, active])
+  @@map("valuation_guides")
+}
+
+/// طلب تقييم / استبدال من الموقع
+model ValuationRequest {
+  id              String                 @id @default(uuid()) @db.Uuid
+  tenantId        String                 @map("tenant_id") @db.Uuid
+  fullName        String                 @map("full_name")
+  phone           String
+  email           String?
+  makeName        String                 @map("make_name")
+  modelName       String                 @map("model_name")
+  trimName        String?                @map("trim_name")
+  year            Int
+  mileage         Int                    @default(0)
+  condition       ValuationCondition     @default(good)
+  colorExterior   String?                @map("color_exterior")
+  colorInterior   String?                @map("color_interior")
+  fuelType        String?                @map("fuel_type")
+  transmission    String?
+  bodyType        String?                @map("body_type")
+  plateNumber     String?                @map("plate_number")
+  vin             String?
+  city            String?
+  hasAccident     Boolean                @default(false) @map("has_accident")
+  keysCount       Int                    @default(1) @map("keys_count")
+  /// صور الهيكل الخارجي
+  exteriorImages  String[]               @default([]) @map("exterior_images")
+  /// صور المقصورة الداخلية
+  interiorImages  String[]               @default([]) @map("interior_images")
+  /// صور / تقرير فحص السيارة
+  inspectionImages String[]              @default([]) @map("inspection_images")
+  notes           String?                @db.Text
+  estimateLow     Decimal                @map("estimate_low") @db.Decimal(14, 2)
+  estimateMid     Decimal                @map("estimate_mid") @db.Decimal(14, 2)
+  estimateHigh    Decimal                @map("estimate_high") @db.Decimal(14, 2)
+  currency        CurrencyCode           @default(JOD)
+  tradeInCarId    String?                @map("trade_in_car_id") @db.Uuid
+  status          ValuationRequestStatus @default(new)
+  finalOffer      Decimal?               @map("final_offer") @db.Decimal(14, 2)
+  adminNotes      String?                @map("admin_notes") @db.Text
+  expiresAt       DateTime               @map("expires_at")
+  customerId      String?                @map("customer_id") @db.Uuid
+  leadId          String?                @map("lead_id") @db.Uuid
+  createdAt       DateTime               @default(now()) @map("created_at")
+  updatedAt       DateTime               @updatedAt @map("updated_at")
+
+  tenant     Tenant @relation(fields: [tenantId], references: [id])
+  tradeInCar Car?   @relation(fields: [tradeInCarId], references: [id])
+
+  @@index([tenantId, status, createdAt])
+  @@map("valuation_requests")
 }

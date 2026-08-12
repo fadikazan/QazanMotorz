@@ -1,10 +1,32 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Req } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
+import type { Request } from 'express';
 import { FinancingService } from './financing.service';
 import { FinancingQuoteDto } from './dto/financing.dto';
 import { CreateFinancingRequestDto, UpdateFinancingStatusDto } from './dto/financing-request.dto';
+import { UpsertFinancingPartnerDto } from './dto/partner-admin.dto';
 import { Public, RequirePermissions } from '../auth/guards/auth.guards';
 import type { RequestUser } from '../auth/guards/auth.guards';
+import {
+  partnersLogoFileFilter,
+  partnersLogoStorage,
+  partnersPublicBase,
+} from '../partners/partners-upload.util';
 
 @ApiTags('financing')
 @Controller('financing')
@@ -14,8 +36,52 @@ export class FinancingController {
   @Public()
   @Get('partners')
   @ApiOperation({ summary: 'List financing partners' })
-  getPartners() {
-    return this.financingService.getPartners();
+  getPartners(@Query('all') all?: string) {
+    return this.financingService.getPartners(undefined, { all: all === '1' });
+  }
+
+  @Post('partners')
+  @ApiBearerAuth()
+  @RequirePermissions('settings:manage')
+  createPartner(@Body() dto: UpsertFinancingPartnerDto) {
+    return this.financingService.createPartner(dto);
+  }
+
+  @Patch('partners/:id')
+  @ApiBearerAuth()
+  @RequirePermissions('settings:manage')
+  updatePartner(@Param('id') id: string, @Body() dto: UpsertFinancingPartnerDto) {
+    return this.financingService.updatePartner(id, dto);
+  }
+
+  @Delete('partners/:id')
+  @ApiBearerAuth()
+  @RequirePermissions('settings:manage')
+  removePartner(@Param('id') id: string) {
+    return this.financingService.removePartner(id);
+  }
+
+  @Post('upload-logo')
+  @SkipThrottle()
+  @ApiBearerAuth()
+  @RequirePermissions('settings:manage')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: partnersLogoStorage,
+      limits: { fileSize: 8 * 1024 * 1024 },
+      fileFilter: partnersLogoFileFilter,
+    }),
+  )
+  uploadLogo(@UploadedFile() file: Express.Multer.File, @Req() req: Request) {
+    if (!file) throw new BadRequestException('لم يتم استلام ملف اللوقو');
+    return { url: `${partnersPublicBase(req)}/uploads/partners/${file.filename}` };
   }
 
   @Public()

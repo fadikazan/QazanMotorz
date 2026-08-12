@@ -25,20 +25,29 @@ export class AuditInterceptor implements NestInterceptor {
       return next.handle();
     }
     return next.handle().pipe(
-      tap(async (body) => {
-        const user = req.user;
-        const entityId =
-          (body as { id?: string })?.id ??
-          (req.url.match(/\/([0-9a-f-]{36})/i)?.[1] ?? undefined);
-        await this.audit.log({
-          tenantId: user?.tenantId,
-          userId: user?.id,
-          action: `${method} ${req.url.split('?')[0]}`,
-          entityType: req.url.split('/')[2] ?? 'unknown',
-          entityId,
-          metadata: { body: req.body },
-          ip: req.ip,
-        });
+      tap({
+        next: (body) => {
+          void (async () => {
+            try {
+              const user = req.user;
+              const bodyId = (body as { id?: string } | null)?.id;
+              const entityId =
+                bodyId ??
+                (req.url.match(/\/([0-9a-f-]{36})/i)?.[1] ?? undefined);
+              await this.audit.log({
+                tenantId: user?.tenantId,
+                userId: user?.id,
+                action: `${method} ${req.url.split('?')[0]}`,
+                entityType: req.url.split('/')[2] ?? 'unknown',
+                entityId,
+                metadata: { body: req.body },
+                ip: req.ip,
+              });
+            } catch {
+              /* لا يُسقط الاستجابة */
+            }
+          })();
+        },
       }),
     );
   }

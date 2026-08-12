@@ -1,0 +1,27 @@
+import { Suspense } from 'react';
+import { getTranslations } from 'next-intl/server';
+import { InventoryGrid } from '@/components/inventory-grid';
+import { HeroSearch } from '@/components/hero-search';
+
+export const metadata = { title: 'مخزون السيارات — Qazan Motors' };
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+export default async function InventoryPage() {
+  const t = await getTranslations('inventory');
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-10">
+      <h1 className="mb-6 text-3xl font-bold">{t('title')}</h1>
+      <Suspense fallback={<div className="mb-8 h-28 animate-pulse rounded-2xl bg-muted" />}>
+        <HeroSearch
+          carsOnly
+          className="glass-shade glass-no-dots mb-8 w-full overflow-hidden rounded-2xl"
+        />
+      </Suspense>
+      <Suspense fallback={<div className="py-20 text-center text-primary/45">...</div>}>
+        <InventoryGrid />
+      </Suspense>
+    </div>
+  );
+}

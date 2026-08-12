@@ -1,19 +1,49 @@
+import { existsSync, readFileSync } from 'fs';
+import { resolve } from 'path';
 import { Worker, Queue } from 'bullmq';
 import { PrismaClient } from '@prisma/client';
 import { MeiliSearch } from 'meilisearch';
 
+/** تحميل .env من مجلد التطبيق أو جذر المونوريبو */
+function loadEnv() {
+  for (const p of [resolve(process.cwd(), '.env'), resolve(process.cwd(), '../../.env')]) {
+    if (!existsSync(p)) continue;
+    for (const line of readFileSync(p, 'utf8').split('\n')) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eq = trimmed.indexOf('=');
+      if (eq < 1) continue;
+      const key = trimmed.slice(0, eq).trim();
+      let val = trimmed.slice(eq + 1).trim();
+      if (
+        (val.startsWith('"') && val.endsWith('"')) ||
+        (val.startsWith("'") && val.endsWith("'"))
+      ) {
+        val = val.slice(1, -1);
+      }
+      if (process.env[key] === undefined) process.env[key] = val;
+    }
+  }
+}
+
+loadEnv();
+
+const redisEnabled = (process.env.REDIS_ENABLED ?? '1') !== '0';
 const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379';
-const parsed = new URL(redisUrl);
-const connection = { host: parsed.hostname, port: Number(parsed.port || 6379) };
+const meiliEnabled = (process.env.MEILI_ENABLED ?? '1') !== '0';
+
+if (!process.env.DATABASE_URL) {
+  console.error('❌ DATABASE_URL غير مضبوط — تأكد من وجود .env في جذر المشروع');
+  process.exit(1);
+}
 
 const prisma = new PrismaClient();
-const notificationQueue = new Queue('notifications', { connection });
-const jobsQueue = new Queue('jobs', { connection });
 
 const meiliHost = process.env.MEILI_HOST;
-const meili = meiliHost
-  ? new MeiliSearch({ host: meiliHost, apiKey: process.env.MEILI_MASTER_KEY })
-  : null;
+const meili =
+  meiliEnabled && meiliHost
+    ? new MeiliSearch({ host: meiliHost, apiKey: process.env.MEILI_MASTER_KEY })
+    : null;
 
 function dispatchChannel(channel: string, payload: Record<string, unknown>) {
   const hasTwilio = !!process.env.TWILIO_ACCOUNT_SID;
@@ -80,7 +110,22 @@ async function markOverdueInstallments() {
   if (result.count > 0) console.log(`[worker] Marked ${result.count} installments overdue`);
 }
 
-async function sendDueReminders() {
+async function processNotifications() {
+  const pending = await prisma.notification.findMany({
+    where: { status: 'queued' },
+    take: 20,
+    orderBy: { createdAt: 'asc' },
+  });
+  for (const n of pending) {
+    dispatchChannel(n.channel, (n.payload as Record<string, unknown>) ?? {});
+    await prisma.notification.update({
+      where: { id: n.id },
+      data: { status: 'sent', sentAt: new Date() },
+    });
+  }
+}
+
+async function sendDueReminders(notificationQueue: Queue | null) {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
   const start = new Date(tomorrow.setHours(0, 0, 0, 0));
@@ -94,7 +139,7 @@ async function sendDueReminders() {
   for (const inst of dueSoon) {
     const customer = inst.plan.contract.customer;
     if (!customer) continue;
-    await notificationQueue.add('installment-due', {
+    await notificationQueue?.add('installment-due', {
       type: 'installment_due',
       customerId: customer.id,
       installmentId: inst.id,
@@ -115,62 +160,69 @@ async function sendDueReminders() {
   if (dueSoon.length) console.log(`[worker] Queued ${dueSoon.length} due reminders`);
 }
 
-async function processNotifications() {
-  const pending = await prisma.notification.findMany({
-    where: { status: 'queued' },
-    take: 20,
-    orderBy: { createdAt: 'asc' },
-  });
-  for (const n of pending) {
-    dispatchChannel(n.channel, (n.payload as Record<string, unknown>) ?? {});
-    await prisma.notification.update({
-      where: { id: n.id },
-      data: { status: 'sent', sentAt: new Date() },
-    });
-  }
-}
-
-const notificationWorker = new Worker(
-  'notifications',
-  async (job) => {
-    console.log(`[worker] notification job ${job.name}`, job.data);
-    await processNotifications();
-    return { ok: true };
-  },
-  { connection },
-);
-
-const jobsWorker = new Worker(
-  'jobs',
-  async (job) => {
-    if (job.name === 'generate-pdf') {
-      await generatePdf(job.data.contractId as string);
-    }
-    if (job.name === 'reindex-cars') {
-      await indexAllCars();
-    }
-    return { ok: true };
-  },
-  { connection },
-);
-
-async function runDailyTasks() {
+async function runDailyTasks(notificationQueue: Queue | null) {
   await markOverdueInstallments();
-  await sendDueReminders();
+  await sendDueReminders(notificationQueue);
   await processNotifications();
 }
 
-indexAllCars().catch(console.error);
-runDailyTasks().catch(console.error);
-setInterval(runDailyTasks, 60 * 60 * 1000);
+async function main() {
+  let notificationQueue: Queue | null = null;
+  let jobsQueue: Queue | null = null;
+  let notificationWorker: Worker | null = null;
+  let jobsWorker: Worker | null = null;
 
-console.log('🔄 Qazan Motors Worker started');
+  if (redisEnabled) {
+    const parsed = new URL(redisUrl);
+    const connection = { host: parsed.hostname, port: Number(parsed.port || 6379) };
+    notificationQueue = new Queue('notifications', { connection });
+    jobsQueue = new Queue('jobs', { connection });
 
-process.on('SIGTERM', async () => {
-  await notificationWorker.close();
-  await jobsWorker.close();
-  await notificationQueue.close();
-  await jobsQueue.close();
-  await prisma.$disconnect();
-  process.exit(0);
+    notificationWorker = new Worker(
+      'notifications',
+      async (job) => {
+        console.log(`[worker] notification job ${job.name}`, job.data);
+        await processNotifications();
+        return { ok: true };
+      },
+      { connection },
+    );
+
+    jobsWorker = new Worker(
+      'jobs',
+      async (job) => {
+        if (job.name === 'generate-pdf') {
+          await generatePdf(job.data.contractId as string);
+        }
+        if (job.name === 'reindex-cars') {
+          await indexAllCars();
+        }
+        return { ok: true };
+      },
+      { connection },
+    );
+    console.log('🔄 Qazan Motors Worker started (Redis + مهام دورية)');
+  } else {
+    console.log('⏸ Worker: Redis معطّل (REDIS_ENABLED=0) — مهام دورية فقط بدون طوابير');
+  }
+
+  indexAllCars().catch(console.error);
+  runDailyTasks(notificationQueue).catch(console.error);
+  setInterval(() => {
+    runDailyTasks(notificationQueue).catch(console.error);
+  }, 60 * 60 * 1000);
+
+  process.on('SIGTERM', async () => {
+    await notificationWorker?.close();
+    await jobsWorker?.close();
+    await notificationQueue?.close();
+    await jobsQueue?.close();
+    await prisma.$disconnect();
+    process.exit(0);
+  });
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
 });

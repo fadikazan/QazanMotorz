@@ -1,0 +1,60 @@
+import { Body, Controller, Get, Patch } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Public, RequirePermissions } from '../auth/guards/auth.guards';
+import {
+  UpdateCatalogVisibilityDto,
+  UpdateSiteActionFeaturesDto,
+} from './dto/site-features.dto';
+import { SiteFeaturesService } from './site-features.service';
+
+@ApiTags('site-features')
+@Controller('site-features')
+export class SiteFeaturesController {
+  constructor(private readonly siteFeatures: SiteFeaturesService) {}
+
+  @Public()
+  @Get()
+  @ApiOperation({ summary: 'Public CTA visibility flags for car pages' })
+  getPublic() {
+    return this.siteFeatures.getPublic();
+  }
+
+  @Public()
+  @Get('catalog')
+  @ApiOperation({ summary: 'Public catalog section visibility (cars / plates)' })
+  getCatalogVisibility() {
+    return this.siteFeatures.getCatalogVisibility();
+  }
+
+  @Get('admin')
+  @ApiBearerAuth()
+  @RequirePermissions('settings:manage')
+  @ApiOperation({ summary: 'Admin CTA visibility flags' })
+  getAdmin() {
+    return this.siteFeatures.getAdmin();
+  }
+
+  @Patch('admin')
+  @ApiBearerAuth()
+  @RequirePermissions('settings:manage')
+  @ApiOperation({ summary: 'Update CTA visibility flags' })
+  update(@Body() dto: UpdateSiteActionFeaturesDto) {
+    return this.siteFeatures.update(dto);
+  }
+
+  @Get('catalog/admin')
+  @ApiBearerAuth()
+  @RequirePermissions('settings:manage')
+  @ApiOperation({ summary: 'Admin catalog section visibility' })
+  getCatalogVisibilityAdmin() {
+    return this.siteFeatures.getCatalogVisibility();
+  }
+
+  @Patch('catalog/admin')
+  @ApiBearerAuth()
+  @RequirePermissions('settings:manage')
+  @ApiOperation({ summary: 'Update catalog section visibility' })
+  updateCatalogVisibility(@Body() dto: UpdateCatalogVisibilityDto) {
+    return this.siteFeatures.updateCatalogVisibility(dto);
+  }
+}

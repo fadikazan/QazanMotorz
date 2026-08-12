@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 70" role="img" aria-label="BYD">
+  <text x="100" y="48" text-anchor="middle" fill="#1a1a1a" font-family="Arial Black, Arial, sans-serif" font-size="44" font-weight="900" letter-spacing="4">BYD</text>
+  <rect x="48" y="54" width="104" height="5" rx="2" fill="#FF3300"/>
+</svg>

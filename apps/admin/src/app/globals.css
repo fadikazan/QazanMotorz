@@ -3,9 +3,44 @@
 @theme {
   --color-primary: #0f4c81;
   --color-sidebar: #0f172a;
-  --font-sans: "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
+  --font-sans: var(--font-ibm-plex-arabic), "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui,
+    sans-serif;
+}
+
+html {
+  direction: rtl;
+  unicode-bidi: embed;
 }
 
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
+  direction: rtl;
+  font-family: var(--font-sans);
+}
+
+/*
+  مهم: لا تستخدم unicode-bidi: plaintext على حقول عربية —
+  تسبب كتابة معكوسة/مفككة في Chrome عند الإدخال الحي.
+*/
+input[type='text'],
+input:not([type]),
+input[type='search'],
+textarea,
+select:not([dir='ltr']) {
+  direction: rtl !important;
+  text-align: right !important;
+  unicode-bidi: isolate;
+}
+
+input[type='number'],
+input[type='email'],
+input[type='url'],
+input[type='tel'],
+input[type='password'],
+input[dir='ltr'],
+textarea[dir='ltr'],
+select[dir='ltr'] {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate;
 }

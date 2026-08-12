@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" role="img" aria-label="Islamic International Arab Bank">
+  <rect x="2" y="2" width="636" height="216" rx="24" fill="#ffffff" stroke="#dce1e8" stroke-width="3"/>
+  <circle cx="110" cy="110" r="72" fill="#0c4680"/>
+  <text x="110" y="122" text-anchor="middle" fill="#ffffff" font-family="Cairo, Tahoma, Arial, sans-serif" font-size="28" font-weight="700" direction="rtl">IIAB</text>
+  <text x="210" y="88" fill="#141820" font-family="Cairo, Tahoma, Arial, sans-serif" font-size="32" font-weight="700" direction="rtl">البنك العربي الإسلامي</text>
+  <text x="210" y="128" fill="#64707a" font-family="Cairo, Tahoma, Arial, sans-serif" font-size="20">Islamic International Arab Bank</text>
+  <rect x="210" y="158" width="340" height="12" rx="4" fill="#0c4680"/>
+</svg>

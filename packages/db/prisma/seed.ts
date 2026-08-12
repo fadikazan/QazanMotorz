@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import * as argon2 from 'argon2';
+import { CAR_CATALOG } from './car-catalog';
 
 const prisma = new PrismaClient();
 
@@ -92,13 +93,32 @@ async function main() {
 
   const branch = await prisma.branch.upsert({
     where: { id: '00000000-0000-4000-8000-000000000001' },
-    update: {},
+    update: {
+      name: 'الفرع الرئيسي — عمّان',
+      address: 'شارع المدينة المنورة، عمّان',
+      city: 'عمّان',
+      locationLabel: 'عبدون / عمّان',
+      phone: '+962790000000',
+      workingHours: 'السبت–الخميس 10:00–20:00',
+      description: 'المعرض الرئيسي لقازان موتورز — سيارات جديدة ومستعملة وكهربائية.',
+      lat: 31.9539,
+      lng: 35.9106,
+      mapUrl: 'https://www.google.com/maps?q=31.9539,35.9106',
+      isActive: true,
+    },
     create: {
       id: '00000000-0000-4000-8000-000000000001',
       tenantId: tenant.id,
       name: 'الفرع الرئيسي — عمّان',
-      address: 'عمّان، الأردن',
+      address: 'شارع المدينة المنورة، عمّان',
+      city: 'عمّان',
+      locationLabel: 'عبدون / عمّان',
       phone: '+962790000000',
+      workingHours: 'السبت–الخميس 10:00–20:00',
+      description: 'المعرض الرئيسي لقازان موتورز — سيارات جديدة ومستعملة وكهربائية.',
+      lat: 31.9539,
+      lng: 35.9106,
+      mapUrl: 'https://www.google.com/maps?q=31.9539,35.9106',
     },
   });
 
@@ -163,16 +183,7 @@ async function main() {
     },
   });
 
-  const makesData = [
-    { name: 'Toyota', models: ['Corolla', 'Camry', 'RAV4', 'Land Cruiser'] },
-    { name: 'Hyundai', models: ['Elantra', 'Sonata', 'Tucson', 'Santa Fe'] },
-    { name: 'Kia', models: ['Cerato', 'Optima', 'Sportage', 'Sorento'] },
-    { name: 'Nissan', models: ['Sunny', 'Altima', 'X-Trail', 'Patrol'] },
-    { name: 'Mercedes-Benz', models: ['C-Class', 'E-Class', 'GLC', 'S-Class'] },
-    { name: 'BMW', models: ['3 Series', '5 Series', 'X3', 'X5'] },
-  ];
-
-  for (const makeData of makesData) {
+  for (const makeData of CAR_CATALOG) {
     const make = await prisma.make.upsert({
       where: { name: makeData.name },
       update: {},

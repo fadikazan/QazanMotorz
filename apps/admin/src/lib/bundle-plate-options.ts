@@ -1,0 +1,33 @@
+/** كتالوج أرقام للربط مع باقة السيارة (متزامن مع عيّنة الموقع) */
+export type BundlePlateOption = { id: string; number: string; price: number };
+
+export const BUNDLE_PLATE_OPTIONS: BundlePlateOption[] = [
+  { id: 'plt-01', number: '12-2122', price: 18500 },
+  { id: 'plt-02', number: '17-1202', price: 9200 },
+  { id: 'plt-03', number: '10-8200', price: 7500 },
+  { id: 'plt-04', number: '11-55515', price: 42000 },
+  { id: 'plt-05', number: '11-6307', price: 4800 },
+  { id: 'plt-06', number: '12-6307', price: 5100 },
+  { id: 'plt-07', number: '13-1038', price: 3900 },
+  { id: 'plt-08', number: '16-1577', price: 6200 },
+  { id: 'plt-09', number: '21-219', price: 28000 },
+  { id: 'plt-10', number: '19-194', price: 25500 },
+  { id: 'plt-11', number: '1-1698', price: 15000 },
+  { id: 'plt-12', number: '17-9912', price: 8800 },
+  { id: 'plt-13', number: '1-1715', price: 14200 },
+  { id: 'plt-14', number: '11-431', price: 31000 },
+  { id: 'plt-15', number: '18-1885', price: 6700 },
+  { id: 'plt-16', number: '7-777', price: 95000 },
+  { id: 'plt-17', number: '5-5555', price: 68000 },
+  { id: 'plt-18', number: '22-2002', price: 12000 },
+  { id: 'plt-19', number: '12-88', price: 52000 },
+  { id: 'plt-20', number: '5-55', price: 78000 },
+  { id: 'plt-21', number: '88-88', price: 125000 },
+  { id: 'plt-22', number: '33-333', price: 64000 },
+  { id: 'plt-23', number: '44-4444', price: 55000 },
+  { id: 'plt-24', number: '66-66666', price: 89000 },
+  { id: 'plt-25', number: '8-12', price: 41000 },
+  { id: 'plt-26', number: '50-100', price: 22000 },
+  { id: 'plt-27', number: '77-7777', price: 72000 },
+  { id: 'plt-28', number: '9-99999', price: 110000 },
+];

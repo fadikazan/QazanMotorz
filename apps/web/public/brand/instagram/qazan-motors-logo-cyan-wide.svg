@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="900" viewBox="0 0 2400 900" fill="none">
+  <rect width="2400" height="900" fill="#070708"/>
+  <g transform="translate(1200 420)">
+    <text text-anchor="middle" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-size="200" font-weight="900" letter-spacing="10">
+      <tspan fill="#f4f6f8" x="-105" y="0">QAZ</tspan>
+      <tspan fill="none" stroke="#3de7ff" stroke-width="9" x="165" y="0">AN</tspan>
+    </text>
+    <defs>
+      <linearGradient id="line2" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#3de7ff"/>
+        <stop offset="65%" stop-color="#3de7ff" stop-opacity="0.9"/>
+        <stop offset="100%" stop-color="#3de7ff" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect x="-380" y="40" width="760" height="4" fill="url(#line2)" rx="2"/>
+    <text text-anchor="middle" y="110" fill="#f4f6f8" font-family="Helvetica Neue, Arial, sans-serif" font-size="48" font-weight="500" letter-spacing="30">MOTORS</text>
+  </g>
+</svg>

@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module';
 import { CarsModule } from './cars/cars.module';
 import { HealthModule } from './health/health.module';
 import { TenantsModule } from './tenants/tenants.module';
+import { BranchesModule } from './branches/branches.module';
 import { FinancingModule } from './financing/financing.module';
 import { CrmModule } from './crm/crm.module';
 import { AppointmentsModule } from './appointments/appointments.module';
@@ -20,11 +21,22 @@ import { SearchModule } from './search/search.module';
 import { QueueModule } from './queue/queue.module';
 import { AuditModule } from './audit/audit.module';
 import { AuditInterceptor } from './audit/audit.interceptor';
+import { ValuationModule } from './valuation/valuation.module';
+import { InsuranceModule } from './insurance/insurance.module';
+import { InspectionModule } from './inspection/inspection.module';
+import { WarrantyModule } from './warranty/warranty.module';
+import { PlatesModule } from './plates/plates.module';
+import { SiteFeaturesModule } from './site-features/site-features.module';
+import { TranslateModule } from './common/translate.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: ['.env', '../../.env'],
+    }),
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
+    TranslateModule,
     PrismaModule,
     SearchModule,
     QueueModule,
@@ -33,6 +45,7 @@ import { AuditInterceptor } from './audit/audit.interceptor';
     CarsModule,
     HealthModule,
     TenantsModule,
+    BranchesModule,
     FinancingModule,
     CrmModule,
     AppointmentsModule,
@@ -42,6 +55,12 @@ import { AuditInterceptor } from './audit/audit.interceptor';
     ReportsModule,
     NotificationsModule,
     DashboardModule,
+    ValuationModule,
+    InsuranceModule,
+    InspectionModule,
+    WarrantyModule,
+    PlatesModule,
+    SiteFeaturesModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

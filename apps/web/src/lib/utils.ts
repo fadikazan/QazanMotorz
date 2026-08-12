@@ -5,14 +5,47 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatPrice(amount: number, currency: string, locale = 'ar-JO') {
-  return new Intl.NumberFormat(locale, {
+/** أرقام لاتينية دائماً (0-9) — حتى مع واجهة عربية */
+export const LATN_LOCALE = 'en-US';
+
+export function formatPrice(amount: number, currency: string) {
+  return new Intl.NumberFormat(LATN_LOCALE, {
     style: 'currency',
     currency,
     maximumFractionDigits: 0,
+    numberingSystem: 'latn',
   }).format(amount);
 }
 
-export function formatNumber(n: number, locale = 'ar-JO') {
-  return new Intl.NumberFormat(locale).format(n);
+export function formatNumber(n: number) {
+  return new Intl.NumberFormat(LATN_LOCALE, {
+    numberingSystem: 'latn',
+  }).format(n);
+}
+
+/** تاريخ/وقت بأرقام لاتينية */
+export function formatDateTimeLatn(
+  d: Date = new Date(),
+  opts?: Intl.DateTimeFormatOptions,
+) {
+  return d.toLocaleString(LATN_LOCALE, {
+    numberingSystem: 'latn',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    ...opts,
+  });
+}
+
+export function formatDateLatn(
+  d: Date = new Date(),
+  opts?: Intl.DateTimeFormatOptions,
+) {
+  return d.toLocaleDateString(LATN_LOCALE, {
+    numberingSystem: 'latn',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    ...opts,
+  });
 }

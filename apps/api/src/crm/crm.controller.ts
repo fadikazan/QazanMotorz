@@ -6,6 +6,7 @@ import {
   CreateCustomerDto,
   CreateInteractionDto,
   CreateLeadDto,
+  UpdateLeadDto,
   UpdateLeadStageDto,
 } from './dto/crm.dto';
 import { Public, RequirePermissions } from '../auth/guards/auth.guards';
@@ -45,8 +46,17 @@ export class CrmController {
     @Query('limit') limit?: number,
     @Query('stage') stage?: string,
     @Query('assignedTo') assignedTo?: string,
+    @Query('source') source?: string,
+    @Query('prospects') prospects?: string,
   ) {
-    return this.crm.listLeads(Number(page) || 1, Number(limit) || 50, stage, assignedTo);
+    return this.crm.listLeads(
+      Number(page) || 1,
+      Number(limit) || 50,
+      stage,
+      assignedTo,
+      source,
+      prospects === '1' || prospects === 'true',
+    );
   }
 
   @Get('leads/kanban')
@@ -67,6 +77,14 @@ export class CrmController {
   @RequirePermissions('leads:update')
   updateStage(@Param('id') id: string, @Body() dto: UpdateLeadStageDto) {
     return this.crm.updateLeadStage(id, dto);
+  }
+
+  @Patch('leads/:id')
+  @ApiBearerAuth()
+  @RequirePermissions('leads:update')
+  @ApiOperation({ summary: 'Update prospect lead (interest, car, follow-up)' })
+  updateLead(@Param('id') id: string, @Body() dto: UpdateLeadDto) {
+    return this.crm.updateLead(id, dto);
   }
 
   @Post('leads/:id/assign')

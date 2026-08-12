@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 70" role="img" aria-label="Kia">
+  <!-- New Kia wordmark style -->
+  <path fill="#05141F" d="M18 14h14v42H18zm28 0h14l20 24V14h14v42H80L60 32v24H46zm72 0c18 0 30 10 30 21s-12 21-30 21H98V14h20zm0 12h-8v18h8c8 0 14-4 14-9s-6-9-14-9zm42-12h14l12 18 12-18h14L178 35l16 21h-14l-12-18-12 18h-14l16-21z"/>
+</svg>

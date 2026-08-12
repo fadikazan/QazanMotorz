@@ -6,6 +6,7 @@ import {
   CreateLeadDto,
   CreateInteractionDto,
   UpdateLeadStageDto,
+  UpdateLeadDto,
   AssignLeadDto,
 } from './dto/crm.dto';
 
@@ -60,25 +61,38 @@ export class CrmService {
     });
   }
 
-  async listLeads(page = 1, limit = 50, stage?: string, assignedTo?: string) {
+  async listLeads(
+    page = 1,
+    limit = 50,
+    stage?: string,
+    assignedTo?: string,
+    source?: string,
+    prospectsOnly?: boolean,
+  ) {
     const tenantId = await getTenantId(this.prisma);
     const { skip, take, page: p, limit: l } = paginate(page, limit);
     const where = {
       tenantId,
       deletedAt: null,
-      ...(stage && { stage: stage as never }),
       ...(assignedTo && { assignedTo }),
+      ...(source && { source: source as never }),
+      ...(stage
+        ? { stage: stage as never }
+        : prospectsOnly
+          ? { stage: { notIn: ['won', 'lost'] as never[] } }
+          : {}),
     };
     const [data, total] = await Promise.all([
       this.prisma.lead.findMany({
         where,
         skip,
         take,
-        orderBy: { updatedAt: 'desc' },
+        orderBy: [{ nextFollowupAt: 'asc' }, { updatedAt: 'desc' }],
         include: {
           customer: true,
-          car: { include: { make: true, model: true } },
+          car: { include: { make: true, model: true, images: { where: { isCover: true }, take: 1 } } },
           assignee: { select: { id: true, fullName: true } },
+          interactions: { orderBy: { occurredAt: 'desc' }, take: 3 },
         },
       }),
       this.prisma.lead.count({ where }),
@@ -88,9 +102,27 @@ export class CrmService {
 
   async createLead(dto: CreateLeadDto) {
     const tenantId = await getTenantId(this.prisma);
+    const defaultFollowup =
+      dto.nextFollowupAt ??
+      (dto.source === 'whatsapp'
+        ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+        : undefined);
     return this.prisma.lead.create({
-      data: { tenantId, ...dto, stage: 'new' },
-      include: { customer: true, car: true },
+      data: {
+        tenantId,
+        customerId: dto.customerId,
+        carId: dto.carId,
+        source: dto.source ?? 'website',
+        interestLevel: dto.interestLevel ?? (dto.source === 'whatsapp' ? 'warm' : 'unknown'),
+        interestNote: dto.interestNote,
+        expectedValue: dto.expectedValue,
+        nextFollowupAt: defaultFollowup ? new Date(defaultFollowup) : null,
+        stage: 'new',
+      },
+      include: {
+        customer: true,
+        car: { include: { make: true, model: true } },
+      },
     });
   }
 
@@ -98,6 +130,31 @@ export class CrmService {
     return this.prisma.lead.update({
       where: { id },
       data: { stage: dto.stage, lostReason: dto.lostReason },
+    });
+  }
+
+  async updateLead(id: string, dto: UpdateLeadDto) {
+    const existing = await this.prisma.lead.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Lead not found');
+    return this.prisma.lead.update({
+      where: { id },
+      data: {
+        ...(dto.stage !== undefined && { stage: dto.stage }),
+        ...(dto.carId !== undefined && {
+          carId: dto.carId === '' || dto.carId === 'null' ? null : dto.carId,
+        }),
+        ...(dto.interestLevel !== undefined && { interestLevel: dto.interestLevel }),
+        ...(dto.interestNote !== undefined && { interestNote: dto.interestNote }),
+        ...(dto.nextFollowupAt !== undefined && {
+          nextFollowupAt: dto.nextFollowupAt ? new Date(dto.nextFollowupAt) : null,
+        }),
+        ...(dto.lostReason !== undefined && { lostReason: dto.lostReason }),
+        ...(dto.expectedValue !== undefined && { expectedValue: dto.expectedValue }),
+      },
+      include: {
+        customer: true,
+        car: { include: { make: true, model: true } },
+      },
     });
   }
 

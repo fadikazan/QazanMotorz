@@ -19,18 +19,21 @@ describe('FinancingService', () => {
       prisma as never,
       { send: vi.fn() } as never,
       { enqueueNotification: vi.fn() } as never,
+      { arToEnMap: vi.fn().mockResolvedValue({}) } as never,
     );
   });
 
-  it('calculates monthly installment with default 9% rate', async () => {
+  it('calculates monthly installment with flat percentage rate only', async () => {
     const result = await service.quote({
       carValue: 15000,
       downPayment: 3000,
       months: 48,
     });
+    // principal 12000 × 4.9% × 4 سنوات = ربح 2352 → قسط (12000+2352)/48
     expect(result.principal).toBe(12000);
-    expect(result.monthlyInstallment).toBeGreaterThan(200);
-    expect(result.monthlyInstallment).toBeLessThan(400);
+    expect(result.rate).toBe(0.049);
+    expect(result.fees).toBe(0);
+    expect(result.monthlyInstallment).toBe(299);
     expect(result.currency).toBe('JOD');
     expect(result.source).toBe('internal_estimate');
   });
@@ -48,7 +51,7 @@ describe('FinancingService', () => {
       partnerId: 'partner-1',
     });
     expect(result.rate).toBe(0.06);
-    expect(result.fees).toBe(100);
+    expect(result.fees).toBe(0);
     expect(result.source).toBe('partner_config');
   });
 

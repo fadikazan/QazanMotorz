@@ -1,0 +1,376 @@
+import { notFound } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
+import { getBundlePlates, getCar, getCars, getSiteActionFeatures } from '@/lib/api';
+import {
+  InventoryCarDetail,
+  type InventoryCarView,
+} from '@/components/inventory-car-detail';
+import {
+  localizeCarCopy,
+  localizeCarList,
+  localizePlaceCopy,
+  localizeSpecLabel,
+  localizeSpecValue,
+  localizeWorkingHours,
+} from '@/lib/localize-car-copy';
+import { pickRelatedCars } from '@/lib/related-cars';
+
+/** دائماً اجلب أحدث بيانات السيارة والفرع */
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+function nameOf(v: unknown): string {
+  if (!v) return '';
+  if (typeof v === 'string') return v;
+  if (typeof v === 'object' && v !== null && 'name' in v) {
+    return String((v as { name: string }).name ?? '');
+  }
+  return '';
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  try {
+    const car = await getCar(id);
+    return { title: `${car.title as string} — Qazan Motors` };
+  } catch {
+    return { title: 'Car — Qazan Motors' };
+  }
+}
+
+export default async function CarDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const locale = await getLocale();
+  const isEn = locale === 'en';
+
+  let raw: Record<string, unknown>;
+  try {
+    raw = await getCar(id);
+  } catch {
+    notFound();
+  }
+
+  const cashPrice = Number(raw.cashPrice ?? 0);
+  const [bundlePlates, siteActions, relatedPool] = await Promise.all([
+    getBundlePlates(cashPrice),
+    getSiteActionFeatures(),
+    getCars({ limit: '24', status: 'available' }).catch(() => null),
+  ]);
+
+  const images = ((raw.images as Array<{
+    url: string;
+    isCover: boolean;
+    sortOrder?: number;
+    colorName?: string | null;
+  }>) ?? [])
+    .filter((i) => Boolean(i?.url))
+    .slice()
+    .sort((a, b) => {
+      if (a.isCover && !b.isCover) return -1;
+      if (!a.isCover && b.isCover) return 1;
+      return (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
+    });
+
+  const galleriesByColorRaw =
+    (raw.galleriesByColor as Record<string, string[]> | undefined) ??
+    (() => {
+      const map: Record<string, string[]> = {};
+      for (const img of images) {
+        const key = img.colorName?.trim();
+        if (!key || key === '__interior__') continue;
+        if (!map[key]) map[key] = [];
+        map[key].push(img.url);
+      }
+      return map;
+    })();
+
+  const interiorsByColorRaw =
+    (raw.interiorsByColor as Record<string, string[]> | undefined) ??
+    (() => {
+      const map: Record<string, string[]> = {};
+      for (const img of images) {
+        const key = img.colorName?.trim();
+        if (!key?.startsWith('__interior__:')) continue;
+        const exterior = key.slice('__interior__:'.length);
+        if (!exterior) continue;
+        if (!map[exterior]) map[exterior] = [];
+        map[exterior].push(img.url);
+      }
+      return map;
+    })();
+
+  const interiorByExteriorRaw =
+    (raw.interiorByExterior as Record<string, string> | undefined) ?? {};
+
+  const defaultGallery =
+    (raw.defaultGallery as string[] | undefined) ??
+    images
+      .filter((i) => {
+        const key = i.colorName?.trim();
+        return !key || key === '__default__';
+      })
+      .map((i) => i.url);
+
+  const gallery = images.map((i) => i.url);
+  const cover = images.find((i) => i.isCover)?.url ?? gallery[0] ?? '';
+
+  const car: InventoryCarView = {
+    id: String(raw.id),
+    title: String(raw.title ?? ''),
+    internalCode: (raw.internalCode as string) ?? null,
+    year: Number(raw.year),
+    mileage: Number(raw.mileage ?? 0),
+    cashPrice: Number(raw.cashPrice ?? 0),
+    currency: String(raw.currency ?? 'JOD'),
+    monthlyInstallment:
+      raw.monthlyInstallment != null ? Number(raw.monthlyInstallment) : null,
+    downPayment: raw.downPayment != null ? Number(raw.downPayment) : null,
+    financingMonths: raw.financingMonths != null ? Number(raw.financingMonths) : null,
+    fuelType: String(raw.fuelType ?? ''),
+    transmission: String(raw.transmission ?? ''),
+    bodyType: String(raw.bodyType ?? ''),
+    engine: localizeCarCopy((raw.engine as string) ?? null, isEn) || null,
+    wheelSize: localizeCarCopy((raw.wheelSize as string) ?? null, isEn) || null,
+    colorExterior: localizeCarCopy((raw.colorExterior as string) ?? null, isEn) || null,
+    colorInterior: localizeCarCopy((raw.colorInterior as string) ?? null, isEn) || null,
+    availableColors: Array.isArray(raw.availableColors)
+      ? (raw.availableColors as string[])
+          .map((c) => localizeCarCopy(c, isEn))
+          .filter(Boolean)
+      : undefined,
+    galleriesByColor: Object.fromEntries(
+      Object.entries(galleriesByColorRaw).map(([k, urls]) => [
+        localizeCarCopy(k, isEn) || k,
+        urls,
+      ]),
+    ),
+    interiorsByColor: Object.fromEntries(
+      Object.entries(interiorsByColorRaw).map(([k, urls]) => [
+        localizeCarCopy(k, isEn) || k,
+        urls,
+      ]),
+    ),
+    interiorByExterior: Object.fromEntries(
+      Object.entries(interiorByExteriorRaw).map(([ext, int]) => [
+        localizeCarCopy(ext, isEn) || ext,
+        localizeCarCopy(int, isEn) || int,
+      ]),
+    ),
+    colorVariants: Array.isArray(raw.colorVariants)
+      ? (
+          raw.colorVariants as Array<{
+            id: string;
+            colorExterior: string | null;
+            colorInterior: string | null;
+            cover?: string | null;
+          }>
+        ).map((v) => ({
+          id: v.id,
+          colorExterior: localizeCarCopy(v.colorExterior, isEn) || v.colorExterior,
+          colorInterior: localizeCarCopy(v.colorInterior, isEn) || v.colorInterior,
+          cover: v.cover ?? null,
+        }))
+      : undefined,
+    defaultGallery,
+    bundleActive: Boolean(raw.bundleActive),
+    bundlePlateId: (raw.bundlePlateId as string) ?? null,
+    bundlePlateNumber: (raw.bundlePlateNumber as string) ?? null,
+    bundlePlatePrice:
+      raw.bundlePlatePrice != null ? Number(raw.bundlePlatePrice) : null,
+    bundlePrice: raw.bundlePrice != null ? Number(raw.bundlePrice) : null,
+    bundlePlates: bundlePlates.map((p) => ({
+      id: p.id,
+      number: p.number,
+      price: Number(p.price),
+      discountType: p.discountType === 'fixed' ? 'fixed' : 'percent',
+      discountValue: Number(p.discountValue ?? 0),
+      discountAmount: Number(p.discountAmount ?? 0),
+      currency: p.currency || 'JOD',
+    })),
+    customsStatus: raw.customsStatus === 'free' ? 'free' : 'cleared',
+    insuranceOffers: Array.isArray(raw.insuranceOffers)
+      ? (
+          raw.insuranceOffers as Array<{
+            companyId: string;
+            slug: string;
+            nameAr: string;
+            nameEn: string;
+            logoUrl: string;
+            website?: string | null;
+            price: number;
+          }>
+        ).map((o) => ({
+          companyId: o.companyId,
+          slug: o.slug,
+          nameAr: o.nameAr,
+          nameEn: o.nameEn,
+          logoUrl: o.logoUrl,
+          website: o.website ?? null,
+          detailsThirdParty:
+            (o as { detailsThirdParty?: string | null }).detailsThirdParty ?? null,
+          detailsThirdPartyEn:
+            (o as { detailsThirdPartyEn?: string | null }).detailsThirdPartyEn ?? null,
+          detailsComprehensive:
+            (o as { detailsComprehensive?: string | null }).detailsComprehensive ?? null,
+          detailsComprehensiveEn:
+            (o as { detailsComprehensiveEn?: string | null }).detailsComprehensiveEn ??
+            null,
+          price: Number(o.price),
+          thirdPartyPrice: Number(
+            (o as { thirdPartyPrice?: number }).thirdPartyPrice ?? o.price ?? 0,
+          ),
+          comprehensivePrice: Number(
+            (o as { comprehensivePrice?: number }).comprehensivePrice ?? 0,
+          ),
+        }))
+      : [],
+    inspectionOffers: Array.isArray(raw.inspectionOffers)
+      ? (
+          raw.inspectionOffers as Array<{
+            providerId: string;
+            slug: string;
+            nameAr: string;
+            nameEn: string;
+            logoUrl: string;
+            website?: string | null;
+            description?: string | null;
+            descriptionEn?: string | null;
+            details?: string | null;
+            detailsEn?: string | null;
+            price: number;
+          }>
+        ).map((o) => ({
+          providerId: o.providerId,
+          slug: o.slug,
+          nameAr: o.nameAr,
+          nameEn: o.nameEn,
+          logoUrl: o.logoUrl,
+          website: o.website ?? null,
+          description: o.description ?? null,
+          descriptionEn: o.descriptionEn ?? null,
+          details: o.details ?? null,
+          detailsEn: o.detailsEn ?? null,
+          price: Number(o.price),
+        }))
+      : [],
+    warrantyOffers: Array.isArray(raw.warrantyOffers)
+      ? (
+          raw.warrantyOffers as Array<{
+            companyId: string;
+            slug: string;
+            nameAr: string;
+            nameEn: string;
+            logoUrl: string;
+            website?: string | null;
+            description?: string | null;
+            descriptionEn?: string | null;
+            details?: string | null;
+            detailsEn?: string | null;
+            price: number;
+          }>
+        ).map((o) => ({
+          companyId: o.companyId,
+          slug: o.slug,
+          nameAr: o.nameAr,
+          nameEn: o.nameEn,
+          logoUrl: o.logoUrl,
+          website: o.website ?? null,
+          description: o.description ?? null,
+          descriptionEn: o.descriptionEn ?? null,
+          details: o.details ?? null,
+          detailsEn: o.detailsEn ?? null,
+          price: Number(o.price),
+        }))
+      : [],
+    warranty: localizeCarCopy((raw.warranty as string) ?? null, isEn) || null,
+    status: String(raw.status ?? 'available'),
+    vin: (raw.vin as string) ?? null,
+    plateNumber: (raw.plateNumber as string) ?? null,
+    make: nameOf(raw.make),
+    model: nameOf(raw.model),
+    trim: nameOf(raw.trim) || null,
+    cover,
+    gallery,
+    badge: localizeCarCopy((raw.badge as string) || undefined, isEn) || undefined,
+    headline: localizeCarCopy((raw.headline as string) || undefined, isEn) || undefined,
+    summary: localizeCarCopy((raw.summary as string) || undefined, isEn) || undefined,
+    highlights: Array.isArray(raw.highlights)
+      ? localizeCarList(raw.highlights as string[], isEn)
+      : undefined,
+    specTable: Array.isArray(raw.specs)
+      ? (raw.specs as Array<{ label: string; value: string; labelEn?: string; valueEn?: string }>).map(
+          (s) => ({
+            label: localizeSpecLabel(s.label, s.labelEn, isEn),
+            value: localizeSpecValue(s.value, s.valueEn, isEn),
+          }),
+        )
+      : undefined,
+    video: (raw.videoUrl as string) || undefined,
+    notes: raw.publicNotes
+      ? localizeCarList(
+          String(raw.publicNotes)
+            .split('\n')
+            .map((l) => l.trim())
+            .filter(Boolean),
+          isEn,
+        )
+      : undefined,
+    location: (() => {
+      const b = raw.branch as
+        | {
+            name?: string;
+            logoUrl?: string | null;
+            address?: string | null;
+            phone?: string | null;
+            workingHours?: string | null;
+            mapUrl?: string | null;
+          }
+        | null
+        | undefined;
+      if (!b?.name) return null;
+      return {
+        name: localizePlaceCopy(b.name, isEn),
+        logoUrl: b.logoUrl ?? null,
+        address: localizePlaceCopy(b.address ?? null, isEn) || null,
+        phone: b.phone ?? null,
+        workingHours: localizeWorkingHours(b.workingHours ?? null, isEn) || null,
+        mapUrl: b.mapUrl ?? null,
+      };
+    })(),
+  };
+
+  const relatedCars = pickRelatedCars(
+    {
+      id: car.id,
+      cashPrice: car.cashPrice,
+      make: car.make,
+      bodyType: car.bodyType,
+    },
+    (relatedPool?.data ?? []).map((c) => ({
+      id: c.id,
+      title: c.title,
+      year: c.year,
+      mileage: c.mileage,
+      cashPrice: c.cashPrice,
+      currency: c.currency,
+      monthlyInstallment: c.monthlyInstallment,
+      cover: c.cover,
+      status: c.status,
+      make: c.make,
+      bodyType: '',
+      branch: c.branch
+        ? { name: c.branch.name, address: c.branch.address ?? null }
+        : null,
+    })),
+    4,
+  );
+
+  return (
+    <InventoryCarDetail
+      car={car}
+      isEn={isEn}
+      siteActions={siteActions}
+      relatedCars={relatedCars}
+    />
+  );
+}

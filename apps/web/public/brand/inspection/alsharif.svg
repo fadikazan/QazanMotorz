@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-label="Al-Sharif Inspection">
+  <rect width="640" height="240" rx="16" fill="#1C1917"/>
+  <circle cx="98" cy="120" r="48" fill="#F59E0B"/>
+  <path d="M98 88 v64 M74 112 h48" stroke="#1C1917" stroke-width="10" stroke-linecap="round"/>
+  <text x="180" y="105" font-family="Tahoma, Arial, sans-serif" font-size="40" font-weight="700" fill="#FFFFFF">فحص الشريف</text>
+  <text x="180" y="150" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="600" fill="#FCD34D">Al-Sharif Inspection</text>
+</svg>

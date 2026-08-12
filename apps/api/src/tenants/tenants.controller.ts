@@ -27,7 +27,15 @@ export class TenantsController {
         id: b.id,
         name: b.name,
         address: b.address,
+        city: b.city,
+        locationLabel: b.locationLabel,
         phone: b.phone,
+        workingHours: b.workingHours,
+        description: b.description,
+        lat: b.lat != null ? Number(b.lat) : null,
+        lng: b.lng != null ? Number(b.lng) : null,
+        mapUrl: b.mapUrl,
+        isActive: b.isActive,
       })),
     };
   }

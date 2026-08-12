@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" role="img" aria-label="Audi">
+  <g fill="none" stroke="#111111" stroke-width="7">
+    <circle cx="40" cy="30" r="22"/>
+    <circle cx="82" cy="30" r="22"/>
+    <circle cx="124" cy="30" r="22"/>
+    <circle cx="166" cy="30" r="22"/>
+  </g>
+</svg>

@@ -1,5 +1,16 @@
-import { IsEmail, IsEnum, IsOptional, IsString, IsUUID, MinLength } from 'class-validator';
-import { CustomerSource, CustomerStatus, LeadStage } from '@prisma/client';
+import {
+  IsDateString,
+  IsEmail,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MinLength,
+  ValidateIf,
+} from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { CustomerSource, InterestLevel, LeadStage } from '@prisma/client';
 
 export class CreateCustomerDto {
   @IsString()
@@ -43,6 +54,20 @@ export class CreateLeadDto {
   source?: CustomerSource;
 
   @IsOptional()
+  @IsEnum(InterestLevel)
+  interestLevel?: InterestLevel;
+
+  @IsOptional()
+  @IsString()
+  interestNote?: string;
+
+  @IsOptional()
+  @IsDateString()
+  nextFollowupAt?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
   expectedValue?: number;
 }
 
@@ -53,6 +78,39 @@ export class UpdateLeadStageDto {
   @IsOptional()
   @IsString()
   lostReason?: string;
+}
+
+export class UpdateLeadDto {
+  @IsOptional()
+  @IsEnum(LeadStage)
+  stage?: LeadStage;
+
+  @IsOptional()
+  @IsString()
+  carId?: string;
+
+  @IsOptional()
+  @IsEnum(InterestLevel)
+  interestLevel?: InterestLevel;
+
+  @IsOptional()
+  @IsString()
+  interestNote?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? null : value))
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsDateString()
+  nextFollowupAt?: string | null;
+
+  @IsOptional()
+  @IsString()
+  lostReason?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  expectedValue?: number;
 }
 
 export class CreateInteractionDto {

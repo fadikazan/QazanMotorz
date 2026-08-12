@@ -1,17 +1,403 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #0f4c81;
-  --color-primary-foreground: #ffffff;
-  --color-accent: #e8a33d;
-  --color-success: #16a34a;
-  --color-warning: #d97706;
-  --color-danger: #dc2626;
-  --color-muted: #f1f5f9;
-  --color-foreground: #0f172a;
-  --font-sans: "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
+  /* لوحة فاخرة واضحة: أبيض نقي + فيروزي كهربائي */
+  --color-surface: transparent;
+  --color-surface-soft: transparent;
+  --color-ink: #fafcfd;
+  --color-foreground: #fafcfd;
+  --color-primary: #fafcfd;
+  --color-accent: #3de7ff;
+  --color-accent-soft: #2bc4db;
+  --color-champagne: #eef4f7;
+  --color-pearl: transparent;
+  --color-muted: transparent;
+  --color-primary-foreground: #061018;
+  --color-success: #3dd9b0;
+  --color-warning: #3de7ff;
+  --color-danger: #ff7b84;
+  --font-sans: "Cairo", "Segoe UI", sans-serif;
+  --font-display: "Cairo", "Segoe UI", sans-serif;
 }
 
 body {
-  @apply bg-white text-foreground antialiased;
+  @apply bg-transparent text-ink antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* شريط خبر عاجل أحمر متحرك */
+.market-alert-marquee {
+  animation: market-alert-scroll 8s linear infinite;
+}
+
+@keyframes market-alert-scroll {
+  from {
+    transform: translateX(-33.333%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .market-alert-marquee {
+    animation: none;
+  }
+}
+
+@keyframes ig-story-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.ig-story-bar-active {
+  animation: ig-story-progress 4.5s linear forwards;
+}
+
+/* سيارة مباعة: الواجهة رمادية بالكامل — باقي السيارات تبقى ملوّنة */
+.car-sold-desaturate {
+  filter: grayscale(1);
+  opacity: 0.88;
+}
+
+/* ختم مباع مائل على الصورة — أبيض كبير */
+.sold-stamp-text {
+  transform: rotate(-32deg);
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.35),
+    0 4px 18px rgba(0, 0, 0, 0.65),
+    0 0 2px rgba(0, 0, 0, 0.8);
+  line-height: 1;
+}
+
+.lux-gold-line {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(126, 243, 255, 0.35),
+    rgba(61, 231, 255, 0.95),
+    rgba(126, 243, 255, 0.35),
+    transparent
+  );
+  height: 1.5px;
+  box-shadow: 0 0 12px rgba(61, 231, 255, 0.45);
+}
+
+/* زجاج فاخر حيّ — لون موحّد لكل البطاقات، دون نقاط */
+:root {
+  --glass-screen-bg: rgba(5, 14, 28, 0.28);
+  --glass-surface-bg: linear-gradient(
+    165deg,
+    rgba(8, 24, 42, 0.54) 0%,
+    rgba(3, 10, 22, 0.62) 100%
+  );
+  --glass-surface-solid: rgba(6, 16, 30, 0.28);
+  --glass-panel-bg: var(--glass-surface-bg);
+  --glass-card-bg: var(--glass-surface-bg);
+  --glass-panel-solid: var(--glass-surface-solid);
+  --glass-card-solid: var(--glass-surface-solid);
+  --glass-bg: var(--glass-surface-solid);
+  --glass-bg-soft: rgba(6, 16, 30, 0.38);
+  --glass-bg-panel: var(--glass-surface-solid);
+  --glass-border: rgba(61, 231, 255, 0.22);
+  --glass-border-accent: rgba(126, 243, 255, 0.55);
+  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(61, 231, 255, 0.04);
+  --glass-shadow-hover:
+    0 18px 48px rgba(0, 0, 0, 0.42),
+    0 0 28px rgba(61, 231, 255, 0.18),
+    0 0 0 1px rgba(61, 231, 255, 0.2);
+}
+
+/* الشاشة الزجاجية فوق صورة الخلفية ذات النقاط */
+.site-glass-screen {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(61, 231, 255, 0.1), transparent 55%),
+    radial-gradient(ellipse 70% 40% at 100% 30%, rgba(61, 231, 255, 0.06), transparent 50%),
+    radial-gradient(ellipse 60% 35% at 0% 70%, rgba(45, 180, 210, 0.05), transparent 45%),
+    var(--glass-screen-bg);
+  background-size: auto, auto, auto, auto;
+  backdrop-filter: blur(10px) saturate(1.35);
+  -webkit-backdrop-filter: blur(10px) saturate(1.35);
+  box-shadow:
+    inset 0 1px 0 rgba(126, 243, 255, 0.1),
+    inset 0 -1px 0 rgba(61, 231, 255, 0.04);
+}
+
+/* جميع الأسطح والبطاقات بلون ضبابي موحّد ودون نقاط */
+.glass-shade,
+.glass-panel,
+.lux-card,
+.glass-card,
+.glass-no-dots {
+  background: var(--glass-surface-bg) !important;
+  background-size: auto !important;
+  border: 1px solid var(--glass-border);
+  border-radius: 1.1rem;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(14px) saturate(1.22);
+  -webkit-backdrop-filter: blur(14px) saturate(1.22);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    filter 0.3s ease;
+}
+
+.glass-shade:hover,
+.lux-card:hover {
+  border-color: var(--glass-border-accent);
+  box-shadow: var(--glass-shadow-hover);
+}
+
+/* بطاقات السيارات والإعلانات */
+.glass-card {
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(126, 243, 255, 0.08);
+  position: relative;
+  z-index: 0;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.glass-card:hover {
+  border-color: var(--glass-border-accent);
+  box-shadow: var(--glass-shadow-hover);
+  transform: translateY(-7px) scale(1.04);
+  filter: saturate(1.08) brightness(1.04);
+  z-index: 10;
+}
+
+.glass-card-info {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-card:hover .glass-card-info {
+  transform: translateY(-8px);
+}
+
+.site-backdrop-dots {
+  background-attachment: fixed;
+  transform: translateZ(0);
+}
+
+.lux-card:hover {
+  transform: translateY(-7px) scale(1.04);
+  filter: saturate(1.08) brightness(1.04);
+}
+
+.glass-panel {
+  box-shadow: none;
+  border-color: transparent;
+}
+
+/* ترويسة زجاجية حية */
+header.glass-panel,
+.glass-panel.glass-flush {
+  border: none !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25) !important;
+  background: var(--glass-surface-bg) !important;
+  background-size: auto !important;
+  backdrop-filter: blur(14px) saturate(1.3) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.3) !important;
+}
+
+.bg-surface,
+.bg-surface-soft,
+.bg-muted,
+.bg-pearl {
+  background-color: var(--glass-bg-soft) !important;
+}
+
+.bg-surface-soft {
+  background-color: rgba(6, 16, 30, 0.46) !important;
+}
+
+.bg-black {
+  background-color: rgba(4, 10, 20, 0.46) !important;
+}
+
+.site-glass-screen .glass-shade,
+.site-glass-screen .glass-panel,
+.site-glass-screen .lux-card,
+.site-glass-screen .glass-card {
+  backdrop-filter: blur(14px) saturate(1.22) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.22) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-glass-screen,
+  .glass-shade,
+  .glass-card,
+  .glass-panel,
+  .lux-card,
+  header.glass-panel,
+  .glass-panel.glass-flush {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .glass-shade:hover,
+  .glass-card:hover,
+  .lux-card:hover {
+    transform: none;
+  }
+
+  .glass-card:hover .glass-card-info {
+    transform: none;
+  }
+}
+
+/* حلقة ستوري فاخرة بلون العلامة */
+.lux-story-ring {
+  background: linear-gradient(135deg, #7ef3ff 0%, #3de7ff 45%, #1a9bb0 100%);
+}
+
+.lux-story-ring-muted {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+@media print {
+  .bg-surface,
+  .bg-surface-soft,
+  .bg-muted,
+  .bg-pearl,
+  .bg-black,
+  .site-glass-screen,
+  .glass-shade,
+  .glass-card,
+  .glass-panel,
+  .lux-card {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+}
+
+.lux-border {
+  border: 1px solid rgba(61, 231, 255, 0.2);
+}
+
+.overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: #3de7ff transparent;
+}
+
+@keyframes lux-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lux-reveal {
+  animation: lux-fade-up 0.7s ease-out both;
+}
+
+.lux-reveal-delay {
+  animation: lux-fade-up 0.8s ease-out 0.15s both;
+}
+
+/* وهج كهربائي للأسطح المميزة */
+.ev-glow {
+  box-shadow:
+    0 0 50px -8px rgba(61, 231, 255, 0.35),
+    0 0 90px -20px rgba(61, 231, 255, 0.2),
+    0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* إخفاء واجهة الموقع عند الطباعة */
+  .no-print,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  main {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* مستند عرض السعر فقط */
+  .quote-sheet {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .quote-sheet * {
+    color: #000000 !important;
+    border-color: #000000 !important;
+    background-color: transparent !important;
+  }
+
+  .quote-sheet table,
+  .quote-sheet th,
+  .quote-sheet td {
+    border: 1px solid #000000 !important;
+    background: #ffffff !important;
+  }
+
+  .quote-sheet thead tr,
+  .quote-sheet .quote-total {
+    background: #f3f3f3 !important;
+  }
+
+  .quote-sheet img {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    max-width: 100% !important;
+    filter: none !important;
+  }
+
+  /* إخفاء أي خلفيات داكنة حول المستند */
+  .quote-print-root {
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
 }

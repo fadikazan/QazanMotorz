@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
   Car,
@@ -12,48 +12,99 @@ import {
   BarChart3,
   Settings,
   Package,
-  Calendar,
   Bell,
   LineChart,
   LogOut,
+  ClipboardList,
+  Calculator,
+  Handshake,
+  Hash,
+  ToggleLeft,
 } from 'lucide-react';
 import { logout } from '@/lib/api';
 
-const nav = [
-  { href: '/', icon: LayoutDashboard, label: 'لوحة التحكم' },
-  { href: '/inventory', icon: Car, label: 'المخزون' },
-  { href: '/crm', icon: Users, label: 'العملاء' },
-  { href: '/financing', icon: CreditCard, label: 'التمويل' },
-  { href: '/contracts', icon: FileText, label: 'العقود' },
-  { href: '/collections', icon: BarChart3, label: 'التحصيل' },
-  { href: '/appointments', icon: Calendar, label: 'المواعيد' },
-  { href: '/reports', icon: LineChart, label: 'التقارير' },
-  { href: '/notifications', icon: Bell, label: 'الإشعارات' },
-  { href: '/wholesale', icon: Package, label: 'الجملة' },
-  { href: '/settings', icon: Settings, label: 'الإعدادات' },
+type NavItem = { href: string; icon: typeof Car; label: string };
+type NavGroup = { title: string; items: NavItem[] };
+
+const navGroups: NavGroup[] = [
+  {
+    title: 'الرئيسية',
+    items: [{ href: '/', icon: LayoutDashboard, label: 'لوحة التحكم' }],
+  },
+  {
+    title: 'المعرض',
+    items: [
+      { href: '/inventory', icon: Car, label: 'السيارات' },
+      { href: '/plates', icon: Hash, label: 'الأرقام المميزة' },
+      { href: '/partners', icon: Handshake, label: 'المعارض والشركاء' },
+      { href: '/site-actions', icon: ToggleLeft, label: 'تنظيم الطلبات' },
+      { href: '/valuation', icon: Calculator, label: 'التقييم والاستبدال' },
+      { href: '/financing', icon: CreditCard, label: 'طلبات التمويل' },
+      { href: '/follow-up?tab=appointments', icon: ClipboardList, label: 'المتابعة والمواعيد' },
+    ],
+  },
+  {
+    title: 'العملاء والعمليات',
+    items: [
+      { href: '/crm', icon: Users, label: 'العملاء (CRM)' },
+      { href: '/contracts', icon: FileText, label: 'العقود' },
+      { href: '/collections', icon: BarChart3, label: 'التحصيل' },
+    ],
+  },
+  {
+    title: 'النظام',
+    items: [
+      { href: '/reports', icon: LineChart, label: 'التقارير' },
+      { href: '/notifications', icon: Bell, label: 'الإشعارات' },
+      { href: '/wholesale', icon: Package, label: 'الجملة' },
+      { href: '/settings', icon: Settings, label: 'الإعدادات' },
+    ],
+  },
 ];
 
 export function Sidebar() {
+  const pathname = usePathname();
+
   return (
-    <aside className="fixed inset-y-0 right-0 w-64 bg-sidebar text-white">
+    <aside className="fixed inset-y-0 right-0 z-30 flex w-64 flex-col bg-sidebar text-white">
       <div className="border-b border-white/10 p-6">
         <h1 className="text-lg font-bold">Qazan Motors</h1>
-        <p className="text-xs text-white/60">لوحة التحكم</p>
+        <p className="text-xs text-white/60">لوحة التحكم — إدارة المعرض</p>
       </div>
-      <nav className="space-y-1 p-4">
-        {nav.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/80 transition hover:bg-white/10 hover:text-white"
-          >
-            <item.icon className="h-5 w-5" />
-            {item.label}
-          </Link>
+      <nav className="flex-1 space-y-5 overflow-y-auto p-4">
+        {navGroups.map((group) => (
+          <div key={group.title}>
+            <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-white/40">
+              {group.title}
+            </p>
+            <div className="space-y-1">
+              {group.items.map((item) => {
+                const active =
+                  item.href === '/'
+                    ? pathname === '/'
+                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
+                      active
+                        ? 'bg-white/15 font-semibold text-white'
+                        : 'text-white/75 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    <item.icon className="h-5 w-5 shrink-0" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
         ))}
       </nav>
-      <div className="absolute bottom-4 w-full px-4">
+      <div className="border-t border-white/10 p-4">
         <button
+          type="button"
           onClick={logout}
           className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/60 hover:bg-white/10"
         >
@@ -65,7 +116,15 @@ export function Sidebar() {
   );
 }
 
-export function AdminShell({ children }: { children: React.ReactNode }) {
+export function AdminShell({
+  children,
+  title,
+  actions,
+}: {
+  children: React.ReactNode;
+  title?: string;
+  actions?: React.ReactNode;
+}) {
   const router = useRouter();
 
   useEffect(() => {
@@ -75,11 +134,18 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-slate-50">
       <Sidebar />
       <div className="mr-64">
-        <header className="border-b border-slate-200 bg-white px-6 py-4">
-          <p className="text-sm text-slate-500">مرحباً، مدير المعرض</p>
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/95 px-6 py-4 backdrop-blur">
+          <div>
+            {title ? (
+              <h1 className="text-lg font-bold text-slate-900">{title}</h1>
+            ) : (
+              <p className="text-sm text-slate-500">مرحباً، مدير المعرض</p>
+            )}
+          </div>
+          {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
         </header>
         <main className="p-6">{children}</main>
       </div>
