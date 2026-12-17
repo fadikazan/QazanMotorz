@@ -92,7 +92,7 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
   }, [facets, make]);
 
   const goCars = useCallback(
-    (next: { make: string; year: string; q: string }) => {
+    (next: { make: string; year: string; q: string }, scrollToResults = true) => {
       const params = new URLSearchParams();
       if (next.q.trim()) params.set('q', next.q.trim());
       if (next.make) params.set('make', next.make);
@@ -105,9 +105,9 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
         (searchParams.toString() ? `?${searchParams.toString()}` : '');
       if (current === target) return;
       startFiltering(() => {
-        router.replace(target);
+        router.replace(target, { scroll: false });
       });
-      if (!onInventoryPage && !carsOnly) {
+      if (scrollToResults && !onInventoryPage && !carsOnly) {
         window.setTimeout(() => {
           document.getElementById('home-cars')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 80);
@@ -117,7 +117,7 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
   );
 
   const goPlates = useCallback(
-    (next: { code: string; digits: PlateDigitLength | ''; q: string }) => {
+    (next: { code: string; digits: PlateDigitLength | ''; q: string }, scrollToResults = true) => {
       const params = new URLSearchParams();
       params.set('tab', 'plates');
       if (next.code) params.set('code', next.code);
@@ -131,9 +131,9 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
         (searchParams.toString() ? `?${searchParams.toString()}` : '');
       if (current === target) return;
       startFiltering(() => {
-        router.replace(target);
+        router.replace(target, { scroll: false });
       });
-      if (!onPlatesPage) {
+      if (scrollToResults && !onPlatesPage) {
         window.setTimeout(() => {
           document.getElementById('home-plates')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 80);
@@ -210,10 +210,10 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
     setCategory(tab);
     if (tab === 'plates') {
       skipPlatesAuto.current = true;
-      goPlates({ code: plateCode, digits: plateDigits, q: plateQ });
+      goPlates({ code: plateCode, digits: plateDigits, q: plateQ }, false);
     } else {
       skipCarsAuto.current = true;
-      goCars({ make, year, q });
+      goCars({ make, year, q }, false);
     }
   }
 
