@@ -273,11 +273,10 @@ export function CarMediaViewer({
                 {isEn ? 'Enlarge' : 'تكبير'}
               </span>
               {count > 1 && (
-                <span
-                  dir="ltr"
-                  className="absolute bottom-3 end-3 z-[1] rounded-full border border-accent/30 bg-surface/80 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-foreground backdrop-blur"
-                >
-                  {safeActive + 1} / {count}
+                <span className="absolute bottom-3 end-3 z-[1] rounded-full border border-accent/30 bg-surface/80 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-foreground backdrop-blur">
+                  <bdi dir="ltr">
+                    {safeActive + 1} / {count}
+                  </bdi>
                 </span>
               )}
             </button>
