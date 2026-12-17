@@ -30,7 +30,10 @@
   "prefs": {
     "aria": "Language and currency",
     "language": "Language",
-    "currency": "Currency"
+    "currency": "Currency",
+    "themeToggle": "Switch dark and light mode",
+    "dark": "Dark",
+    "light": "Light"
   },
   "hero": {
     "eyebrow": "",

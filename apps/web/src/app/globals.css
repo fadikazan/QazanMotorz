@@ -90,6 +90,112 @@ body {
   box-shadow: 0 0 12px rgba(61, 231, 255, 0.45);
 }
 
+html {
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-surface: transparent;
+  --color-surface-soft: transparent;
+  --color-ink: #12202b;
+  --color-foreground: #12202b;
+  --color-primary: #12202b;
+  --color-accent: #087f99;
+  --color-accent-soft: #0a6f86;
+  --color-champagne: #1b3344;
+  --color-pearl: transparent;
+  --color-muted: transparent;
+  --color-primary-foreground: #f7fbfc;
+  --glass-screen-bg: rgba(244, 248, 251, 0.64);
+  --glass-surface-bg: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(236, 244, 248, 0.74) 100%
+  );
+  --glass-surface-solid: rgba(255, 255, 255, 0.58);
+  --glass-bg-soft: rgba(255, 255, 255, 0.66);
+  --glass-border: rgba(8, 96, 120, 0.24);
+  --glass-border-accent: rgba(8, 127, 153, 0.55);
+  --glass-shadow: 0 12px 32px rgba(16, 40, 56, 0.12), 0 0 0 1px rgba(8, 127, 153, 0.06);
+  --glass-shadow-hover:
+    0 16px 36px rgba(16, 40, 56, 0.16),
+    0 0 22px rgba(8, 127, 153, 0.12),
+    0 0 0 1px rgba(8, 127, 153, 0.18);
+}
+
+.theme-icon-light,
+.theme-label-light {
+  display: none;
+}
+
+html[data-theme="light"] .theme-icon-light,
+html[data-theme="light"] .theme-label-light {
+  display: inline;
+}
+
+html[data-theme="light"] .theme-icon-dark,
+html[data-theme="light"] .theme-label-dark {
+  display: none;
+}
+
+.brand-logo-on-light {
+  display: none;
+}
+
+html[data-theme="light"] .brand-logo-on-dark {
+  display: none;
+}
+
+html[data-theme="light"] .brand-logo-on-light {
+  display: block;
+}
+
+html[data-theme="light"] .brand-mark {
+  filter: brightness(0) contrast(1.08);
+}
+
+html[data-theme="light"] .site-backdrop-photo {
+  filter: brightness(1.16) saturate(0.9) contrast(0.96);
+}
+
+html[data-theme="light"] .site-backdrop-veil {
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.58),
+    rgba(255, 255, 255, 0.22),
+    rgba(241, 246, 249, 0.78)
+  ) !important;
+}
+
+html[data-theme="light"] .site-backdrop-dots {
+  opacity: 0.2;
+}
+
+html[data-theme="light"] .bg-surface-soft {
+  background-color: rgba(255, 255, 255, 0.74) !important;
+}
+
+html[data-theme="light"] .bg-black {
+  background-color: rgba(255, 255, 255, 0.58) !important;
+}
+
+html[data-theme="light"] header.glass-panel,
+html[data-theme="light"] .glass-panel.glass-flush {
+  box-shadow: 0 8px 28px rgba(16, 40, 56, 0.1) !important;
+}
+
+html[data-theme="light"] .glass-card {
+  box-shadow:
+    0 12px 28px rgba(16, 40, 56, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+html[data-theme="light"] .bg-accent.text-black,
+html[data-theme="light"] .hover\:bg-accent:hover {
+  color: var(--color-primary-foreground);
+}
+
 /* زجاج فاخر حيّ — لون موحّد لكل البطاقات، دون نقاط */
 :root {
   --glass-screen-bg: rgba(5, 14, 28, 0.28);

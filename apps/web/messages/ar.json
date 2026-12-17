@@ -30,7 +30,10 @@
   "prefs": {
     "aria": "اللغة والعملة",
     "language": "اللغة",
-    "currency": "العملة"
+    "currency": "العملة",
+    "themeToggle": "تبديل الوضع الداكن والفاتح",
+    "dark": "داكن",
+    "light": "فاتح"
   },
   "hero": {
     "eyebrow": "",

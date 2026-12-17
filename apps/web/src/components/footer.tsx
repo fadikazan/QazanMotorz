@@ -23,14 +23,21 @@ export function Footer() {
                 alt=""
                 width={64}
                 height={78}
-                className="h-[4.5rem] w-auto object-contain"
+                className="brand-mark h-[4.5rem] w-auto object-contain"
               />
               <Image
                 src="/brand/qazan-logo.png"
                 alt="Qazan Motors"
                 width={200}
                 height={62}
-                className="h-12 w-auto object-contain"
+                className="brand-logo-on-dark h-12 w-auto object-contain"
+              />
+              <Image
+                src="/brand/qazan-logo-black.png"
+                alt=""
+                width={200}
+                height={62}
+                className="brand-logo-on-light h-12 w-auto object-contain"
               />
             </div>
             <p className="text-sm leading-relaxed text-foreground/85">{t('tagline')}</p>

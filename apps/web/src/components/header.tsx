@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ChevronDown, Menu, Phone, User, X } from 'lucide-react';
 import { primaryNav, SITE, type NavGroup, type NavLink } from '@/lib/navigation';
 import { LocaleCurrencySwitcher } from '@/components/locale-currency-switcher';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { Link } from '@/i18n/navigation';
 import {
   DEFAULT_CATALOG_VISIBILITY,
@@ -24,7 +25,7 @@ function BrandMark({ className = 'h-16 w-auto' }: { className?: string }) {
       alt=""
       width={128}
       height={156}
-      className={`${className} object-contain`}
+      className={`${className} brand-mark object-contain`}
       priority
     />
   );
@@ -32,14 +33,24 @@ function BrandMark({ className = 'h-16 w-auto' }: { className?: string }) {
 
 function BrandLogo({ className = 'h-10 w-auto' }: { className?: string }) {
   return (
-    <Image
-      src="/brand/qazan-logo.png"
-      alt="Qazan Motors"
-      width={233}
-      height={72}
-      className={`${className} object-contain`}
-      priority
-    />
+    <>
+      <Image
+        src="/brand/qazan-logo.png"
+        alt="Qazan Motors"
+        width={233}
+        height={72}
+        className={`${className} brand-logo-on-dark object-contain`}
+        priority
+      />
+      <Image
+        src="/brand/qazan-logo-black.png"
+        alt=""
+        width={233}
+        height={72}
+        className={`${className} brand-logo-on-light object-contain`}
+        priority
+      />
+    </>
   );
 }
 
@@ -67,7 +78,7 @@ function NavDropdown({ group }: { group: NavGroup }) {
     <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
       <button
         type="button"
-        className="flex items-center gap-1 text-sm font-medium tracking-wide text-foreground transition hover:opacity-70"
+        className="flex items-center gap-1 whitespace-nowrap text-sm font-medium tracking-wide text-foreground transition hover:opacity-70"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
@@ -133,6 +144,7 @@ export function Header() {
             <User className="h-4 w-4" />
             {t('login')}
           </Link>
+          <ThemeToggle compact />
           <button
             type="button"
             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-foreground/30 text-foreground lg:hidden"
@@ -144,7 +156,7 @@ export function Header() {
         </div>
 
         <nav
-          className="mx-auto hidden max-w-[min(100%,40rem)] flex-nowrap items-center justify-center gap-x-0.5 lg:flex"
+          className="mx-auto hidden max-w-[min(100%,46rem)] flex-nowrap items-center justify-center gap-x-0.5 lg:flex"
           aria-label={tf('mainNav')}
         >
           {navItems.map((item) =>
@@ -156,7 +168,7 @@ export function Header() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-lg px-2 py-1.5 text-[12.5px] font-medium tracking-wide text-foreground transition hover:bg-foreground/5 hover:text-accent xl:px-2.5 xl:text-[13px]"
+                className="whitespace-nowrap rounded-lg px-2 py-1.5 text-[12.5px] font-medium tracking-wide text-foreground transition hover:bg-foreground/5 hover:text-accent xl:px-2.5 xl:text-[13px]"
               >
                 {t(item.labelKey)}
               </Link>
@@ -179,8 +191,9 @@ export function Header() {
                 <X className="h-6 w-6" />
               </button>
             </div>
-            <div className="border-b border-foreground/15 px-4 py-3">
+            <div className="flex flex-col gap-3 border-b border-foreground/15 px-4 py-3">
               <LocaleCurrencySwitcher compact />
+              <ThemeToggle />
             </div>
             <nav className="flex-1 overflow-y-auto p-3">
               {navItems.map((item) =>

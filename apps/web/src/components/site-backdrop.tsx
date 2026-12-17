@@ -11,13 +11,13 @@ export function SiteBackdrop() {
         priority
         quality={85}
         sizes="100vw"
-        className="object-cover object-[center_40%] opacity-100 brightness-110 contrast-115 saturate-125"
+        className="site-backdrop-photo object-cover object-[center_40%] opacity-100 brightness-110 contrast-115 saturate-125"
       />
       {/* طبقة لونية فيروزية خفيفة فوق الصورة */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(61,231,255,0.18),transparent_55%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(30,140,180,0.16),transparent_50%)]" />
       {/* تدرج يحفظ وضوح النص دون إطفاء الحيوية */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/40" />
+      <div className="site-backdrop-veil absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/40" />
       {/* النقاط محصورة في خلفية الصورة فقط */}
       <div
         className="site-backdrop-dots absolute inset-0 opacity-[0.42]"
