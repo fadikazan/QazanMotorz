@@ -251,7 +251,6 @@ export type CarDetail = {
   publicNotes?: string | null;
   internalNotes?: string | null;
   images?: Array<{ id: string; url: string; isCover: boolean; colorName?: string | null }>;
-  interiorByExterior?: Record<string, string>;
   variantGroupId?: string | null;
   colorVariants?: Array<{
     id: string;

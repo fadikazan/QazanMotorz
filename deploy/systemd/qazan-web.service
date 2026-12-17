@@ -9,7 +9,7 @@ WorkingDirectory=/opt/qazanmotors/app/apps/web
 EnvironmentFile=/opt/qazanmotors/shared.env
 Environment=PATH=/opt/node-v26/bin:/usr/local/bin:/usr/bin:/bin
 Environment=NODE_ENV=production
-ExecStart=/opt/node-v26/bin/pnpm exec next start --hostname 127.0.0.1 --port 3410
+ExecStart=/opt/qazanmotors/tools/node_modules/.bin/pnpm exec next start --hostname 127.0.0.1 --port 3410
 Restart=always
 RestartSec=3
 

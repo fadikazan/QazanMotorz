@@ -22,21 +22,29 @@ git -c safe.directory="$APP" reset --hard origin/main
 
 install -d -o "$RUN_USER" -g "$RUN_USER" "$APP/uploads"
 
+if [ ! -x /opt/qazanmotors/tools/node_modules/.bin/pnpm ]; then
+  mkdir -p /opt/qazanmotors/tools
+  npm install --prefix /opt/qazanmotors/tools pnpm@9.15.0
+  chown -R "$RUN_USER:$RUN_USER" /opt/qazanmotors/tools
+fi
+
 sudo -u "$RUN_USER" -H bash -lc "
   set -euo pipefail
-  export PATH=/opt/node-v26/bin:\$PATH
+  export PATH=/opt/qazanmotors/tools/node_modules/.bin:/opt/node-v26/bin:\$PATH
   cd '$APP'
   set -a
   source '$ENV_FILE'
   set +a
-  corepack enable
-  corepack prepare pnpm@9.15.0 --activate
+  export NODE_ENV=development
+  export CI=true
   pnpm install --frozen-lockfile
   pnpm db:generate
-  pnpm db:migrate
+  pnpm --filter @qazan/db exec prisma db push --skip-generate
   pnpm build
 "
 
+cp "$APP/deploy/systemd/"*.service /etc/systemd/system/
+systemctl daemon-reload
 systemctl restart qazan-api qazan-web qazan-admin qazan-worker
 sleep 2
 systemctl is-active qazan-api qazan-web qazan-admin qazan-worker
