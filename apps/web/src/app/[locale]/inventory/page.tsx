@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { InventoryGrid } from '@/components/inventory-grid';
 import { HeroSearch } from '@/components/hero-search';
+import { Link } from '@/i18n/navigation';
 
 export const metadata = { title: 'مخزون السيارات — Qazan Motors' };
 export const dynamic = 'force-dynamic';
@@ -9,6 +10,7 @@ export const revalidate = 0;
 
 export default async function InventoryPage() {
   const t = await getTranslations('inventory');
+  const nav = await getTranslations('nav');
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
@@ -22,6 +24,11 @@ export default async function InventoryPage() {
       <Suspense fallback={<div className="py-20 text-center text-primary/45">...</div>}>
         <InventoryGrid />
       </Suspense>
+      <div className="mt-10 text-center">
+        <Link href="/sold" className="text-sm font-semibold text-foreground/70 hover:text-accent">
+          {nav('sold')}
+        </Link>
+      </div>
     </div>
   );
 }

@@ -55,9 +55,14 @@ export function Footer() {
               <a href={`mailto:${SITE.email}`} className="flex min-w-0 items-center gap-2 hover:opacity-70">
                 <Mail className="h-4 w-4 shrink-0" /> <span className="truncate">{SITE.email}</span>
               </a>
-              <p className="flex items-center gap-2">
+              <a
+                href={SITE.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:opacity-70"
+              >
                 <MapPin className="h-4 w-4 shrink-0" /> {t('address')}
-              </p>
+              </a>
             </div>
           </div>
 

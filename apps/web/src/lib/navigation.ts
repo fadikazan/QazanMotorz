@@ -9,6 +9,7 @@ export const SITE = {
   instagramHandle: '@qazan_motors',
   companyAr: 'شركة قازان لتجارة السيارات',
   companyEn: 'Qazan Motors Trading Co.',
+  mapsUrl: 'https://maps.app.goo.gl/M7rqzztakZEMenQo6',
   address: 'عمّان — العبدلي',
   addressEn: 'Amman — Abdali',
   hours: 'السبت–الخميس: 09:00 – 21:00 · الجمعة مغلق',
@@ -63,6 +64,7 @@ export const footerNav = {
   services: [
     { href: '/inventory', labelKey: 'cars' },
     { href: '/plates', labelKey: 'plates' },
+    { href: '/sold', labelKey: 'sold' },
     { href: '/financing', labelKey: 'financing' },
     { href: '/valuation', labelKey: 'valuation' },
     { href: '/sell', labelKey: 'sell' },

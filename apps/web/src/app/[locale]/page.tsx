@@ -49,7 +49,7 @@ export default async function HomePage({
     try {
       const yearNum = filterYear ? Number(filterYear) : NaN;
       const res = await getCars({
-        limit: hasCarFilter ? '48' : '20',
+        limit: hasCarFilter ? '48' : '32',
         status: 'all',
         ...(filterMake && { make: filterMake }),
         ...(filterQ && { search: filterQ }),
@@ -75,8 +75,8 @@ export default async function HomePage({
 
   const tempCars = catalog.cars
     ? activeTempCarAds().filter((car) => {
-        if (!hasCarFilter) return true;
         if (car.sold) return false;
+        if (!hasCarFilter) return true;
         const hay = `${car.make} ${car.makeEn} ${car.model} ${car.modelEn} ${car.trim} ${car.trimEn}`.toLowerCase();
         if (filterMake) {
           const m = filterMake.toLowerCase();
@@ -88,8 +88,9 @@ export default async function HomePage({
       })
     : [];
 
-  const featured = catalog.cars ? activeTempCarAds()[0] : undefined;
-  const highlightCars = catalog.cars ? activeTempCarAds().slice(0, 18) : [];
+  const availableTempAds = catalog.cars ? activeTempCarAds().filter((c) => !c.sold) : [];
+  const featured = availableTempAds[0];
+  const highlightCars = availableTempAds.slice(0, 18);
 
   // نحمل قائمة واسعة على الرئيسية؛ التوسيع يحدث في الصفحة دون الانتقال لـ /plates
   let apiPlates: Awaited<ReturnType<typeof getCatalogPlates>> = [];
@@ -162,7 +163,7 @@ export default async function HomePage({
   });
 
   const homeCars: HomeCarCard[] = [
-    ...apiCars.filter((car) => !hasCarFilter || car.status !== 'sold').map(fromApi),
+    ...apiCars.filter((car) => car.status !== 'sold').map(fromApi),
     ...tempCars.map(fromTemp),
   ];
   const shownCars = hasCarFilter ? homeCars : homeCars.slice(0, 20);
@@ -175,7 +176,7 @@ export default async function HomePage({
     const words = filterQ.toLowerCase().split(/\s+/).filter((w) => w.length > 1);
     const pool = [
       ...poolCars.filter((c) => c.status !== 'sold').map(fromApi),
-      ...(catalog.cars ? activeTempCarAds().filter((c) => !c.sold).map(fromTemp) : []),
+      ...availableTempAds.map(fromTemp),
     ];
     return pool
       .filter((c) => !shownIds.has(c.id))
@@ -304,6 +305,17 @@ export default async function HomePage({
                             <CarCard key={car.id} car={car} href={car.href} />
                           ))}
                         </div>
+                      </div>
+                    )}
+                    {!hasCarFilter && (
+                      <div className="mt-8 text-center">
+                        <Link
+                          href="/sold"
+                          className="inline-flex items-center gap-1 text-sm font-semibold text-foreground/70 hover:text-accent"
+                        >
+                          {isEn ? 'View sold cars' : 'شاهد السيارات المباعة'}
+                          <ArrowLeft className="h-4 w-4" />
+                        </Link>
                       </div>
                     )}
                   </div>

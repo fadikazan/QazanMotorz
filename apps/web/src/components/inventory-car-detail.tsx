@@ -552,7 +552,9 @@ export function InventoryCarDetail({
                   <div className="glass-shade rounded-2xl p-4">
                     <p className="text-xs text-foreground/55">{isEn ? 'Price' : 'السعر'}</p>
                     <p className="mt-1 text-xl font-bold text-foreground">
-                      {car.cashPrice > 0 ? (
+                      {sold ? (
+                        isEn ? 'Sold' : 'مباع'
+                      ) : car.cashPrice > 0 ? (
                         <Money amount={car.cashPrice} baseCurrency={car.currency} />
                       ) : (
                         isEn ? 'Price on request' : 'السعر عند الاستفسار'

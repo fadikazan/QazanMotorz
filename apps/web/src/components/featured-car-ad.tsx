@@ -91,12 +91,18 @@ export function FeaturedCarAd({ car }: { car: TempCarAd }) {
             <div className="glass-shade rounded-2xl p-4">
               <p className="text-xs text-foreground/70">{isEn ? 'Price' : 'السعر'}</p>
               <p className="mt-1 text-xl font-bold text-foreground">
-                <Money amount={car.cashPrice} baseCurrency={car.currency} />
+                {car.sold ? (
+                  isEn ? 'Sold' : 'مباع'
+                ) : (
+                  <Money amount={car.cashPrice} baseCurrency={car.currency} />
+                )}
               </p>
               <p className="mt-2 text-[11px] text-foreground/45">
-                {isEn
-                  ? 'Monthly installments are calculated below via Islamic banks.'
-                  : 'القسط الشهري يُحسب أدناه عبر البنوك الإسلامية.'}
+                {car.sold
+                  ? ''
+                  : isEn
+                    ? 'Monthly installments are calculated below via Islamic banks.'
+                    : 'القسط الشهري يُحسب أدناه عبر البنوك الإسلامية.'}
               </p>
             </div>
           </div>

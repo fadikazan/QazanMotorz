@@ -9,7 +9,7 @@ import { activeTempCarAds } from '@/lib/temp-car-ads';
 
 type Car = CarListResponse['data'][number];
 
-export function InventoryGrid() {
+export function InventoryGrid({ sold = false }: { sold?: boolean }) {
   const t = useTranslations('inventory');
   const searchParams = useSearchParams();
   const urlQ = searchParams.get('q') ?? '';
@@ -18,17 +18,13 @@ export function InventoryGrid() {
   const [cars, setCars] = useState<Car[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const hasFilters = Boolean(urlQ.trim() || urlMake.trim() || urlYear.trim());
-
   const tempMatches = useMemo(() => {
-    const all = activeTempCarAds();
+    const all = activeTempCarAds().filter((car) => Boolean(car.sold) === sold);
     const make = urlMake.trim().toLowerCase();
     const q = urlQ.trim().toLowerCase();
     const year = urlYear.trim() ? Number(urlYear) : null;
 
     return all.filter((car) => {
-      if (hasFilters && car.sold) return false;
-
       const hay = `${car.make} ${car.makeEn} ${car.model} ${car.modelEn} ${car.trim}`.toLowerCase();
       if (make && !hay.includes(make) && car.makeEn.toLowerCase() !== make) {
         if (
@@ -42,37 +38,29 @@ export function InventoryGrid() {
       if (year != null && Number.isFinite(year) && car.year !== year) return false;
       return true;
     });
-  }, [urlMake, urlQ, urlYear, hasFilters]);
+  }, [urlMake, urlQ, urlYear, sold]);
 
   useEffect(() => {
     setLoading(true);
-    const search = urlQ.trim();
-    const yearNum = urlYear.trim() ? Number(urlYear) : NaN;
+    const search = sold ? '' : urlQ.trim();
+    const make = sold ? '' : urlMake;
+    const yearNum = !sold && urlYear.trim() ? Number(urlYear) : NaN;
     getCars({
-      limit: '48',
-      status: 'all',
+      limit: sold ? '100' : '48',
+      status: sold ? 'sold' : 'all',
       ...(search && { search }),
-      ...(urlMake && { make: urlMake }),
+      ...(make && { make }),
       ...(Number.isFinite(yearNum) && {
         yearMin: String(yearNum),
         yearMax: String(yearNum),
       }),
     })
-      .then((res) => setCars(res.data))
+      .then((res) => setCars(res.data.filter((c) => (c.status === 'sold') === sold)))
       .catch(() => setCars([]))
       .finally(() => setLoading(false));
-  }, [urlQ, urlMake, urlYear]);
+  }, [urlQ, urlMake, urlYear, sold]);
 
-  const { activeApi, soldApi, activeTemp, soldTemp } = useMemo(() => {
-    return {
-      activeApi: cars.filter((c) => c.status !== 'sold'),
-      soldApi: hasFilters ? [] : cars.filter((c) => c.status === 'sold'),
-      activeTemp: tempMatches.filter((c) => !c.sold),
-      soldTemp: tempMatches.filter((c) => c.sold),
-    };
-  }, [cars, tempMatches, hasFilters]);
-
-  const total = activeApi.length + soldApi.length + activeTemp.length + soldTemp.length;
+  const total = cars.length + tempMatches.length;
 
   return (
     <>
@@ -88,10 +76,10 @@ export function InventoryGrid() {
         </div>
       ) : total > 0 ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {activeApi.map((car) => (
+          {cars.map((car) => (
             <CarCard key={car.id} car={car} />
           ))}
-          {activeTemp.map((car) => (
+          {tempMatches.map((car) => (
             <CarCard
               key={car.id}
               href={`/cars/${car.slug}`}
@@ -105,26 +93,6 @@ export function InventoryGrid() {
                 monthlyInstallment: car.monthlyFrom,
                 cover: car.cover,
                 status: car.sold ? 'sold' : 'available',
-              }}
-            />
-          ))}
-          {soldApi.map((car) => (
-            <CarCard key={car.id} car={car} />
-          ))}
-          {soldTemp.map((car) => (
-            <CarCard
-              key={car.id}
-              href={`/cars/${car.slug}`}
-              car={{
-                id: car.id,
-                title: `${car.makeEn} ${car.modelEn} ${car.trimEn}`,
-                year: car.year,
-                mileage: car.mileage ?? 0,
-                cashPrice: car.cashPrice,
-                currency: car.currency,
-                monthlyInstallment: car.monthlyFrom,
-                cover: car.cover,
-                status: 'sold',
               }}
             />
           ))}

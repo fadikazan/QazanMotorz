@@ -117,12 +117,16 @@ export function PlateCard({
         )}
 
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-white/5 pt-3.5">
-          <div>
-            <p className="text-[11px] text-foreground/50">{t('price')}</p>
-            <p className="text-lg font-bold text-accent">
-              <Money amount={plate.price} baseCurrency={plate.currency} />
-            </p>
-          </div>
+          {plate.sold ? (
+            <p className="text-lg font-bold text-foreground">{t('sold')}</p>
+          ) : (
+            <div>
+              <p className="text-[11px] text-foreground/50">{t('price')}</p>
+              <p className="text-lg font-bold text-accent">
+                <Money amount={plate.price} baseCurrency={plate.currency} />
+              </p>
+            </div>
+          )}
           {!plate.sold && (
             <div className="flex flex-col items-end gap-1.5">
               <PayLink

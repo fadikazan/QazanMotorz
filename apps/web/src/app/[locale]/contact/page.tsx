@@ -153,7 +153,7 @@ export default function ContactPage() {
                           className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
-                          الموقع على الخريطة
+                          {isEn ? 'View on map' : 'الموقع على الخريطة'}
                         </a>
                       )}
                     </div>
@@ -173,6 +173,16 @@ export default function ContactPage() {
                 </p>
               </div>
             )}
+
+            <a
+              href={SITE.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm font-semibold text-accent hover:bg-accent/20"
+            >
+              <MapPin className="h-4 w-4" />
+              {isEn ? 'Qazan Motors on Google Maps' : 'قازان موتورز على خرائط Google'}
+            </a>
 
             <div className="mt-5 space-y-2 border-t border-primary/10 pt-4 text-sm text-primary/70">
               <p className="flex items-center gap-2">

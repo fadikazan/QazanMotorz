@@ -179,7 +179,10 @@ export function Header() {
           className="flex shrink-0 items-center max-lg:mr-auto ltr:max-lg:order-first lg:ml-auto"
           aria-label="Qazan Motors"
         >
-          <BrandLockup />
+          <BrandLockup
+            markClass="h-16 sm:h-[4.75rem] lg:h-14 xl:h-[4.75rem]"
+            logoClass="h-9 sm:h-11 lg:h-9 xl:h-11"
+          />
         </Link>
       </div>
 
