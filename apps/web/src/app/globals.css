@@ -222,7 +222,7 @@ html[data-theme="light"] .glass-panel.glass-flush {
   ) !important;
   border: none !important;
   border-bottom: 1px solid rgba(8, 145, 178, 0.12) !important;
-  box-shadow: 0 8px 24px rgba(15, 40, 58, 0.06) !important;
+  box-shadow: none !important;
   backdrop-filter: blur(16px) saturate(1.25) !important;
   -webkit-backdrop-filter: blur(16px) saturate(1.25) !important;
 }
@@ -230,7 +230,7 @@ html[data-theme="light"] .glass-panel.glass-flush {
 html[data-theme="light"] footer.glass-panel.glass-flush {
   border-bottom: none !important;
   border-top: 1px solid rgba(8, 145, 178, 0.12) !important;
-  box-shadow: 0 -8px 24px rgba(15, 40, 58, 0.05) !important;
+  box-shadow: none !important;
 }
 
 html[data-theme="light"] .glass-shade,
@@ -467,20 +467,16 @@ html[data-theme="light"] .overflow-x-auto {
   border-color: transparent;
 }
 
-/* ترويسة/تذييل مسطّحة بدون زوايا — تمنع تهشير ظل الحواف */
+/* ترويسة/تذييل مسطّحة بدون ظل زجاجي خلفي */
 header.glass-panel,
 .glass-panel.glass-flush {
   border: none !important;
   border-radius: 0 !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25) !important;
+  box-shadow: none !important;
   background: var(--glass-surface-bg) !important;
   background-size: auto !important;
   backdrop-filter: blur(14px) saturate(1.3) !important;
   -webkit-backdrop-filter: blur(14px) saturate(1.3) !important;
-}
-
-footer.glass-panel.glass-flush {
-  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.22) !important;
 }
 
 .bg-surface,
