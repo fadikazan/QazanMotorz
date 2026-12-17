@@ -40,7 +40,13 @@ export function FinanceBankLogos({ compact = false }: { compact?: boolean }) {
         <ShieldCheck className="h-3.5 w-3.5" />
         {isEn ? 'Halal Islamic banking partners' : 'شركاء بنوك إسلامية — تمويل حلال'}
       </p>
-      <div className={`grid gap-3 ${compact ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'}`}>
+      <div
+        className={`grid gap-3 ${
+          compact
+            ? 'grid-cols-2 [&>*:last-child:nth-child(odd)]:col-span-2 [&>*:last-child:nth-child(odd)]:mx-auto [&>*:last-child:nth-child(odd)]:w-[calc(50%-0.375rem)]'
+            : 'grid-cols-1 sm:grid-cols-2'
+        }`}
+      >
         {banks.map((bank) => (
           <div
             key={bank.id}
@@ -63,7 +69,7 @@ export function FinanceBankLogos({ compact = false }: { compact?: boolean }) {
               />
             </div>
             <div className="min-w-0">
-              <p className={`truncate font-bold text-foreground ${compact ? 'text-xs' : 'text-sm'}`}>
+              <p className={`font-bold text-foreground ${compact ? 'text-xs leading-snug' : 'truncate text-sm'}`}>
                 {isEn ? bank.nameEn : bank.nameAr}
               </p>
               <p className="truncate text-[11px] text-success/90">
