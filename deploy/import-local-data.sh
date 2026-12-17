@@ -171,7 +171,6 @@ block = """    # BEGIN QAZAN IMPORT
     ProxyPassReverse /_qazan_import/ http://127.0.0.1:18741/
     <Location /_qazan_import/>
         ProxyPreserveHost Off
-        RequestReadTimeout header=30-60,MinRate=100 body=30-300,MinRate=100
     </Location>
     # END QAZAN IMPORT
 """
@@ -192,9 +191,19 @@ for root in roots:
         if "qazanmotors.com" not in text:
             continue
         if begin in text:
-            print(f"proxy already present in {real}")
-            changed += 1
-            continue
+            cleaned = []
+            skip = False
+            for line in text.splitlines(True):
+                if begin in line:
+                    skip = True
+                    continue
+                if skip:
+                    if end in line:
+                        skip = False
+                    continue
+                cleaned.append(line)
+            text = "".join(cleaned)
+            print(f"replaced previous import proxy in {real}")
         lines = text.splitlines(True)
         out = []
         inserted = 0
