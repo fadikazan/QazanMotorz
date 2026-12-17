@@ -17,7 +17,7 @@ export function Footer() {
       <div className="relative mx-auto max-w-7xl px-4 py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <div className="mb-4 flex items-center gap-3" dir="ltr">
+            <div className="brand-lockup mb-4 flex items-center gap-3" dir="ltr">
               <Image
                 src="/brand/qazan-mark.png"
                 alt=""
@@ -30,14 +30,7 @@ export function Footer() {
                 alt="Qazan Motors"
                 width={200}
                 height={62}
-                className="brand-logo-on-dark h-12 w-auto object-contain"
-              />
-              <Image
-                src="/brand/qazan-logo-black.png"
-                alt=""
-                width={200}
-                height={62}
-                className="brand-logo-on-light h-12 w-auto object-contain"
+                className="h-12 w-auto object-contain"
               />
             </div>
             <p className="text-sm leading-relaxed text-foreground/85">{t('tagline')}</p>

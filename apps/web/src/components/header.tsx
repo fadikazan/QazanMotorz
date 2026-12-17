@@ -33,24 +33,14 @@ function BrandMark({ className = 'h-16 w-auto' }: { className?: string }) {
 
 function BrandLogo({ className = 'h-10 w-auto' }: { className?: string }) {
   return (
-    <>
-      <Image
-        src="/brand/qazan-logo.png"
-        alt="Qazan Motors"
-        width={233}
-        height={72}
-        className={`${className} brand-logo-on-dark object-contain`}
-        priority
-      />
-      <Image
-        src="/brand/qazan-logo-black.png"
-        alt=""
-        width={233}
-        height={72}
-        className={`${className} brand-logo-on-light object-contain`}
-        priority
-      />
-    </>
+    <Image
+      src="/brand/qazan-logo.png"
+      alt="Qazan Motors"
+      width={233}
+      height={72}
+      className={`${className} object-contain`}
+      priority
+    />
   );
 }
 
@@ -63,7 +53,7 @@ function BrandLockup({
 }) {
   // اتجاه ثابت للعربية والإنجليزية: الصورة ثم اللوقو (من اليسار لليمين)
   return (
-    <span className="flex items-center gap-2.5 sm:gap-3" dir="ltr">
+    <span className="brand-lockup flex items-center gap-2.5 sm:gap-3" dir="ltr">
       <BrandMark className={`${markClass} w-auto`} />
       <BrandLogo className={`${logoClass} w-auto`} />
     </span>
