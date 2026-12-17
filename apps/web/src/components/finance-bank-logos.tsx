@@ -55,7 +55,7 @@ export function FinanceBankLogos({ compact = false }: { compact?: boolean }) {
             }`}
           >
             <div
-              className={`relative shrink-0 overflow-hidden rounded-xl bg-white ${
+              className={`relative shrink-0 overflow-hidden rounded-xl bg-black ${
                 compact ? 'h-14 w-full' : 'h-16 w-[10.5rem] sm:h-[4.5rem] sm:w-[12rem]'
               }`}
             >
