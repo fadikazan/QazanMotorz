@@ -339,7 +339,7 @@ export default async function HomePage({
               {values.map((v) => (
                 <div
                   key={v.n}
-                  className="glass-card glass-no-dots p-7"
+                  className="rounded-2xl border border-accent/20 bg-transparent p-7"
                 >
                   <p className="font-display text-3xl font-bold text-accent/80">{v.n}</p>
                   <h3 className="mt-4 text-lg font-bold text-foreground">{home(v.titleKey)}</h3>
