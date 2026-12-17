@@ -862,9 +862,9 @@ export function InventoryCarDetail({
             <h2 className="mb-4 text-xl font-bold text-foreground">
               {isEn ? 'Specifications' : 'المواصفات'}
             </h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:gap-3 lg:grid-cols-3">
               {featureChecks.map((item) => (
-                <div key={item} className="flex items-start gap-2 text-sm text-foreground/85">
+                <div key={item} className="flex min-w-0 items-start gap-1.5 text-[13px] leading-snug text-foreground/85 sm:gap-2 sm:text-sm">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                   <span>{item}</span>
                 </div>
@@ -878,9 +878,9 @@ export function InventoryCarDetail({
             <h2 className="mb-4 text-xl font-bold text-foreground">
               {isEn ? 'Highlights' : 'أبرز المميزات'}
             </h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:gap-3 lg:grid-cols-3">
               {car.highlights.map((item) => (
-                <div key={item} className="flex items-start gap-2 text-sm text-foreground/85">
+                <div key={item} className="flex min-w-0 items-start gap-1.5 text-[13px] leading-snug text-foreground/85 sm:gap-2 sm:text-sm">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                   <span>{item}</span>
                 </div>
