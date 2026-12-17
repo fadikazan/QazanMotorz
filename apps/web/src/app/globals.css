@@ -166,10 +166,31 @@ html[data-theme="light"] .bg-black\/55 {
   background-color: rgba(0, 0, 0, 0.55) !important;
 }
 
+/* هيدر الفاتح أسود متدرج ليظهر اللوقو الأصلي — والنص داخله أبيض */
+html[data-theme="light"] header.glass-panel {
+  --color-ink: #ffffff;
+  --color-foreground: #ffffff;
+  --color-primary: #ffffff;
+  color: #ffffff;
+}
+
+html[data-theme="light"] header.glass-panel > div .bg-black\/10 {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* القائمة الجانبية والقوائم المنسدلة تبقى بيضاء بنص أسود */
+html[data-theme="light"] header.glass-panel .glass-panel,
+html[data-theme="light"] header.glass-panel .glass-shade {
+  --color-ink: #000000;
+  --color-foreground: #000000;
+  --color-primary: #000000;
+  color: #000000;
+}
+
 html[data-theme="light"] header.glass-panel,
 html[data-theme="light"] .glass-panel.glass-flush {
   border-radius: 0 !important;
-  background: #ffffff !important;
+  background: linear-gradient(180deg, #000000 0%, #141a1f 100%) !important;
   border: none !important;
   border-bottom: 1px solid rgba(61, 231, 255, 0.45) !important;
   box-shadow: none !important;
