@@ -11,8 +11,8 @@ import {
   type ReactNode,
 } from 'react';
 import { NextIntlClientProvider, type AbstractIntlMessages } from 'next-intl';
-import { usePathname, useRouter } from '@/i18n/navigation';
-import type { Locale } from '@/i18n/config';
+import { usePathname } from '@/i18n/navigation';
+import { defaultLocale, type Locale } from '@/i18n/config';
 import { CurrencyProvider } from '@/components/currency-provider';
 
 type LocaleContextValue = {
@@ -22,6 +22,8 @@ type LocaleContextValue = {
 };
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
+
+const LOCALE_BUST_PARAM = '_l';
 
 export function useLocaleSwitch() {
   const ctx = useContext(LocaleContext);
@@ -45,7 +47,6 @@ export function AppProviders({
   initialLocale: Locale;
   messagesByLocale: Record<Locale, AbstractIntlMessages>;
 }) {
-  const router = useRouter();
   const pathname = usePathname();
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [messages, setMessages] = useState<AbstractIntlMessages>(messagesByLocale[initialLocale]);
@@ -62,20 +63,33 @@ export function AppProviders({
     setMessages(messagesByLocale[locale]);
   }, [locale, messagesByLocale]);
 
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has(LOCALE_BUST_PARAM)) return;
+    url.searchParams.delete(LOCALE_BUST_PARAM);
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+  }, []);
+
   const switchLocale = useCallback(
     (next: Locale) => {
       if (next === locale) return;
 
-      // تحديث فوري للنصوص والاتجاه بدون رفرش كامل
       setLocale(next);
       setMessages(messagesByLocale[next]);
       applyDocumentLocale(next);
 
+      // تنقّل كامل: كاش الـ prefetch وتحويلات المتصفح المخزّنة قد تعيد اللغة القديمة
       startTransition(() => {
-        router.replace(pathname, { locale: next, scroll: false });
+        const base = next === defaultLocale ? pathname : `/${next}${pathname === '/' ? '' : pathname}`;
+        const url = new URL(base, window.location.origin);
+        new URLSearchParams(window.location.search).forEach((v, k) => {
+          if (k !== LOCALE_BUST_PARAM) url.searchParams.set(k, v);
+        });
+        url.searchParams.set(LOCALE_BUST_PARAM, String(Date.now()));
+        window.location.replace(url.pathname + url.search + window.location.hash);
       });
     },
-    [locale, messagesByLocale, pathname, router],
+    [locale, messagesByLocale, pathname],
   );
 
   const value = useMemo(
