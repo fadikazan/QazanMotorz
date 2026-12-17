@@ -7,6 +7,7 @@ import { JordanPlate } from '@/components/jordan-plate';
 import { Money } from '@/components/money';
 import { SITE } from '@/lib/navigation';
 import { payHref, plateReserveAmount } from '@/lib/demo-payments';
+import { PayLink } from '@/components/pay-link';
 import { digitLengthLabel, type PlateDigitLength, type PlateListing } from '@/lib/plates';
 
 export type PlateBundleCar = {
@@ -124,18 +125,19 @@ export function PlateCard({
           </div>
           {!plate.sold && (
             <div className="flex flex-col items-end gap-1.5">
-              <Link
+              <PayLink
                 href={payHref({
                   kind: 'plate',
                   ref: plate.id,
                   amount: reserve,
                   label: plate.number,
                 })}
+                isEn={isEn}
                 className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-2 text-xs font-bold text-black hover:opacity-90"
               >
                 <CreditCard className="h-3.5 w-3.5" />
                 {t('reserve')}
-              </Link>
+              </PayLink>
               <a
                 href={wa}
                 target="_blank"

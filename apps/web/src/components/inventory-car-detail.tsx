@@ -20,6 +20,7 @@ import { CurrencyAwareText } from '@/components/currency-aware-text';
 import { ReservedBadge, SoldBadge, SoldUiShell } from '@/components/sold-badge';
 import { SITE } from '@/lib/navigation';
 import { payHref } from '@/lib/demo-payments';
+import { PayLink } from '@/components/pay-link';
 import { formatNumber } from '@/lib/utils';
 import { localizeCarCopy } from '@/lib/localize-car-copy';
 import { localizeCarTitle, localizeMakeName } from '@/lib/car-brands';
@@ -631,7 +632,7 @@ export function InventoryCarDetail({
                   fallbackPreview={car.cover || car.gallery[0]}
                 />
 
-                {!sold && (car.bundlePlates?.length ?? 0) > 0 && (
+                {!sold && car.cashPrice > 0 && (car.bundlePlates?.length ?? 0) > 0 && (
                   <CarPlateBundleCard
                     isEn={isEn}
                     bundle={{
@@ -773,7 +774,8 @@ export function InventoryCarDetail({
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {actions.deposit && (
-                          <Link
+                          <PayLink
+                            isEn={isEn}
                             href={payHref({
                               kind: 'deposit',
                               ref: car.id,
@@ -783,7 +785,7 @@ export function InventoryCarDetail({
                           >
                             <CreditCard className="h-4 w-4" />
                             {isEn ? 'Pay deposit' : 'ادفع عربوناً'}
-                          </Link>
+                          </PayLink>
                         )}
                         {actions.catalogPdf && (
                           <CarCatalogPdfButton car={car} className="w-full sm:w-auto" />

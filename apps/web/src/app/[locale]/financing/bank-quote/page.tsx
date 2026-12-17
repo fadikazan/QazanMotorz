@@ -23,6 +23,7 @@ import {
   makePaymentId,
   saveQuotePayment,
 } from '@/lib/quote-commission';
+import { ONLINE_PAYMENTS_ENABLED } from '@/lib/demo-payments';
 
 function nextInvoiceNo() {
   if (typeof window === 'undefined') return '0001';
@@ -185,6 +186,7 @@ function VehicleQuoteContent() {
 
   async function handlePay(e: React.FormEvent) {
     e.preventDefault();
+    if (!ONLINE_PAYMENTS_ENABLED) return;
     setError('');
 
     if (!cardName.trim()) {
@@ -426,8 +428,8 @@ function VehicleQuoteContent() {
           {QUOTE_COMMISSION.demoMode && (
             <p className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-100/90">
               {isEn
-                ? 'Demo payment mode for UI testing. Connect HyperPay/Stripe for live Visa charges — card data is not stored on our servers.'
-                : 'وضع تجريبي لاختبار الواجهة. لربط الدفع الحقيقي بـ Visa استخدم بوابة معتمدة (مثل HyperPay أو Stripe) — لا تُحفظ بيانات البطاقة على خوادمنا.'}
+                ? 'Online payment is not available yet — contact us on WhatsApp or by phone.'
+                : 'الدفع الإلكتروني غير متاح حالياً — تواصل معنا عبر واتساب أو الهاتف.'}
             </p>
           )}
 
@@ -497,11 +499,15 @@ function VehicleQuoteContent() {
 
             <button
               type="submit"
-              disabled={paying}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-accent bg-accent/20 py-3.5 text-sm font-bold text-accent hover:bg-accent/30 disabled:opacity-60"
+              disabled={paying || !ONLINE_PAYMENTS_ENABLED}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-accent bg-accent/20 py-3.5 text-sm font-bold text-accent hover:bg-accent/30 disabled:cursor-not-allowed disabled:opacity-45"
             >
               <CreditCard className="h-4 w-4" />
-              {paying
+              {!ONLINE_PAYMENTS_ENABLED
+                ? isEn
+                  ? 'Online payment coming soon'
+                  : 'الدفع الإلكتروني قريباً'
+                : paying
                 ? isEn
                   ? 'Processing…'
                   : 'جاري الدفع…'

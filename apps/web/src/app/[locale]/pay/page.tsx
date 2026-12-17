@@ -8,6 +8,7 @@ import { ArrowRight, CreditCard, Lock, ShieldCheck } from 'lucide-react';
 import { PaymentMethodsBadges } from '@/components/payment-methods-badges';
 import { getTempCarAd } from '@/lib/temp-car-ads';
 import { samplePlates } from '@/lib/plates';
+import { SITE } from '@/lib/navigation';
 import {
   DEMO_PAY,
   detectCardBrand,
@@ -18,6 +19,7 @@ import {
   makePaymentId,
   plateReserveAmount,
   saveDemoPayment,
+  ONLINE_PAYMENTS_ENABLED,
   type DemoPayKind,
 } from '@/lib/demo-payments';
 
@@ -204,6 +206,27 @@ function PayCheckout() {
         <Link href="/" className="mt-4 inline-block text-accent underline">
           {t('home')}
         </Link>
+      </div>
+    );
+  }
+
+  if (!ONLINE_PAYMENTS_ENABLED) {
+    return (
+      <div className="mx-auto max-w-lg px-4 py-16 text-center">
+        <p className="text-foreground/75">{t('demoNote')}</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <a
+            href={`https://wa.me/${SITE.whatsapp}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-xl bg-green-500 px-5 py-2.5 text-sm font-bold text-white"
+          >
+            {isEn ? 'WhatsApp' : 'واتساب'}
+          </a>
+          <Link href={backHref} className="rounded-xl border border-accent/40 px-5 py-2.5 text-sm font-semibold text-accent">
+            {isEn ? 'Back' : 'رجوع'}
+          </Link>
+        </div>
       </div>
     );
   }

@@ -300,8 +300,8 @@ export function CarFinanceOffers({ carId, carSlug, carTitle, carPrice, currency 
 
       <p className="border-t border-accent/10 px-5 py-3 text-[11px] text-foreground/40 sm:px-6">
         {isEn
-          ? 'Estimates only. Final Murabaha terms are set by the bank. Official quotation requires a demo commission payment.'
-          : 'أرقام تقديرية فقط. شروط المرابحة النهائية يحددها البنك. عرض السعر الرسمي يتطلب دفع عمولة تجريبية.'}
+          ? 'Estimates only. Final Murabaha terms are set by the bank. An official quotation is issued by the bank.'
+          : 'أرقام تقديرية فقط. شروط المرابحة النهائية يحددها البنك. عرض السعر الرسمي يصدر عن البنك.'}
       </p>
     </section>
   );

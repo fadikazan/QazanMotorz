@@ -3,6 +3,9 @@
  * لاحقاً يُستبدل ببوابة حقيقية (HyperPay / Stripe / …) دون حفظ بيانات البطاقة.
  */
 
+/** لا توجد بوابة دفع حقيقية بعد — أزرار الدفع معطّلة حتى الربط */
+export const ONLINE_PAYMENTS_ENABLED = false;
+
 export type DemoPayKind = 'deposit' | 'commission' | 'plate' | 'bundle';
 
 export const DEMO_PAY = {

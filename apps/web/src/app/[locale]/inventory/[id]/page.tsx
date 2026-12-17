@@ -311,7 +311,7 @@ export default async function CarDetailPage({ params }: { params: Promise<{ id: 
           String(raw.publicNotes)
             .split('\n')
             .map((l) => l.trim())
-            .filter(Boolean),
+            .filter((l) => l && !/معرض الحدائق|0772267028/.test(l)),
           isEn,
         )
       : undefined,

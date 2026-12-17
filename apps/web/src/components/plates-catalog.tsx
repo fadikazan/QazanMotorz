@@ -63,7 +63,7 @@ export function PlatesCatalog() {
         if (cancelled) return;
         const map: Record<string, PlateBundleCar> = {};
         for (const car of res.data) {
-          if (car.bundleActive && car.bundlePlateId && car.bundlePrice != null) {
+          if (car.bundleActive && car.bundlePlateId && car.cashPrice > 0 && car.bundlePrice != null && car.bundlePrice > 0) {
             map[car.bundlePlateId] = {
               id: car.id,
               title: car.title,

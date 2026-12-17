@@ -12,7 +12,8 @@ import { Link } from '@/i18n/navigation';
 import { Money } from '@/components/money';
 import { JordanPlate } from '@/components/jordan-plate';
 import { SITE } from '@/lib/navigation';
-import { payHref, DEMO_PAY } from '@/lib/demo-payments';
+import { payHref, DEMO_PAY, ONLINE_PAYMENTS_ENABLED } from '@/lib/demo-payments';
+import { PayLink } from '@/components/pay-link';
 
 export type BundlePlateOption = {
   id: string;
@@ -72,7 +73,7 @@ export function CarPlateBundleCard({
     setIndex(startIndex);
   }, [startIndex, bundle.carId]);
 
-  if (!plates.length) return null;
+  if (!plates.length || !(bundle.carPrice > 0)) return null;
 
   const safeIndex = ((index % plates.length) + plates.length) % plates.length;
   const plate = plates[safeIndex]!;
@@ -185,7 +186,8 @@ export function CarPlateBundleCard({
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <Link
+        <PayLink
+          isEn={isEn}
           href={payHref({
             kind: 'bundle',
             ref: `${bundle.carId}:${plate.id}`,
@@ -196,7 +198,7 @@ export function CarPlateBundleCard({
         >
           <CreditCard className="h-4 w-4" />
           {isEn ? 'Reserve bundle' : 'احجز الباقة'}
-        </Link>
+        </PayLink>
         <Link
           href="/plates"
           className="inline-flex items-center justify-center gap-2 rounded-xl border border-accent/40 px-4 py-2.5 text-sm font-semibold text-foreground transition hover:border-accent hover:text-accent"
@@ -213,11 +215,13 @@ export function CarPlateBundleCard({
           {isEn ? 'WhatsApp' : 'واتساب'}
         </a>
       </div>
-      <p className="mt-2 text-[11px] text-foreground/45">
-        {isEn
-          ? `Deposit ${depositAmount} ${bundle.currency} holds the car and the plate together (demo).`
-          : `عربون ${depositAmount} ${bundle.currency} يحجز السيارة والرقم معاً (تجريبي).`}
-      </p>
+      {ONLINE_PAYMENTS_ENABLED && (
+        <p className="mt-2 text-[11px] text-foreground/45">
+          {isEn
+            ? `Deposit ${depositAmount} ${bundle.currency} holds the car and the plate together.`
+            : `عربون ${depositAmount} ${bundle.currency} يحجز السيارة والرقم معاً.`}
+        </p>
+      )}
     </section>
   );
 }

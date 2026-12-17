@@ -10,13 +10,13 @@ import {
   CreditCard,
   Gauge,
   Fuel,
-  Cog,
   MessageCircle,
   Tag,
 } from 'lucide-react';
 import type { TempCarAd } from '@/lib/temp-car-ads';
 import { SITE } from '@/lib/navigation';
 import { payHref } from '@/lib/demo-payments';
+import { PayLink } from '@/components/pay-link';
 import { CarMediaViewer } from '@/components/car-media-viewer';
 import { CarCatalogPdfButton } from '@/components/car-catalog-pdf-button';
 import { Money } from '@/components/money';
@@ -120,13 +120,14 @@ export function FeaturedCarAd({ car }: { car: TempCarAd }) {
               </div>
             ) : (
               <div className="flex flex-wrap gap-3">
-                <Link
+                <PayLink
                   href={payHref({ kind: 'deposit', ref: car.slug, label: `${car.makeEn} ${car.modelEn}` })}
+                  isEn={isEn}
                   className="inline-flex items-center gap-2 rounded-xl border border-accent bg-accent px-4 py-2.5 text-sm font-bold text-black transition hover:opacity-90"
                 >
                   <CreditCard className="h-4 w-4" />
                   {isEn ? 'Pay deposit' : 'ادفع عربوناً'}
-                </Link>
+                </PayLink>
                 <Link
                   href={`/booking?carSlug=${encodeURIComponent(car.slug)}`}
                   className="inline-flex items-center gap-2 rounded-xl border border-accent bg-accent px-4 py-2.5 text-sm font-bold text-black transition hover:opacity-90"
@@ -149,8 +150,8 @@ export function FeaturedCarAd({ car }: { car: TempCarAd }) {
             {!car.sold && (
               <p className="text-[11px] text-foreground/45">
                 {isEn
-                  ? 'Deposit holds the car (demo). Financing & official quotation are below. Catalog PDF has no prices.'
-                  : 'العربون يحجز السيارة (تجريبي). التمويل وعرض السعر الرسمي في القسم أدناه. كتالوج PDF بدون أسعار.'}
+                  ? 'Financing & official quotation are below. Catalog PDF has no prices.'
+                  : 'التمويل وعرض السعر الرسمي في القسم أدناه. كتالوج PDF بدون أسعار.'}
               </p>
             )}
           </div>
@@ -181,10 +182,6 @@ export function FeaturedCarAd({ car }: { car: TempCarAd }) {
             <span className="inline-flex items-center gap-1">
               <Fuel className="h-3.5 w-3.5" />
               {isEn ? 'Inspected · Ready' : 'مفحوصة · جاهزة'}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Cog className="h-3.5 w-3.5" />
-              {isEn ? 'Demo listing for UI review' : 'إعلان تجريبي لمراجعة الواجهة'}
             </span>
           </div>
         </div>
