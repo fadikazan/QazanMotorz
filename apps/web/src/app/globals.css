@@ -137,11 +137,6 @@ html[data-theme="light"] .theme-label-dark {
 
 /* اللوقو الأصلي بدون مربع خلفية */
 
-/* اللوقو أبيض — يُقلب للأسود ويبقى الأزرق نيون */
-html[data-theme="light"] .brand-lockup img {
-  filter: invert(1) hue-rotate(180deg) saturate(1.4);
-}
-
 /* الفاتح: بلا صورة ولا وهج — أبيض صافٍ */
 html[data-theme="light"] .site-backdrop > * {
   display: none !important;
