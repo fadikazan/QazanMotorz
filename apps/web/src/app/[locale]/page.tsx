@@ -65,6 +65,15 @@ export default async function HomePage({
     }
   }
 
+  let poolCars: typeof apiCars = [];
+  if (catalog.cars && hasCarFilter) {
+    try {
+      poolCars = (await getCars({ limit: '100', status: 'all' })).data;
+    } catch {
+      poolCars = [];
+    }
+  }
+
   const tempCars = catalog.cars
     ? activeTempCarAds().filter((car) => {
         if (!hasCarFilter) return true;
@@ -120,37 +129,73 @@ export default async function HomePage({
     cover: string | null;
     status?: string;
     branch?: { name?: string; address?: string | null } | null;
+    make: string;
+    hay: string;
   };
 
+  const fromApi = (car: (typeof apiCars)[number]): HomeCarCard => ({
+    id: car.id,
+    title: car.title,
+    year: car.year,
+    mileage: car.mileage,
+    cashPrice: car.cashPrice,
+    currency: car.currency,
+    monthlyInstallment: car.monthlyInstallment,
+    cover: car.cover,
+    status: car.status,
+    branch: car.branch ?? null,
+    make: car.make,
+    hay: `${car.make} ${car.model} ${car.title}`.toLowerCase(),
+  });
+  const fromTemp = (car: ReturnType<typeof activeTempCarAds>[number]): HomeCarCard => ({
+    id: car.id,
+    href: `/cars/${car.slug}`,
+    title: `${car.makeEn} ${car.modelEn} ${car.trimEn}`,
+    year: car.year,
+    mileage: car.mileage ?? 0,
+    cashPrice: car.cashPrice,
+    currency: car.currency,
+    monthlyInstallment: car.monthlyFrom,
+    cover: car.cover,
+    status: car.sold ? 'sold' : 'available',
+    make: car.makeEn,
+    hay: `${car.make} ${car.makeEn} ${car.model} ${car.modelEn} ${car.trim} ${car.trimEn}`.toLowerCase(),
+  });
+
   const homeCars: HomeCarCard[] = [
-    ...apiCars
-      .filter((car) => !hasCarFilter || car.status !== 'sold')
-      .map((car) => ({
-      id: car.id,
-      title: car.title,
-      year: car.year,
-      mileage: car.mileage,
-      cashPrice: car.cashPrice,
-      currency: car.currency,
-      monthlyInstallment: car.monthlyInstallment,
-      cover: car.cover,
-      status: car.status,
-      branch: car.branch ?? null,
-    })),
-    ...tempCars.map((car) => ({
-      id: car.id,
-      href: `/cars/${car.slug}`,
-      title: `${car.makeEn} ${car.modelEn} ${car.trimEn}`,
-      year: car.year,
-      mileage: car.mileage ?? 0,
-      cashPrice: car.cashPrice,
-      currency: car.currency,
-      monthlyInstallment: car.monthlyFrom,
-      cover: car.cover,
-      status: car.sold ? 'sold' : 'available',
-    })),
+    ...apiCars.filter((car) => !hasCarFilter || car.status !== 'sold').map(fromApi),
+    ...tempCars.map(fromTemp),
   ];
   const shownCars = hasCarFilter ? homeCars : homeCars.slice(0, 20);
+
+  const similarCars: HomeCarCard[] = (() => {
+    if (!hasCarFilter) return [];
+    const shownIds = new Set(shownCars.map((c) => c.id));
+    const wantMake = filterMake.toLowerCase();
+    const wantYear = filterYear ? Number(filterYear) : NaN;
+    const words = filterQ.toLowerCase().split(/\s+/).filter((w) => w.length > 1);
+    const pool = [
+      ...poolCars.filter((c) => c.status !== 'sold').map(fromApi),
+      ...(catalog.cars ? activeTempCarAds().filter((c) => !c.sold).map(fromTemp) : []),
+    ];
+    return pool
+      .filter((c) => !shownIds.has(c.id))
+      .map((c) => {
+        let score = 0;
+        if (wantMake && (c.make.toLowerCase() === wantMake || c.hay.includes(wantMake))) score += 4;
+        if (Number.isFinite(wantYear)) {
+          const diff = Math.abs(c.year - wantYear);
+          if (diff <= 1) score += 2;
+          else if (diff <= 3) score += 1;
+        }
+        if (words.some((w) => c.hay.includes(w))) score += 3;
+        return { c, score };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score || b.c.year - a.c.year)
+      .slice(0, 8)
+      .map((x) => x.c);
+  })();
 
   const values = [
     { n: '01', titleKey: 'value1Title', descKey: 'value1Desc' },
@@ -209,35 +254,6 @@ export default async function HomePage({
                     }
                   />
                 )}
-                {catalog.cars && (
-                  <div id="home-cars">
-                    <div className="mb-10 flex items-end justify-between gap-4">
-                      <div>
-                        <h2 className="font-display text-3xl font-bold text-foreground md:text-4xl">
-                          {home('featured')}
-                        </h2>
-                      </div>
-                      <Link
-                        href="/inventory"
-                        className="inline-flex items-center gap-1 text-sm font-semibold tracking-wide text-accent hover:opacity-80"
-                      >
-                        {home('viewAll')}
-                        <ArrowLeft className="h-4 w-4" />
-                      </Link>
-                    </div>
-                    {shownCars.length > 0 ? (
-                      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                        {shownCars.map((car) => (
-                          <CarCard key={car.id} car={car} href={car.href} />
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="glass-shade rounded-2xl border border-dashed border-accent/25 py-16 text-center text-foreground/70">
-                        {home('usingTempInventory')}
-                      </p>
-                    )}
-                  </div>
-                )}
               </>
             ) : (
               <>
@@ -279,9 +295,21 @@ export default async function HomePage({
                           : home('usingTempInventory')}
                       </p>
                     )}
+                    {similarCars.length > 0 && (
+                      <div className="mt-14">
+                        <h3 className="mb-6 font-display text-2xl font-bold text-foreground">
+                          {isEn ? 'Similar options' : 'خيارات قريبة من طلبك'}
+                        </h3>
+                        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                          {similarCars.map((car) => (
+                            <CarCard key={car.id} car={car} href={car.href} />
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
-                {catalog.plates && (
+                {catalog.plates && !hasCarFilter && (
                   <HomePlatesSection
                     plates={homePlates}
                     showAllInitially={false}
