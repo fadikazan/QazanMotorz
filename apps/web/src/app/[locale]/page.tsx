@@ -161,11 +161,11 @@ export default async function HomePage({
     <>
       <section className="relative min-h-[480px] bg-transparent md:min-h-[560px]">
         <div className="relative mx-auto flex max-w-7xl flex-col items-center px-4 pb-8 pt-10 text-center md:pb-10 md:pt-14">
-          <div className="lux-reveal glass-shade mb-5 inline-flex items-center gap-2 rounded-full border border-accent/50 px-4 py-1.5 text-xs font-semibold text-accent shadow-[0_0_24px_-6px_rgba(61,231,255,0.55)]">
+          <div className="lux-reveal lux-hero-badge glass-shade mb-5 inline-flex items-center gap-2 rounded-full border border-accent/50 px-4 py-1.5 text-xs font-semibold text-accent">
             <Zap className="h-3.5 w-3.5" />
             {isEn ? 'Find · View · Drive' : 'ابحث · عاين · امتلك'}
           </div>
-          <h1 className="lux-reveal font-display max-w-4xl text-4xl font-bold leading-[1.15] text-foreground drop-shadow-[0_0_28px_rgba(61,231,255,0.25)] md:text-6xl">
+          <h1 className="lux-reveal lux-hero-title font-display max-w-4xl text-4xl font-bold leading-[1.15] text-foreground md:text-6xl">
             {t('title')}
           </h1>
           <p className="lux-reveal-delay mx-auto mt-4 max-w-xl text-base font-light leading-relaxed text-foreground/85 md:text-lg">
