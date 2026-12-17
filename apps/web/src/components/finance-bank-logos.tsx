@@ -44,9 +44,15 @@ export function FinanceBankLogos({ compact = false }: { compact?: boolean }) {
         {banks.map((bank) => (
           <div
             key={bank.id}
-            className="glass-shade flex items-center gap-3 rounded-2xl p-3 transition hover:border-accent/45"
+            className={`glass-shade flex min-w-0 gap-3 rounded-2xl p-3 transition hover:border-accent/45 ${
+              compact ? 'flex-col items-stretch text-center' : 'items-center'
+            }`}
           >
-            <div className="relative h-16 w-[10.5rem] shrink-0 overflow-hidden rounded-xl bg-black sm:h-[4.5rem] sm:w-[12rem]">
+            <div
+              className={`relative shrink-0 overflow-hidden rounded-xl bg-white ${
+                compact ? 'h-14 w-full' : 'h-16 w-[10.5rem] sm:h-[4.5rem] sm:w-[12rem]'
+              }`}
+            >
               <Image
                 src={bank.logo}
                 alt={isEn ? bank.nameEn : bank.nameAr}
@@ -57,7 +63,7 @@ export function FinanceBankLogos({ compact = false }: { compact?: boolean }) {
               />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-foreground">
+              <p className={`truncate font-bold text-foreground ${compact ? 'text-xs' : 'text-sm'}`}>
                 {isEn ? bank.nameEn : bank.nameAr}
               </p>
               <p className="truncate text-[11px] text-success/90">
