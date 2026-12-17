@@ -200,7 +200,9 @@ export function createCustomer(body: {
   fullName: string;
   phone: string;
   email?: string;
-  source?: string;
+  nationalId?: string;
+  address?: string;
+  source?: 'website' | 'whatsapp' | 'phone' | 'walk_in' | 'referral' | 'ad' | 'wholesale' | 'other';
   notes?: string;
 }) {
   return apiFetch<{ id: string }>('/customers', {
@@ -227,8 +229,10 @@ export function createFinancingRequest(body: {
   downPayment: number;
   months: number;
   monthlyIncome?: number;
+  employer?: string;
+  partnerId?: string;
 }) {
-  return apiFetch('/financing/requests', {
+  return apiFetch<{ id: string }>('/financing/requests', {
     method: 'POST',
     body: JSON.stringify(body),
   });

@@ -15,6 +15,8 @@ export default function ContactPage() {
   const locale = useLocale();
   const isEn = locale === 'en';
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState(false);
   const [form, setForm] = useState({ fullName: '', phone: '', email: '', message: '' });
   const [branches, setBranches] = useState<PublicBranch[]>([]);
 
@@ -26,13 +28,22 @@ export default function ContactPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    await createCustomer({
-      fullName: form.fullName,
-      phone: form.phone,
-      email: form.email,
-      source: 'contact_form',
-    });
-    setSent(true);
+    setSending(true);
+    setError(false);
+    try {
+      await createCustomer({
+        fullName: form.fullName.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim() || undefined,
+        source: 'website',
+        notes: `رسالة من صفحة اتصل بنا:\n${form.message.trim()}`,
+      });
+      setSent(true);
+    } catch {
+      setError(true);
+    } finally {
+      setSending(false);
+    }
   }
 
   if (sent) {
@@ -79,9 +90,17 @@ export default function ContactPage() {
             onChange={(e) => setForm({ ...form, message: e.target.value })}
             className="w-full rounded-lg border px-3 py-2.5"
           />
+          {error && (
+            <p className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
+              {isEn
+                ? 'Could not send. Please try again or contact us on WhatsApp.'
+                : 'تعذّر الإرسال. حاول مجدداً أو تواصل معنا عبر واتساب.'}
+            </p>
+          )}
           <button
             type="submit"
-            className="w-full rounded-lg border-2 border-ink bg-surface-soft py-3 font-medium text-ink"
+            disabled={sending}
+            className="w-full rounded-lg border-2 border-ink bg-surface-soft py-3 font-medium text-ink disabled:opacity-60"
           >
             {t('send')}
           </button>

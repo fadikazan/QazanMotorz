@@ -216,12 +216,6 @@ export default async function FinancingPage() {
             >
               {t('applyCta')}
             </Link>
-            <Link
-              href="/financing/requests"
-              className="rounded-full border border-foreground/15 px-7 py-3 text-sm text-foreground/55 hover:border-accent hover:text-accent"
-            >
-              طلبات التمويل (داخلي)
-            </Link>
           </div>
         </div>
       </section>
