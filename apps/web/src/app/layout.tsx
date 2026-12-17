@@ -3,7 +3,6 @@ import { getLocale } from 'next-intl/server';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { WhatsAppButton } from '@/components/whatsapp-button';
-import { PromoBanner } from '@/components/promo-banner';
 import { SiteBackdrop } from '@/components/site-backdrop';
 import { AppProviders } from '@/components/app-providers';
 import type { Locale } from '@/i18n/config';
@@ -37,9 +36,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           <SiteBackdrop />
           <div className="relative z-[1] flex min-h-screen flex-col">
-            <div className="no-print">
-              <PromoBanner />
-            </div>
             <Header />
             <main className="site-glass-screen flex-1">{children}</main>
             <Footer />
