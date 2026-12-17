@@ -45,8 +45,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <SiteBackdrop />
           <div className="relative z-[1] flex min-h-screen flex-col">
             <Header />
-            <main className="site-glass-screen flex-1">{children}</main>
-            <Footer />
+            <div className="site-glass-screen flex min-h-0 flex-1 flex-col">
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </div>
             <WhatsAppButton />
           </div>
         </AppProviders>
