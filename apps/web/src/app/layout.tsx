@@ -1,3 +1,4 @@
+import type { Viewport } from 'next';
 import { Cairo } from 'next/font/google';
 import { getLocale } from 'next-intl/server';
 import { Header } from '@/components/header';
@@ -13,6 +14,13 @@ const cairo = Cairo({
   weight: ['300', '400', '500', '600', '700', '800'],
   display: 'swap',
 });
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  viewportFit: 'cover',
+};
 
 export const metadata = {
   title: 'Qazan Motors — سيارات',

@@ -28,6 +28,25 @@ body {
   font-family: var(--font-display);
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+/* iOS يكبّر الصفحة عند التركيز على حقل خطه أقل من 16px */
+@media (max-width: 1023px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 /* تباعد الحروف يقطّع الحروف العربية المتصلة */
 [dir="rtl"] [class*="tracking-"] {
   letter-spacing: 0 !important;

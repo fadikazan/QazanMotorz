@@ -153,7 +153,10 @@ export function MakeLogoSelect({
                   <div className="flex items-center gap-2 rounded-xl border border-accent/20 bg-black/35 px-3 focus-within:border-accent/55">
                     <Search className="h-4 w-4 text-accent" />
                     <input
-                      autoFocus
+                      autoFocus={
+                        typeof window !== "undefined" &&
+                        window.matchMedia("(pointer: fine)").matches
+                      }
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
                       placeholder={searchLabel}
