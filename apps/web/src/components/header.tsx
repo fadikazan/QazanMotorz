@@ -7,7 +7,6 @@ import { useTranslations } from 'next-intl';
 import { ChevronDown, Menu, Phone, User, X } from 'lucide-react';
 import { primaryNav, SITE, type NavGroup, type NavLink } from '@/lib/navigation';
 import { LocaleCurrencySwitcher } from '@/components/locale-currency-switcher';
-import { ThemeToggle } from '@/components/theme-toggle';
 import { Link } from '@/i18n/navigation';
 import {
   DEFAULT_CATALOG_VISIBILITY,
@@ -144,7 +143,6 @@ export function Header() {
             <User className="h-4 w-4" />
             {t('login')}
           </Link>
-          <ThemeToggle compact />
           <button
             type="button"
             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-foreground/30 text-foreground lg:hidden"
@@ -199,7 +197,6 @@ export function Header() {
             </div>
             <div className="flex flex-col gap-3 border-b border-foreground/15 px-4 py-3">
               <LocaleCurrencySwitcher compact />
-              <ThemeToggle />
             </div>
             <nav className="flex-1 overflow-y-auto p-3">
               {navItems.map((item) =>
