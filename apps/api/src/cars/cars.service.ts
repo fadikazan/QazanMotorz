@@ -393,7 +393,8 @@ export class CarsService {
           })
         : [];
 
-    return this.toDetail(car, siblings);
+    const detail = this.toDetail(car, siblings);
+    return opts?.forAdmin ? detail : { ...detail, internalNotes: null };
   }
 
   private async resolveTrimId(modelId: string, trimId?: string, trimName?: string) {
