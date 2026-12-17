@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "cars" ADD COLUMN IF NOT EXISTS "headline_en" TEXT;
+ALTER TABLE "cars" ADD COLUMN IF NOT EXISTS "summary_en" TEXT;
+ALTER TABLE "cars" ADD COLUMN IF NOT EXISTS "highlights_en" TEXT[] DEFAULT ARRAY[]::TEXT[];
+ALTER TABLE "cars" ADD COLUMN IF NOT EXISTS "public_notes_en" TEXT;

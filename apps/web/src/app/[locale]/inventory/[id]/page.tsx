@@ -7,7 +7,6 @@ import {
 } from '@/components/inventory-car-detail';
 import {
   localizeCarCopy,
-  localizeCarList,
   localizePlaceCopy,
   localizeSpecLabel,
   localizeSpecValue,
@@ -42,6 +41,10 @@ export default async function CarDetailPage({ params }: { params: Promise<{ id: 
   const { id } = await params;
   const locale = await getLocale();
   const isEn = locale === 'en';
+  const copy = (en: unknown, ar: unknown) =>
+    (isEn && typeof en === 'string' && en.trim()) ||
+    localizeCarCopy((ar as string) || undefined, isEn) ||
+    undefined;
 
   let raw: Record<string, unknown>;
   try {
@@ -292,10 +295,12 @@ export default async function CarDetailPage({ params }: { params: Promise<{ id: 
     cover,
     gallery,
     badge: localizeCarCopy((raw.badge as string) || undefined, isEn) || undefined,
-    headline: localizeCarCopy((raw.headline as string) || undefined, isEn) || undefined,
-    summary: localizeCarCopy((raw.summary as string) || undefined, isEn) || undefined,
+    headline: copy(raw.headlineEn, raw.headline),
+    summary: copy(raw.summaryEn, raw.summary),
     highlights: Array.isArray(raw.highlights)
-      ? localizeCarList(raw.highlights as string[], isEn)
+      ? (raw.highlights as string[])
+          .map((h, i) => copy((raw.highlightsEn as string[] | undefined)?.[i], h))
+          .filter((h): h is string => Boolean(h))
       : undefined,
     specTable: Array.isArray(raw.specs)
       ? (raw.specs as Array<{ label: string; value: string; labelEn?: string; valueEn?: string }>).map(
@@ -307,13 +312,12 @@ export default async function CarDetailPage({ params }: { params: Promise<{ id: 
       : undefined,
     video: (raw.videoUrl as string) || undefined,
     notes: raw.publicNotes
-      ? localizeCarList(
-          String(raw.publicNotes)
-            .split('\n')
-            .map((l) => l.trim())
-            .filter((l) => l && !/معرض الحدائق|0772267028/.test(l)),
-          isEn,
-        )
+      ? (isEn && raw.publicNotesEn ? String(raw.publicNotesEn) : String(raw.publicNotes))
+          .split('\n')
+          .map((l) => l.trim())
+          .filter((l) => l && !/معرض الحدائق|0772267028|hada[ei]?q/i.test(l))
+          .map((l) => localizeCarCopy(l, isEn))
+          .filter(Boolean)
       : undefined,
     location: (() => {
       const b = raw.branch as

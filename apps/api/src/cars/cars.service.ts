@@ -1,9 +1,10 @@
 import { randomUUID } from 'crypto';
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
 import { Prisma, CarStatus, CustomsStatus } from '@qazan/db';
 import { PrismaService } from '../prisma/prisma.service';
 import { SearchService } from '../search/search.service';
 import { SiteFeaturesService } from '../site-features/site-features.service';
+import { TranslateService } from '../common/translate.service';
 import { CarFiltersDto, CreateCarDto, UpdateCarDto } from './dto/car.dto';
 
 type ImageInput = {
@@ -62,11 +63,45 @@ const carDetailInclude = {
 
 @Injectable()
 export class CarsService {
+  private readonly logger = new Logger(CarsService.name);
+
   constructor(
     private prisma: PrismaService,
     private searchService: SearchService,
     private siteFeatures: SiteFeaturesService,
+    private translate: TranslateService,
   ) {}
+
+  /** يترجم نصوص العرض للإنجليزية ويخزّنها؛ ما لم يُترجم يبقى فارغاً ليستخدم الموقع القاموس المحلي */
+  async refreshEnglishCopy(id: string) {
+    const car = await this.prisma.car.findUnique({
+      where: { id },
+      select: { headline: true, summary: true, highlights: true, publicNotes: true },
+    });
+    if (!car) return;
+    const en = await this.translate.arToEnMap({
+      headline: car.headline,
+      summary: car.summary,
+      publicNotes: car.publicNotes,
+      ...Object.fromEntries(car.highlights.map((h, i) => [`h${i}`, h])),
+    });
+    const english = (v?: string) => (v && !/[\u0600-\u06FF]/.test(v) ? v : null);
+    await this.prisma.car.update({
+      where: { id },
+      data: {
+        headlineEn: english(en.headline),
+        summaryEn: english(en.summary),
+        publicNotesEn: english(en.publicNotes),
+        highlightsEn: car.highlights.map((_, i) => english(en[`h${i}`]) ?? ''),
+      },
+    });
+  }
+
+  private queueEnglishCopy(ids: string[]) {
+    void Promise.all(ids.map((id) => this.refreshEnglishCopy(id))).catch((err) =>
+      this.logger.warn(`English copy failed: ${err instanceof Error ? err.message : err}`),
+    );
+  }
 
   private async syncInsurancePrices(
     tx: Prisma.TransactionClient,
@@ -496,6 +531,8 @@ export class CarsService {
       }
     }
 
+    this.queueEnglishCopy(createdCars.map((c) => c.id));
+
     const primary = createdCars[0]!;
     const siblings = createdCars.length > 1 ? createdCars : [];
     const detail = this.toDetail(primary, siblings);
@@ -625,6 +662,15 @@ export class CarsService {
 
     if (car.status === 'available') {
       await this.syncSearch(car, car.tenantId);
+    }
+
+    if (
+      dto.headline !== undefined ||
+      dto.summary !== undefined ||
+      dto.highlights !== undefined ||
+      dto.publicNotes !== undefined
+    ) {
+      this.queueEnglishCopy([id]);
     }
 
     return this.toDetail(car);
@@ -963,6 +1009,10 @@ export class CarsService {
       headline: string | null;
       summary: string | null;
       highlights: string[];
+      headlineEn?: string | null;
+      summaryEn?: string | null;
+      highlightsEn?: string[];
+      publicNotesEn?: string | null;
       specs: unknown;
       seats: number | null;
       videoUrl: string | null;
@@ -1140,6 +1190,10 @@ export class CarsService {
       headline: c.headline,
       summary: c.summary,
       highlights: c.highlights ?? [],
+      headlineEn: c.headlineEn ?? null,
+      summaryEn: c.summaryEn ?? null,
+      highlightsEn: c.highlightsEn ?? [],
+      publicNotesEn: c.publicNotesEn ?? null,
       specs: Array.isArray(c.specs) ? c.specs : [],
       seats: c.seats,
       videoUrl: c.videoUrl,

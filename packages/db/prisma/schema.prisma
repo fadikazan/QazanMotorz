@@ -567,6 +567,11 @@ model Car {
   /// ملاحظات عامة تظهر للزائر
   publicNotes         String?          @map("public_notes") @db.Text
   internalNotes       String?          @map("internal_notes")
+  /// ترجمة إنجليزية آلية تُحدَّث عند حفظ النص العربي
+  headlineEn          String?          @map("headline_en")
+  summaryEn           String?          @map("summary_en") @db.Text
+  highlightsEn        String[]         @default([]) @map("highlights_en")
+  publicNotesEn       String?          @map("public_notes_en") @db.Text
   /// باقة بيع: سيارة + رقم مميز
   bundleActive        Boolean          @default(false) @map("bundle_active")
   bundlePlateId       String?          @map("bundle_plate_id")
