@@ -46,8 +46,15 @@ sudo -u "$RUN_USER" -H bash -lc "
 cp "$APP/deploy/systemd/"*.service /etc/systemd/system/
 systemctl daemon-reload
 systemctl restart qazan-api qazan-web qazan-admin qazan-worker
-sleep 2
 systemctl is-active qazan-api qazan-web qazan-admin qazan-worker
-curl -fsS http://127.0.0.1:4410/v1/health
+ok=0
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  if curl -fsS http://127.0.0.1:4410/v1/health; then
+    ok=1
+    break
+  fi
+  sleep 3
+done
 echo
+test "$ok" = 1
 echo "Deployed $(git rev-parse --short HEAD)"
