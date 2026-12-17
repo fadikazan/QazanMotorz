@@ -77,6 +77,7 @@ export function resolveColorHex(name: string): string {
   if (/رمادي\s*معدن|metallic\s*gr[ae]y/.test(n)) return '#4b5563';
   if (/أزرق\s*معدن|ازرق\s*معدن|metallic\s*blue/.test(n)) return '#1d4ed8';
   if (/أزرق\s*منتصف|midnight\s*blue|ازرق\s*منتصف/.test(n)) return '#0f172a';
+  if (/أزرق\s*فاتح|ازرق\s*فاتح|light\s*blue/.test(n)) return '#8ecfd9';
   if (/أحمر\s*كارم|carmine/.test(n)) return '#9f1239';
   if (/أخضر\s*غاب|iceberg\s*green|اخضر\s*غاب/.test(n)) return '#14532d';
   if (/رمادي\s*فض|atlantis/.test(n)) return '#b8bcc0';

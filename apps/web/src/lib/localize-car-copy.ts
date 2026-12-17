@@ -155,6 +155,8 @@ const COLOR_MAP: Array<[string, string]> = [
   ['فضي معدني', 'Metallic silver'],
   ['أزرق معدني', 'Metallic blue'],
   ['ازرق معدني', 'Metallic blue'],
+  ['أزرق فاتح', 'Light blue'],
+  ['ازرق فاتح', 'Light blue'],
   ['أبيض', 'White'],
   ['ابيض', 'White'],
   ['أسود', 'Black'],

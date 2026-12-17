@@ -1,0 +1,46 @@
+name: Data fix
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: File name inside deploy/data-fixes (e.g. 2026-12-18-car-colors.cjs)
+        required: true
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  run:
+    name: Run data fix on production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Validate script name
+        env:
+          SCRIPT: ${{ inputs.script }}
+        run: |
+          [[ "$SCRIPT" =~ ^[0-9A-Za-z._-]+\.cjs$ ]] || { echo "Invalid script name"; exit 1; }
+      - name: Run over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          SCRIPT: ${{ inputs.script }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          envs: SCRIPT
+          script: |
+            set -euo pipefail
+            sudo -u qazanmotors -H SCRIPT="$SCRIPT" bash -lc '
+              set -euo pipefail
+              export PATH=/opt/qazanmotors/tools/node_modules/.bin:/opt/node-v26/bin:$PATH
+              cd /opt/qazanmotors/app
+              test -f "deploy/data-fixes/$SCRIPT"
+              set -a
+              source /opt/qazanmotors/shared.env
+              set +a
+              pnpm --filter @qazan/db exec node "../../deploy/data-fixes/$SCRIPT"
+            '
