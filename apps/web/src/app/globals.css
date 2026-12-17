@@ -272,6 +272,14 @@ html[data-theme="light"] ::placeholder {
   background: #03101c;
 }
 
+.site-drawer {
+  background: rgba(4, 12, 22, 0.96);
+}
+
+html[data-theme="light"] .site-drawer {
+  background: #ffffff;
+}
+
 html[data-theme="light"] .site-backdrop {
   background: #ffffff;
 }

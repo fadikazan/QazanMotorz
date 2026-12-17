@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, Menu, Phone, User, X } from 'lucide-react';
 import { primaryNav, SITE, type NavGroup, type NavLink } from '@/lib/navigation';
@@ -102,6 +103,15 @@ export function Header() {
     void getCatalogVisibility().then(setCatalog);
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileOpen]);
+
   const navItems = useMemo(
     () =>
       primaryNav.filter((item) => {
@@ -175,10 +185,12 @@ export function Header() {
         </Link>
       </div>
 
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-foreground/30" onClick={() => setMobileOpen(false)} />
-          <div className="glass-panel absolute inset-y-0 end-0 flex w-[min(100%,20rem)] flex-col border-s border-accent/20 shadow-2xl">
+      {mobileOpen &&
+        // portal: backdrop-filter على الهيدر يحصر fixed داخله
+        createPortal(
+        <div className="fixed inset-0 z-[100] lg:hidden">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
+          <div className="site-drawer absolute inset-y-0 end-0 flex w-[min(86%,20rem)] flex-col border-s border-accent/20 shadow-2xl">
             <div className="flex items-center justify-between border-b border-foreground/15 p-4">
               <BrandLockup markClass="h-14" logoClass="h-8" />
               <button type="button" onClick={() => setMobileOpen(false)} aria-label={tf('close')} className="text-foreground">
@@ -227,7 +239,8 @@ export function Header() {
               </Link>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </header>
   );
