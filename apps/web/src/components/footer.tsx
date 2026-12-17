@@ -86,7 +86,7 @@ export function Footer() {
             </ul>
           </div>
 
-          <div className="max-lg:border-t max-lg:border-accent/20 max-lg:pt-8">
+          <div>
             <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-foreground">
               {t('legal')}
             </h4>
