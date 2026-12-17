@@ -50,8 +50,8 @@ export function FeaturedCarAd({ car }: { car: TempCarAd }) {
     <article className="relative overflow-hidden bg-transparent">
       {car.notForJordanMarket && !car.sold && <MarketAlertTicker />}
       <SoldUiShell sold={car.sold}>
-        <div className="grid lg:grid-cols-2">
-          <div className="relative">
+        <div className="grid min-w-0 lg:grid-cols-2">
+          <div className="relative min-w-0">
             <CarMediaViewer
               title={title}
               cover={car.cover}
@@ -66,7 +66,7 @@ export function FeaturedCarAd({ car }: { car: TempCarAd }) {
               sold={false}
             />
           </div>
-          <div className="flex flex-col p-6 sm:p-8">
+          <div className="flex min-w-0 flex-col p-4 sm:p-8">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               {car.sold ? (
                 <span className="inline-flex w-fit items-center rounded-full border border-foreground/40 bg-foreground/10 px-3 py-1 text-xs font-black uppercase tracking-wider text-foreground">

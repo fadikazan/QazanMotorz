@@ -207,7 +207,7 @@ export function CarMediaViewer({
 
   return (
     <div
-      className="relative bg-surface-soft p-4 sm:p-5 outline-none"
+      className="relative min-w-0 bg-surface-soft p-3 sm:p-5 outline-none"
       tabIndex={0}
       role="region"
       aria-label={isEn ? 'Vehicle media gallery' : 'معرض وسائط السيارة'}
@@ -313,7 +313,7 @@ export function CarMediaViewer({
               </p>
               <div
                 ref={thumbsRef}
-                className="mt-2 flex gap-2 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:thin]"
+                className="mt-2 flex min-w-0 max-w-full gap-2 overflow-x-auto overscroll-x-contain scroll-smooth pb-1 touch-pan-x [scrollbar-width:thin]"
               >
                 {photos.map((src, i) => (
                   <button

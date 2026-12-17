@@ -462,9 +462,9 @@ export function InventoryCarDetail({
       <div className="mx-auto max-w-7xl px-4 pt-8">
         <SoldUiShell sold={sold}>
           <div className="ev-glow glass-shade glass-no-dots overflow-hidden rounded-3xl">
-            <div className="grid lg:grid-cols-2">
+            <div className="grid min-w-0 lg:grid-cols-2">
               {/* المعرض — يسار/أول */}
-              <div className="relative border-b border-accent/15 lg:border-b-0 lg:border-e">
+              <div className="relative min-w-0 border-b border-accent/15 lg:border-b-0 lg:border-e">
                 <CarMediaViewer
                   title={car.title}
                   cover={activeCover}
@@ -491,7 +491,7 @@ export function InventoryCarDetail({
               </div>
 
               {/* بطاقة المواصفات والأزرار — مثل 4jayed */}
-              <div className="flex flex-col p-5 sm:p-7">
+              <div className="flex min-w-0 flex-col p-4 sm:p-7">
                 {(car.badge || sold || reserved || car.customsStatus === 'free') && (
                   <div className="mb-3 flex flex-wrap items-center gap-2">
                     {car.badge && !sold && (
