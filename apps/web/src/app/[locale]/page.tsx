@@ -6,7 +6,6 @@ import { HeroSearch } from '@/components/hero-search';
 import { CarCard } from '@/components/car-card';
 import { FeaturedCarAd } from '@/components/featured-car-ad';
 import { CarsHighlight } from '@/components/cars-highlight';
-import { PromoAds } from '@/components/promo-ads';
 import { HomePlatesSection } from '@/components/home-plates-section';
 import { TrustStrip } from '@/components/trust-strip';
 import { activeTempCarAds } from '@/lib/temp-car-ads';
@@ -350,8 +349,6 @@ export default async function HomePage({
           </div>
         </section>
       )}
-
-      {!isFiltering && <PromoAds limit={4} />}
 
       {!isFiltering && (
         <section className="bg-transparent py-16 md:py-20">
