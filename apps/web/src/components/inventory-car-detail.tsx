@@ -3,7 +3,6 @@
 import { Link, useRouter } from '@/i18n/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight,
   CalendarCheck,
   Check,
   ChevronLeft,
@@ -442,10 +441,10 @@ export function InventoryCarDetail({
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4">
           <Link
             href="/inventory"
-            className="inline-flex items-center gap-1.5 text-sm text-foreground/70 transition hover:text-accent"
+            aria-label={isEn ? 'Back to inventory' : 'العودة للمخزون'}
+            className="-ms-2 inline-flex h-10 w-10 items-center justify-center text-accent drop-shadow-[0_0_8px_rgba(61,231,255,0.6)] transition active:opacity-50"
           >
-            <ArrowRight className="h-4 w-4" />
-            {isEn ? 'Back to inventory' : 'العودة للمخزون'}
+            <ChevronLeft className="h-8 w-8 rtl:rotate-180" strokeWidth={2.5} />
           </Link>
           {sold ? (
             <span className="rounded-full border border-foreground/40 bg-foreground/10 px-3 py-1 text-xs font-black uppercase tracking-wider text-foreground">
