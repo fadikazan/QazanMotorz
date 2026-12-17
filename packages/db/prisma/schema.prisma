@@ -752,15 +752,22 @@ model CarInsurancePrice {
   @@map("car_insurance_prices")
 }
 
+enum CarImageCategory {
+  exterior
+  interior
+  detail
+}
+
 model CarImage {
-  id        String   @id @default(uuid()) @db.Uuid
-  carId     String   @map("car_id") @db.Uuid
+  id        String            @id @default(uuid()) @db.Uuid
+  carId     String            @map("car_id") @db.Uuid
   url       String
-  sortOrder Int      @default(0) @map("sort_order")
-  isCover   Boolean  @default(false) @map("is_cover")
+  sortOrder Int               @default(0) @map("sort_order")
+  isCover   Boolean           @default(false) @map("is_cover")
+  category  CarImageCategory  @default(exterior)
   /** اسم اللون الخارجي لهذه الصورة — null = معرض عام / افتراضي */
-  colorName String?  @map("color_name")
-  createdAt DateTime @default(now()) @map("created_at")
+  colorName String?           @map("color_name")
+  createdAt DateTime          @default(now()) @map("created_at")
 
   car Car @relation(fields: [carId], references: [id], onDelete: Cascade)
 
