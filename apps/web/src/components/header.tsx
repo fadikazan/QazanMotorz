@@ -3,8 +3,8 @@
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, Menu, Phone, User, X } from 'lucide-react';
-import { primaryNav, SITE, type NavGroup, type NavLink } from '@/lib/navigation';
+import { ChevronDown, Menu, MessageCircle, Phone, User, X } from 'lucide-react';
+import { footerNav, primaryNav, SITE, type NavGroup, type NavLink } from '@/lib/navigation';
 import { LocaleCurrencySwitcher } from '@/components/locale-currency-switcher';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Link } from '@/i18n/navigation';
@@ -173,29 +173,31 @@ export function Header() {
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-foreground/30" onClick={() => setMobileOpen(false)} />
-          <div className="glass-panel absolute inset-y-0 end-0 flex w-[min(100%,20rem)] flex-col border-s border-accent/20 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-foreground/15 p-4">
-              <BrandLockup markClass="h-14" logoClass="h-8" />
+          <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={() => setMobileOpen(false)} />
+          <div className="glass-panel absolute inset-y-0 end-0 flex w-[min(100%,22rem)] flex-col border-s border-accent/25 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-accent/15 px-3.5 py-3">
+              <BrandLockup markClass="h-12" logoClass="h-7" />
               <button type="button" onClick={() => setMobileOpen(false)} aria-label={tf('close')} className="text-foreground">
-                <X className="h-6 w-6" />
+                <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="flex flex-col gap-3 border-b border-foreground/15 px-4 py-3">
+            <div className="flex items-center justify-between gap-2 border-b border-accent/15 px-3.5 py-2.5">
               <LocaleCurrencySwitcher compact />
-              <ThemeToggle />
+              <ThemeToggle compact />
             </div>
-            <nav className="flex-1 overflow-y-auto p-3">
+            <nav className="flex-1 overflow-y-auto px-2.5 py-2">
               {navItems.map((item) =>
                 isGroup(item) ? (
-                  <div key={item.labelKey} className="mb-3">
-                    <p className="mb-1 px-3 text-xs font-semibold tracking-wider text-foreground/50">{t(item.labelKey)}</p>
+                  <div key={item.labelKey} className="mb-2">
+                    <p className="mb-0.5 px-2.5 text-[10px] font-semibold tracking-wider text-foreground/50">
+                      {t(item.labelKey)}
+                    </p>
                     {item.items.map((sub) => (
                       <Link
                         key={sub.href}
                         href={sub.href}
                         onClick={() => setMobileOpen(false)}
-                        className="block rounded-xl px-3 py-2.5 text-sm text-foreground hover:bg-foreground/5"
+                        className="block rounded-lg px-2.5 py-2 text-[13px] text-foreground hover:bg-foreground/5"
                       >
                         {t(sub.labelKey)}
                       </Link>
@@ -206,18 +208,47 @@ export function Header() {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className="block rounded-xl px-3 py-2.5 text-sm font-medium text-foreground hover:bg-foreground/5"
+                    className="block rounded-lg px-2.5 py-2 text-[13px] font-medium text-foreground hover:bg-foreground/5"
                   >
                     {t(item.labelKey)}
                   </Link>
                 ),
               )}
+
+              <div className="mx-1 mt-3 border-t border-accent/25 pt-3">
+                <div className="mb-1.5 flex items-center gap-2 px-2">
+                  <span className="h-px flex-1 bg-accent/30" aria-hidden />
+                  <p className="shrink-0 text-[10px] font-bold uppercase tracking-[0.16em] text-accent">
+                    {tf('legal')}
+                  </p>
+                  <span className="h-px flex-1 bg-accent/30" aria-hidden />
+                </div>
+                {footerNav.legal.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="block rounded-lg px-2.5 py-2 text-[12.5px] text-foreground/90 hover:bg-foreground/5"
+                  >
+                    {t(link.labelKey)}
+                  </Link>
+                ))}
+              </div>
             </nav>
-            <div className="space-y-2 border-t border-foreground/15 p-4">
+            <div className="space-y-2 border-t border-accent/15 p-3">
+              <a
+                href={`https://wa.me/${SITE.whatsapp}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-1.5 rounded-full border border-foreground/35 py-2 text-[12.5px] font-medium text-foreground"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                {tf('whatsapp')}
+              </a>
               <Link
                 href="/account"
                 onClick={() => setMobileOpen(false)}
-                className="block rounded-full border border-foreground/30 py-3 text-center text-sm font-medium text-foreground"
+                className="block rounded-full border border-foreground/30 py-2 text-center text-[12.5px] font-medium text-foreground"
               >
                 {t('account')}
               </Link>
