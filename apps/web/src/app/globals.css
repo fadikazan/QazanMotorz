@@ -28,6 +28,11 @@ body {
   font-family: var(--font-display);
 }
 
+/* تباعد الحروف يقطّع الحروف العربية المتصلة */
+[dir="rtl"] [class*="tracking-"] {
+  letter-spacing: 0 !important;
+}
+
 /* شريط خبر عاجل أحمر متحرك */
 .market-alert-marquee {
   animation: market-alert-scroll 8s linear infinite;
