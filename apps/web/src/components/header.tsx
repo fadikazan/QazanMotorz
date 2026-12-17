@@ -166,7 +166,11 @@ export function Header() {
           )}
         </nav>
 
-        <Link href="/" className="ml-auto flex shrink-0 items-center" aria-label="Qazan Motors">
+        <Link
+          href="/"
+          className="flex shrink-0 items-center max-lg:mr-auto ltr:max-lg:order-first lg:ml-auto"
+          aria-label="Qazan Motors"
+        >
           <BrandLockup />
         </Link>
       </div>
