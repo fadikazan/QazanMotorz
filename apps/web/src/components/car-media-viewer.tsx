@@ -478,7 +478,7 @@ export function CarMediaViewer({
         tab === 'photos' &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex flex-col bg-black/95"
+            className="fixed inset-0 z-[9999] flex flex-col bg-[#000]"
             role="dialog"
             aria-modal="true"
             aria-label={isEn ? 'Enlarged photo view' : 'عرض الصورة مكبرة'}
@@ -504,7 +504,7 @@ export function CarMediaViewer({
               </button>
             </div>
 
-            <div className="relative flex min-h-0 flex-1 items-center justify-center px-12 pb-2 sm:px-16 sm:pb-3">
+            <div className="relative flex min-h-0 flex-1 items-center justify-center pb-2 sm:px-16 sm:pb-3">
               {count > 1 && (
                 <>
                   <button
@@ -533,7 +533,7 @@ export function CarMediaViewer({
               )}
 
               <div
-                className="relative flex h-full max-h-[calc(100dvh-11rem)] w-full max-w-6xl items-center justify-center"
+                className="relative flex h-full w-full max-w-6xl items-center justify-center"
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* img عادي بدل fill — يظهر كاملاً داخل الشاشة بدون قص أو تسريب */}
@@ -541,7 +541,7 @@ export function CarMediaViewer({
                 <img
                   src={currentPhoto}
                   alt={`${title} — ${safeActive + 1}/${count}`}
-                  className={`max-h-full max-w-full object-contain select-none ${sold ? 'car-sold-desaturate' : ''}`}
+                  className={`h-full w-full object-contain select-none ${sold ? 'car-sold-desaturate' : ''}`}
                   draggable={false}
                 />
                 {sold && <SoldBadge />}
