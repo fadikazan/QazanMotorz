@@ -138,16 +138,7 @@ html[data-theme="light"] .theme-label-dark {
   display: none;
 }
 
-/* اللوقو الأصلي (أبيض + فيروزي) يبقى كما هو في الوضعين */
-html[data-theme="light"] .brand-lockup {
-  border-radius: 1rem;
-  background: linear-gradient(160deg, rgba(8, 24, 42, 0.92), rgba(4, 14, 28, 0.88));
-  padding: 0.35rem 0.75rem;
-  border: 1px solid rgba(61, 231, 255, 0.18);
-  box-shadow: 0 8px 20px rgba(6, 16, 30, 0.16);
-  isolation: isolate;
-  overflow: hidden;
-}
+/* اللوقو الأصلي بدون مربع خلفية */
 
 html[data-theme="light"] .site-backdrop-photo {
   filter: brightness(1.12) saturate(1.12) contrast(1.04);
