@@ -297,10 +297,21 @@ html[data-theme="light"] ::placeholder {
   text-shadow: 0 0 28px rgba(61, 231, 255, 0.25);
 }
 
+.site-backdrop {
+  background: #03101c;
+}
+
+html[data-theme="light"] .site-backdrop {
+  background: #eef6fa;
+}
+
 /* تمويه مطّ على الصورة نفسها — لا يعتمد على backdrop-filter */
 .site-backdrop-photo {
-  filter: blur(28px) brightness(1.05) saturate(1.25);
+  filter: blur(28px) saturate(1.25);
   transform: scale(1.12);
+  /* أرضية الصورة الرمادية تظهر كبقعة بيضاء بعد التمويه */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 92%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 92%);
 }
 
 .site-backdrop-glow-top {

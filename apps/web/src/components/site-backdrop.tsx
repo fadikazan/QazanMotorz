@@ -3,7 +3,7 @@ import Image from 'next/image';
 /** خلفية حية + نقاط فيروزية + وهج محيطي */
 export function SiteBackdrop() {
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div aria-hidden className="site-backdrop pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <Image
         src="/ads/hero/cayman-miami-blue-hero.webp?v=4"
         alt=""
@@ -17,7 +17,7 @@ export function SiteBackdrop() {
       <div className="site-backdrop-glow-top absolute inset-0" />
       <div className="site-backdrop-glow-bottom absolute inset-0" />
       {/* تدرج يحفظ وضوح النص دون إطفاء الحيوية */}
-      <div className="site-backdrop-veil absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/40" />
+      <div className="site-backdrop-veil absolute inset-0 bg-gradient-to-b from-black/25 via-transparent via-55% to-black/85" />
       {/* ومضات ضوء ناعمة */}
       <div className="absolute -start-24 top-1/4 h-72 w-72 rounded-full bg-accent/15 blur-3xl" />
       <div className="absolute -end-16 bottom-1/3 h-80 w-80 rounded-full bg-cyan-300/10 blur-3xl" />
