@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { HeartHandshake, MessageCircle, X } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { createCustomer, createLead } from '@/lib/api';
@@ -72,6 +73,15 @@ export function WhatsAppLeadCapture() {
     } catch {
       setInterestCarTitle('');
     }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
   }, [open]);
 
   function openWhatsAppChat(name: string, visitorWa: string) {
@@ -193,14 +203,14 @@ export function WhatsAppLeadCapture() {
         </span>
       </button>
 
-      {open && (
+      {open && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center sm:p-4"
+          className="fixed inset-0 z-[200] flex items-end justify-center bg-[#000]/80 backdrop-blur-md p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="wa-lead-title"
         >
-          <div className="max-h-[min(92dvh,40rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-foreground/10 bg-surface shadow-2xl">
+          <div className="max-h-[min(92dvh,40rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-foreground/10 bg-[#07111d] shadow-2xl">
             <div className="flex items-start justify-between gap-3 border-b border-foreground/10 bg-green-500/10 px-4 py-3">
               <div>
                 <p className="text-xs font-bold text-green-400">{t.badge}</p>
@@ -301,7 +311,8 @@ export function WhatsAppLeadCapture() {
               </button>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
