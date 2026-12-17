@@ -4,9 +4,9 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
   useTransition,
+  type FormEvent,
 } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useRouter, usePathname } from '@/i18n/navigation';
@@ -23,8 +23,6 @@ import {
 import { localizeMakeName } from '@/lib/car-brands';
 
 type Category = 'cars' | 'plates';
-
-const TEXT_DEBOUNCE_MS = 400;
 
 type Props = {
   /** إخفاء تبويب اللوحات (صفحة المخزون) */
@@ -56,11 +54,6 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
   const [facets, setFacets] = useState<InventoryFacets | null>(null);
   const [makeCatalog, setMakeCatalog] = useState<PublicCarMake[]>([]);
   const [isFiltering, startFiltering] = useTransition();
-
-  const carsTextTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const platesTextTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const skipCarsAuto = useRef(true);
-  const skipPlatesAuto = useRef(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -103,10 +96,11 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
       const current =
         (onInventoryPage || carsOnly ? '/inventory' : '/') +
         (searchParams.toString() ? `?${searchParams.toString()}` : '');
-      if (current === target) return;
-      startFiltering(() => {
-        router.replace(target, { scroll: false });
-      });
+      if (current !== target) {
+        startFiltering(() => {
+          router.replace(target, { scroll: false });
+        });
+      }
       if (scrollToResults && !onInventoryPage && !carsOnly) {
         window.setTimeout(() => {
           document.getElementById('home-cars')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -129,10 +123,11 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
       const current =
         (onPlatesPage ? '/plates' : '/') +
         (searchParams.toString() ? `?${searchParams.toString()}` : '');
-      if (current === target) return;
-      startFiltering(() => {
-        router.replace(target, { scroll: false });
-      });
+      if (current !== target) {
+        startFiltering(() => {
+          router.replace(target, { scroll: false });
+        });
+      }
       if (scrollToResults && !onPlatesPage) {
         window.setTimeout(() => {
           document.getElementById('home-plates')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -151,7 +146,6 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
     const tabP = searchParams.get('tab') ?? '';
 
     if (!carsOnly && (onPlatesPage || tabP === 'plates' || codeP || digitsP)) {
-      skipPlatesAuto.current = true;
       setCategory('plates');
       setPlateCode(codeP);
       setPlateDigits(digitsP ? (Number(digitsP) as PlateDigitLength) : '');
@@ -159,7 +153,6 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
       return;
     }
 
-    skipCarsAuto.current = true;
     setCategory('cars');
     setMake(makeP);
     setYear(yearP);
@@ -169,83 +162,31 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
   useEffect(() => {
     if (!facets || !year) return;
     const allowed = yearsForMake(facets, make).map(String);
-    if (!allowed.includes(year)) {
-      skipCarsAuto.current = true;
-      setYear('');
-      goCars({ make, year: '', q });
-    }
-  }, [facets, make, year, q, goCars]);
-
-  useEffect(() => {
-    if (category !== 'cars') return;
-    if (skipCarsAuto.current) {
-      skipCarsAuto.current = false;
-      return;
-    }
-    if (carsTextTimer.current) clearTimeout(carsTextTimer.current);
-    carsTextTimer.current = setTimeout(() => {
-      goCars({ make, year, q });
-    }, TEXT_DEBOUNCE_MS);
-    return () => {
-      if (carsTextTimer.current) clearTimeout(carsTextTimer.current);
-    };
-  }, [make, year, q, category, goCars]);
-
-  useEffect(() => {
-    if (category !== 'plates' || carsOnly) return;
-    if (skipPlatesAuto.current) {
-      skipPlatesAuto.current = false;
-      return;
-    }
-    if (platesTextTimer.current) clearTimeout(platesTextTimer.current);
-    platesTextTimer.current = setTimeout(() => {
-      goPlates({ code: plateCode, digits: plateDigits, q: plateQ });
-    }, TEXT_DEBOUNCE_MS);
-    return () => {
-      if (platesTextTimer.current) clearTimeout(platesTextTimer.current);
-    };
-  }, [plateCode, plateDigits, plateQ, category, carsOnly, goPlates]);
+    if (!allowed.includes(year)) setYear('');
+  }, [facets, make, year]);
 
   function selectTab(tab: Category) {
     setCategory(tab);
     if (tab === 'plates') {
-      skipPlatesAuto.current = true;
       goPlates({ code: plateCode, digits: plateDigits, q: plateQ }, false);
     } else {
-      skipCarsAuto.current = true;
       goCars({ make, year, q }, false);
     }
   }
 
   function changeMake(value: string) {
-    if (carsTextTimer.current) clearTimeout(carsTextTimer.current);
     const nextYears = facets ? yearsForMake(facets, value).map(String) : [];
-    const nextYear = year && nextYears.includes(year) ? year : '';
-    goCars({ make: value, year: nextYear, q });
-    skipCarsAuto.current = true;
     setMake(value);
-    setYear(nextYear);
+    setYear((current) => (current && nextYears.includes(current) ? current : ''));
   }
 
-  function changeYear(value: string) {
-    if (carsTextTimer.current) clearTimeout(carsTextTimer.current);
-    goCars({ make, year: value, q });
-    skipCarsAuto.current = true;
-    setYear(value);
-  }
-
-  function changePlateCode(value: string) {
-    if (platesTextTimer.current) clearTimeout(platesTextTimer.current);
-    goPlates({ code: value, digits: plateDigits, q: plateQ });
-    skipPlatesAuto.current = true;
-    setPlateCode(value);
-  }
-
-  function changePlateDigits(value: PlateDigitLength | '') {
-    if (platesTextTimer.current) clearTimeout(platesTextTimer.current);
-    goPlates({ code: plateCode, digits: value, q: plateQ });
-    skipPlatesAuto.current = true;
-    setPlateDigits(value);
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (category === 'plates') {
+      goPlates({ code: plateCode, digits: plateDigits, q: plateQ });
+    } else {
+      goCars({ make, year, q });
+    }
   }
 
   const tabs: { id: Category; label: string }[] = carsOnly
@@ -267,15 +208,6 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
         'glass-shade glass-no-dots z-30 mx-auto w-full max-w-4xl overflow-visible rounded-2xl'
       }`}
     >
-      {isFiltering && (
-        <span
-          className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 rounded-b-2xl bg-accent/15 py-1 text-[10px] font-semibold text-accent"
-          aria-live="polite"
-        >
-          <Loader2 className="h-3 w-3 animate-spin" />
-          {isEn ? 'Filtering…' : 'جارٍ الفلترة…'}
-        </span>
-      )}
 
       {tabs.length > 0 && (
         <div className="flex border-b border-accent/15" role="tablist">
@@ -298,8 +230,9 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
         </div>
       )}
 
+      <form onSubmit={submitSearch}>
       {category === 'cars' ? (
-        <div className="grid gap-3 p-4 sm:grid-cols-3 sm:p-5">
+        <div className="grid gap-3 p-4 pb-0 sm:grid-cols-3 sm:p-5 sm:pb-0">
           <div className="block text-start">
             <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground/60">
               {t('filterMake')}
@@ -320,7 +253,7 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
             </span>
             <select
               value={yearSelectValue}
-              onChange={(e) => changeYear(e.target.value)}
+              onChange={(e) => setYear(e.target.value)}
               className={field}
               disabled={availableYears.length === 0}
             >
@@ -339,24 +272,21 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
             </span>
             <input
               value={q}
-              onChange={(e) => {
-                skipCarsAuto.current = false;
-                setQ(e.target.value);
-              }}
+              onChange={(e) => setQ(e.target.value)}
               placeholder={t('searchPlaceholder')}
               className={field}
             />
           </label>
         </div>
       ) : (
-        <div className="grid gap-3 p-4 sm:grid-cols-3 sm:p-5">
+        <div className="grid gap-3 p-4 pb-0 sm:grid-cols-3 sm:p-5 sm:pb-0">
           <label className="block text-start">
             <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground/60">
               {platesT('filterCode')}
             </span>
             <select
               value={plateCode}
-              onChange={(e) => changePlateCode(e.target.value)}
+              onChange={(e) => setPlateCode(e.target.value)}
               className={field}
             >
               <option value="">{platesT('codeAll')}</option>
@@ -374,7 +304,7 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
             <select
               value={plateDigits}
               onChange={(e) =>
-                changePlateDigits(
+                setPlateDigits(
                   e.target.value ? (Number(e.target.value) as PlateDigitLength) : '',
                 )
               }
@@ -395,10 +325,7 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
             </span>
             <input
               value={plateQ}
-              onChange={(e) => {
-                skipPlatesAuto.current = false;
-                setPlateQ(e.target.value);
-              }}
+              onChange={(e) => setPlateQ(e.target.value)}
               placeholder={platesT('filterNumberPlaceholder')}
               className={field}
               dir="ltr"
@@ -406,6 +333,17 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
           </label>
         </div>
       )}
+        <div className="p-4 sm:px-5 sm:pb-5">
+          <button
+            type="submit"
+            disabled={isFiltering}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3 text-sm font-bold text-black transition hover:opacity-90 disabled:opacity-60"
+          >
+            {isFiltering ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+            {isEn ? 'Show results' : 'عرض النتائج'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

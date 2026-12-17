@@ -66,11 +66,11 @@ export function InventoryGrid() {
   const { activeApi, soldApi, activeTemp, soldTemp } = useMemo(() => {
     return {
       activeApi: cars.filter((c) => c.status !== 'sold'),
-      soldApi: cars.filter((c) => c.status === 'sold'),
+      soldApi: hasFilters ? [] : cars.filter((c) => c.status === 'sold'),
       activeTemp: tempMatches.filter((c) => !c.sold),
       soldTemp: tempMatches.filter((c) => c.sold),
     };
-  }, [cars, tempMatches]);
+  }, [cars, tempMatches, hasFilters]);
 
   const total = activeApi.length + soldApi.length + activeTemp.length + soldTemp.length;
 

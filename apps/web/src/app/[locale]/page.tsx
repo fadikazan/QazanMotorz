@@ -123,7 +123,9 @@ export default async function HomePage({
   };
 
   const homeCars: HomeCarCard[] = [
-    ...apiCars.map((car) => ({
+    ...apiCars
+      .filter((car) => !hasCarFilter || car.status !== 'sold')
+      .map((car) => ({
       id: car.id,
       title: car.title,
       year: car.year,
