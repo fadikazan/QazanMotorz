@@ -1,0 +1,12 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Public storefront (apps/web). Base stays the repo root so pnpm-lock.yaml is used.
+[build]
+  base = "."
+  command = "pnpm --filter @qazan/web... build"
+  publish = "apps/web/.next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  PNPM_FLAGS = "--shamefully-hoist"
+  NEXT_PUBLIC_API_URL = "https://api.qazanmotors.com/v1"
