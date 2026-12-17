@@ -79,7 +79,7 @@ from pathlib import Path
 
 ROOT = Path("/var/tmp/qazan-import")
 TOKEN = (ROOT / "token").read_text().strip()
-ALLOWED = {"local.dump", "uploads-extra.tar", "cars-uploads.tar"}
+ALLOWED = {"local.dump", "uploads-extra.tar", "cars-uploads.tar", "ads.tar"}
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
@@ -224,6 +224,46 @@ PY
   apache2ctl configtest
   systemctl reload apache2
   echo "prepare ready"
+  exit 0
+fi
+
+if [ "$PHASE" = "assets" ]; then
+  trap cleanup_receiver EXIT
+  test -f "$DIR/ads.tar"
+  python3 - <<'PY'
+from pathlib import Path
+size = Path("/var/tmp/qazan-import/ads.tar").stat().st_size
+print("ads.tar", size)
+if size < 1_000_000:
+    raise SystemExit("ads.tar too small")
+PY
+  STAGE="/var/tmp/qazan-ads-stage"
+  rm -rf "$STAGE"
+  mkdir -p "$STAGE"
+  tar -xf "$DIR/ads.tar" -C "$STAGE"
+  test -f "$STAGE/ads/hero/cayman-miami-blue-hero.webp"
+  install -d -m 755 /opt/qazanmotors/shared/web-ads
+  rm -rf /opt/qazanmotors/shared/web-ads
+  mkdir -p /opt/qazanmotors/shared/web-ads
+  cp -a "$STAGE/ads/." /opt/qazanmotors/shared/web-ads/
+  install -d -o "$RUN_USER" -g "$RUN_USER" "$APP/apps/web/public/ads"
+  rm -rf "$APP/apps/web/public/ads"
+  mkdir -p "$APP/apps/web/public/ads"
+  cp -a /opt/qazanmotors/shared/web-ads/. "$APP/apps/web/public/ads/"
+  chown -R "$RUN_USER:$RUN_USER" /opt/qazanmotors/shared/web-ads "$APP/apps/web/public/ads"
+  echo "ads_files $(find "$APP/apps/web/public/ads" -type f | wc -l)"
+  systemctl restart qazan-web
+  ok=0
+  for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    if curl -fsS -o /dev/null "http://127.0.0.1:3410/ads/hero/cayman-miami-blue-hero.webp"; then
+      ok=1
+      break
+    fi
+    sleep 2
+  done
+  test "$ok" = 1
+  rm -rf "$STAGE" "$DIR/ads.tar"
+  echo "assets ready"
   exit 0
 fi
 

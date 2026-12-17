@@ -4,11 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       phase:
-        description: prepare أو finish أو cleanup
+        description: prepare أو assets أو finish أو cleanup
         required: true
         type: choice
         options:
           - prepare
+          - assets
           - finish
           - cleanup
 

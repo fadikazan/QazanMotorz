@@ -20,6 +20,16 @@ cd "$APP"
 git -c safe.directory="$APP" fetch --depth 1 origin main
 git -c safe.directory="$APP" reset --hard origin/main
 
+restore_web_ads() {
+  if [ -f /opt/qazanmotors/shared/web-ads/hero/cayman-miami-blue-hero.webp ]; then
+    install -d -o "$RUN_USER" -g "$RUN_USER" "$APP/apps/web/public/ads"
+    cp -a /opt/qazanmotors/shared/web-ads/. "$APP/apps/web/public/ads/"
+    chown -R "$RUN_USER:$RUN_USER" "$APP/apps/web/public/ads"
+    echo "restored web ads"
+  fi
+}
+restore_web_ads
+
 install -d -o "$RUN_USER" -g "$RUN_USER" "$APP/uploads"
 
 if [ ! -x /opt/qazanmotors/tools/node_modules/.bin/pnpm ]; then
@@ -42,6 +52,8 @@ sudo -u "$RUN_USER" -H bash -lc "
   pnpm --filter @qazan/db exec prisma db push --skip-generate
   pnpm build
 "
+
+restore_web_ads
 
 cp "$APP/deploy/systemd/"*.service /etc/systemd/system/
 systemctl daemon-reload
