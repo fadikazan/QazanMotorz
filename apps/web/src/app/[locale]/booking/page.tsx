@@ -4,8 +4,12 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { CalendarCheck, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
-import { createAppointment, createCustomer, createLead, getTenant } from '@/lib/api';
+import { CalendarCheck, CheckCircle2, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
+import { createAppointment, createCustomer, createLead, getCar, getTenant } from '@/lib/api';
+import { localizePlaceCopy } from '@/lib/localize-car-copy';
+import { SITE } from '@/lib/navigation';
+
+type ViewingPlace = { branchId?: string; name: string; address?: string | null; mapUrl: string };
 
 /** أوقات المعاينة: 09:00 – 21:00 (قيمة داخلية 24 ساعة) */
 const VIEWING_SLOTS = Array.from({ length: 13 }, (_, i) => {
@@ -262,6 +266,7 @@ function BookingForm() {
   const carIdParam = params.get('carId') ?? '';
   const [carId, setCarId] = useState(carIdParam);
   const [carTitle, setCarTitle] = useState('');
+  const [place, setPlace] = useState<ViewingPlace | null>(null);
   const [form, setForm] = useState({
     fullName: '',
     phone: '',
@@ -283,6 +288,47 @@ function BookingForm() {
       /* ignore */
     }
   }, [carIdParam]);
+
+  useEffect(() => {
+    const fallback: ViewingPlace = {
+      name: isEn ? 'Qazan Motors' : 'قازان موتورز',
+      address: isEn ? SITE.addressEn : SITE.address,
+      mapUrl: SITE.mapsUrl,
+    };
+    if (!carId) {
+      setPlace(fallback);
+      return;
+    }
+    let cancelled = false;
+    getCar(carId)
+      .then((car) => {
+        if (cancelled) return;
+        const b = car.branch as
+          | { id?: string; name?: string; address?: string | null; mapUrl?: string | null }
+          | null
+          | undefined;
+        if (!b?.id || !b.name) {
+          setPlace(fallback);
+          return;
+        }
+        const name = localizePlaceCopy(b.name, isEn) || b.name;
+        const address = localizePlaceCopy(b.address ?? null, isEn) || null;
+        setPlace({
+          branchId: b.id,
+          name,
+          address,
+          mapUrl:
+            b.mapUrl ||
+            `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.name, b.address].filter(Boolean).join(' '))}`,
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setPlace(fallback);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [carId, isEn]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -314,8 +360,7 @@ function BookingForm() {
 
     setBusy(true);
     try {
-      const tenant = await getTenant();
-      const branchId = tenant.branches[0]?.id;
+      const branchId = place?.branchId ?? (await getTenant()).branches[0]?.id;
       if (!branchId) {
         setError(
           isEn
@@ -332,7 +377,7 @@ function BookingForm() {
           ? `حجز معاينة — ${carTitle}`
           : 'حجز معاينة من الموقع',
       });
-      const whenLabel = `${form.date} ${form.time}`;
+      const whenLabel = `${form.date} ${form.time}${place ? ` — ${place.name}` : ''}`;
       await createAppointment({
         carId,
         customerId: customer.id,
@@ -425,6 +470,24 @@ function BookingForm() {
             : 'متاح كل أيام الأسبوع ما عدا الجمعة · من 09:00 صباحاً حتى 09:00 مساءً'}
         </p>
       </div>
+
+      {place && (
+        <a
+          href={place.mapUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-start gap-2 rounded-xl border border-accent/25 bg-accent/5 px-3 py-2.5 text-sm transition hover:border-accent/50"
+        >
+          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+          <span className="min-w-0">
+            <span className="block text-[11px] text-foreground/55">
+              {isEn ? 'Viewing location' : 'مكان المعاينة'}
+            </span>
+            <span className="block font-semibold text-foreground">{place.name}</span>
+            {place.address && <span className="block text-xs text-foreground/65">{place.address}</span>}
+          </span>
+        </a>
+      )}
 
       {!carId && (
         <Link

@@ -2,22 +2,31 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from '@/i18n/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { getFinancingQuote, getFinancingPartners } from '@/lib/api';
+import { getFinancingQuote, getFinancingPartners, type FinancingPartnerPublic } from '@/lib/api';
 import { formatPrice } from '@/lib/utils';
 import { FinanceBankLogos } from '@/components/finance-bank-logos';
 
-type Partner = { id: string; name: string; nameAr?: string; type?: string };
+const DEFAULT_RATE = 0.049;
+const DEFAULT_MIN_DOWN = 0.1;
+const ratePct = (rate: number) => `${Math.round(rate * 1000) / 10}%`;
 
 export default function FinancingCalculator() {
   const t = useTranslations('financing');
+  const isEn = useLocale() === 'en';
   const searchParams = useSearchParams();
   const [carValue, setCarValue] = useState(Number(searchParams.get('carValue')) || 25000);
   const [downPayment, setDownPayment] = useState(Number(searchParams.get('downPayment')) || 5000);
   const [months, setMonths] = useState(48);
   const [partnerId, setPartnerId] = useState('');
-  const [partners, setPartners] = useState<Partner[]>([]);
+  const [partners, setPartners] = useState<FinancingPartnerPublic[]>([]);
+  const partner = partners.find((p) => p.id === partnerId);
+  const rate = partner?.profitRate != null && partner.profitRate > 0 ? Number(partner.profitRate) : DEFAULT_RATE;
+  const minDown =
+    partner?.minDownPaymentPct != null
+      ? Math.max(DEFAULT_MIN_DOWN, Number(partner.minDownPaymentPct) / 100)
+      : DEFAULT_MIN_DOWN;
   const [result, setResult] = useState<{
     monthlyInstallment: number;
     totalCost: number;
@@ -32,14 +41,18 @@ export default function FinancingCalculator() {
 
   const downHint = useMemo(() => {
     if (carValue <= 0) return '';
-    if (downPct < 10) return '—';
+    if (downPct < minDown * 100) return '—';
     if (downPct >= 90) return '—';
     return '';
-  }, [carValue, downPct]);
+  }, [carValue, downPct, minDown]);
 
   useEffect(() => {
     getFinancingPartners()
-      .then((rows) => setPartners(Array.isArray(rows) ? rows : []))
+      .then((rows) => {
+        const list = Array.isArray(rows) ? rows : [];
+        setPartners(list);
+        setPartnerId((id) => id || list[0]?.id || '');
+      })
       .catch(() => setPartners([]));
   }, []);
 
@@ -50,7 +63,7 @@ export default function FinancingCalculator() {
       setError('invalid');
       return;
     }
-    if (downPayment < carValue * 0.1 || downPayment >= carValue * 0.9) {
+    if (downPayment < carValue * minDown || downPayment >= carValue * 0.9) {
       setError('down');
       return;
     }
@@ -64,13 +77,9 @@ export default function FinancingCalculator() {
       });
       setResult(quote);
     } catch {
-      // تقدير محلي إذا فشل الـ API — مثل تجربة دوز للتخطيط
-      const principal = financed;
-      const annualRate = 0.09;
-      const r = annualRate / 12;
+      // نفس معادلة المرابحة في الـ API عند تعذّر الاتصال
       const n = months;
-      const monthly =
-        r === 0 ? principal / n : (principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+      const monthly = (financed + financed * rate * (n / 12)) / n;
       setResult({
         monthlyInstallment: Math.round(monthly),
         totalCost: Math.round(monthly * n + downPayment),
@@ -113,8 +122,9 @@ export default function FinancingCalculator() {
             {t('financedAmount')}: {formatPrice(financed, 'JOD')}
           </p>
           <p className="mt-1 text-[11px] text-foreground/40">
-            {/* مطابق تقريباً لقيود دوز: 10%–أقل من 90% */}
-            10% – &lt;90%
+            {isEn
+              ? `Down payment: ${ratePct(minDown)} to under 90% of the car price`
+              : `الدفعة الأولى: من ${ratePct(minDown)} إلى أقل من 90% من سعر السيارة`}
           </p>
         </div>
         <div>
@@ -124,7 +134,7 @@ export default function FinancingCalculator() {
             onChange={(e) => setMonths(Number(e.target.value))}
             className="w-full rounded-lg border border-accent/35 bg-surface px-3 py-2.5 text-foreground outline-none focus:border-accent"
           >
-            {[12, 24, 36, 48, 60].map((m) => (
+            {[12, 24, 36, 48, 60, 72, 84].map((m) => (
               <option key={m} value={m}>
                 {m}
               </option>
@@ -138,10 +148,12 @@ export default function FinancingCalculator() {
             onChange={(e) => setPartnerId(e.target.value)}
             className="w-full rounded-lg border border-accent/35 bg-surface px-3 py-2.5 text-foreground outline-none focus:border-accent"
           >
-            <option value="">{t('internalEstimate')}</option>
+            {partners.length === 0 && <option value="">{t('internalEstimate')}</option>}
             {partners.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.nameAr || p.name}
+                {(isEn ? p.nameEn : p.nameAr) || p.name} —{' '}
+                {isEn ? 'profit' : 'نسبة المرابحة'}{' '}
+                {ratePct(p.profitRate != null && p.profitRate > 0 ? Number(p.profitRate) : DEFAULT_RATE)}
               </option>
             ))}
           </select>
@@ -155,7 +167,9 @@ export default function FinancingCalculator() {
 
         {error === 'down' && (
           <p className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
-            الدفعة الأولى يجب أن تكون من 10% وأقل من 90% من سعر السيارة
+            {isEn
+              ? `Down payment must be from ${ratePct(minDown)} to under 90% of the car price.`
+              : `الدفعة الأولى يجب أن تكون من ${ratePct(minDown)} وأقل من 90% من سعر السيارة.`}
           </p>
         )}
 

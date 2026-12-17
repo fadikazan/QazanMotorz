@@ -12,6 +12,7 @@ import {
   localizeSpecValue,
   localizeWorkingHours,
 } from '@/lib/localize-car-copy';
+import { SITE } from '@/lib/navigation';
 import { pickRelatedCars } from '@/lib/related-cars';
 
 /** دائماً اجلب أحدث بيانات السيارة والفرع */
@@ -331,7 +332,16 @@ export default async function CarDetailPage({ params }: { params: Promise<{ id: 
           }
         | null
         | undefined;
-      if (!b?.name) return null;
+      if (!b?.name) {
+        return {
+          name: isEn ? 'Qazan Motors' : 'قازان موتورز',
+          logoUrl: null,
+          address: isEn ? SITE.addressEn : SITE.address,
+          phone: SITE.phone,
+          workingHours: isEn ? SITE.hoursEn : SITE.hours,
+          mapUrl: SITE.mapsUrl,
+        };
+      }
       return {
         name: localizePlaceCopy(b.name, isEn),
         logoUrl: b.logoUrl ?? null,

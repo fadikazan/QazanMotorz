@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { usePathname } from 'next/navigation';
 import { HeartHandshake, MessageCircle, X } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { createCustomer, createLead } from '@/lib/api';
@@ -17,6 +18,8 @@ import { SITE } from '@/lib/navigation';
 
 const STORAGE_KEY = 'qazan_wa_lead_v1';
 const DISMISS_KEY = 'qazan_wa_lead_dismissed_v1';
+/** صفحات فيها نموذج طويل — لا تُقاطَع بنافذة تلقائية */
+const NO_AUTO_OPEN = /^(\/en)?\/(financing|booking|pay)(\/|$)/;
 
 type SavedLead = {
   fullName: string;
@@ -53,6 +56,8 @@ export function WhatsAppLeadCapture() {
   const [phone, setPhone] = useState('');
   const [interestCarTitle, setInterestCarTitle] = useState('');
   const dial = countryByCode(countryCode).dial;
+  const pathname = usePathname();
+  const autoOpenAllowed = !NO_AUTO_OPEN.test(pathname ?? '');
 
   useEffect(() => {
     const saved = readSaved();
@@ -62,10 +67,10 @@ export function WhatsAppLeadCapture() {
       setPhone(saved.phone);
       return;
     }
-    if (sessionStorage.getItem(DISMISS_KEY) === '1') return;
+    if (!autoOpenAllowed || sessionStorage.getItem(DISMISS_KEY) === '1') return;
     const timer = window.setTimeout(() => setOpen(true), 6000);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [autoOpenAllowed]);
 
   useEffect(() => {
     try {

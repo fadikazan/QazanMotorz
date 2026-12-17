@@ -2,7 +2,8 @@ import { Link } from '@/i18n/navigation';
 import { getTranslations } from 'next-intl/server';
 import { trustStats } from '@/lib/navigation';
 
-export default async function AboutPage() {
+export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
+  const isEn = (await params).locale === 'en';
   const nav = await getTranslations('nav');
   const home = await getTranslations('home');
 
@@ -10,8 +11,9 @@ export default async function AboutPage() {
     <div className="mx-auto max-w-4xl px-4 py-10">
       <h1 className="mb-6 text-3xl font-bold">{nav('about')}</h1>
       <p className="mb-8 text-lg leading-relaxed text-primary/70">
-        Qazan Motors معرض سيارات احترافي يخدم الأردن ومصر وسوريا والعراق. نقدم خدمات البيع بالكاش
-        والتقسيط والوساطة والبيع بالجملة للتجار، مع حاسبة تمويل مرتبطة بالبنوك وشركات التمويل.
+        {isEn
+          ? 'Qazan Motors is a professional car dealership serving Jordan, Egypt, Syria and Iraq. We offer cash sales, halal installment plans through Islamic banks, brokerage, and wholesale for dealers.'
+          : 'قازان موتورز معرض سيارات احترافي يخدم الأردن ومصر وسوريا والعراق. نقدم البيع بالكاش، والتقسيط الحلال عبر البنوك الإسلامية، والوساطة، والبيع بالجملة للتجار.'}
       </p>
 
       <div className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -25,12 +27,20 @@ export default async function AboutPage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <div className="rounded-xl border p-6">
-          <h2 className="mb-2 font-semibold">رؤيتنا</h2>
-          <p className="text-sm text-primary/70">أن نكون الخيار الأول لشراء وبيع السيارات في المنطقة.</p>
+          <h2 className="mb-2 font-semibold">{isEn ? 'Our vision' : 'رؤيتنا'}</h2>
+          <p className="text-sm text-primary/70">
+            {isEn
+              ? 'To be the first choice for buying and selling cars in the region.'
+              : 'أن نكون الخيار الأول لشراء وبيع السيارات في المنطقة.'}
+          </p>
         </div>
         <div className="rounded-xl border p-6">
-          <h2 className="mb-2 font-semibold">رسالتنا</h2>
-          <p className="text-sm text-primary/70">تجربة شفافة وسريعة مع أفضل خيارات التمويل.</p>
+          <h2 className="mb-2 font-semibold">{isEn ? 'Our mission' : 'رسالتنا'}</h2>
+          <p className="text-sm text-primary/70">
+            {isEn
+              ? 'A transparent, fast experience with the best financing options.'
+              : 'تجربة شفافة وسريعة مع أفضل خيارات التمويل.'}
+          </p>
         </div>
       </div>
 

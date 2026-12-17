@@ -521,7 +521,7 @@ export function InventoryCarDetail({
                       <>
                         <MapPin className="h-4 w-4 shrink-0" />
                         <span>
-                          {isEn ? 'Available at' : 'متوفرة في'}{' '}
+                          {isEn ? 'Viewing location:' : 'مكان المعاينة:'}{' '}
                           <span className="font-semibold">{car.location.name}</span>
                           {car.location.address ? ` — ${car.location.address}` : ''}
                         </span>
@@ -699,7 +699,7 @@ export function InventoryCarDetail({
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold uppercase tracking-wide text-foreground/45">
-                          {isEn ? 'Showroom location' : 'موقع السيارة'}
+                          {isEn ? 'Viewing location' : 'مكان المعاينة'}
                         </p>
                         {(() => {
                           const mapsHref =
