@@ -13,7 +13,7 @@ export function Footer() {
   const nav = useTranslations('nav');
 
   return (
-    <footer className="site-footer relative z-[1] mt-auto overflow-hidden border-t border-accent/15 bg-transparent text-foreground">
+    <footer className="site-footer relative z-[1] mt-auto overflow-hidden bg-transparent text-foreground">
       <div className="relative mx-auto max-w-7xl px-4 py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
