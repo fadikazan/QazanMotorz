@@ -2,18 +2,20 @@
 
 منصة رقمية متكاملة لمعرض سيارات — واجهة عامة + لوحة تحكم + API + Worker.
 
-## التشغيل بـ Docker (موصى به)
+التشغيل محلي بـ Node.js. النشر على السيرفر، والدومين من GoDaddy.
+
+## التشغيل
 
 ```bash
-# 1. انسخ ملف البيئة
+pnpm install
 cp .env.example .env
-
-# 2. شغّل كل الخدمات
-docker compose up -d --build
-
-# 3. تابع السجلات
-docker compose logs -f api
+pnpm db:generate
+pnpm db:migrate   # أو: cd packages/db && pnpm exec prisma db push
+pnpm db:seed
+pnpm dev
 ```
+
+PostgreSQL يجب أن يكون شغالاً ويطابق `DATABASE_URL` في `.env`. Redis وMeilisearch اختياريان، ومعطّلان في `.env.example` عبر `REDIS_ENABLED=0` و `MEILI_ENABLED=0`.
 
 ### الخدمات بعد التشغيل
 
@@ -23,11 +25,11 @@ docker compose logs -f api
 | **لوحة التحكم** | http://localhost:3001 |
 | **API** | http://localhost:4000/v1 |
 | **Swagger** | http://localhost:4000/docs |
-| **Meilisearch** | http://localhost:7700 |
 
 ### بيانات الدخول (بعد Seed)
 
 - **Admin:** `admin@qazanmotors.com` / `Admin@123456`
+- **Dealer:** `dealer@qazanmotors.com` / `Dealer@123456`
 
 ## هيكل المشروع
 
@@ -44,25 +46,13 @@ packages/
 docs/        وثائق التحليل والتصميم الكاملة
 ```
 
-## التطوير المحلي (بدون Docker)
-
-```bash
-pnpm install
-cp .env.example .env
-docker compose up -d postgres redis meilisearch
-pnpm db:generate
-pnpm db:migrate   # أو: cd packages/db && pnpm exec prisma db push
-pnpm db:seed
-pnpm dev
-```
-
 ## أوامر مفيدة
 
 ```bash
 pnpm test          # Vitest (API)
 pnpm test:e2e      # Playwright (web)
 pnpm test:k6       # k6 load test (requires k6 installed)
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d  # إنتاج
+pnpm db:seed       # بذور البيانات
 ```
 
 ## حالة المشروع
@@ -74,16 +64,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d  # إنت�
 | Phase 2 — CRM + التمويل | مكتمل |
 | Phase 3 — العقود + التحصيل | مكتمل |
 | Phase 4 — الجملة + التقارير + الإشعارات | مكتمل |
-| Phase 5 — اختبارات + CI + Docker prod | مكتمل (تكاملات خارجية اختيارية) |
-
-**بيانات إضافية (Seed):** `dealer@qazanmotors.com` / `Dealer@123456`
-
-```bash
-pnpm docker:up      # تشغيل Docker
-pnpm docker:down    # إيقاف Docker
-pnpm docker:logs    # السجلات
-pnpm db:seed        # بذور البيانات
-```
+| Phase 5 — اختبارات + CI | مكتمل (تكاملات خارجية اختيارية) |
 
 ## الوثائق
 
@@ -91,4 +72,4 @@ pnpm db:seed        # بذور البيانات
 
 ## Stack
 
-Next.js 15 · NestJS · PostgreSQL 17 · Prisma · Redis · BullMQ · Meilisearch · Docker
+Next.js 15 · NestJS · PostgreSQL 17 · Prisma · Redis · BullMQ · Meilisearch

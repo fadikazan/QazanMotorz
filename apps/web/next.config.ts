@@ -5,8 +5,6 @@ import path from 'path';
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const nextConfig: NextConfig = {
-  // Docker images copy `.next/standalone`. Netlify's Next.js runtime builds its own server output.
-  ...(process.env.NETLIFY ? {} : { output: 'standalone' as const }),
   outputFileTracingRoot: path.join(__dirname, '../../'),
   images: {
     remotePatterns: [

@@ -59,7 +59,7 @@
 | المصادقة | **JWT (Access+Refresh) + RBAC + TOTP 2FA** | أمان قوي وأدوار دقيقة |
 | الإشعارات | **WhatsApp Cloud API + Infobip/Twilio (SMS) + Resend (Email) + FCM (Push)** | تغطية متعددة الدول والقنوات |
 | المراقبة | **Sentry + OpenTelemetry + Grafana/Prometheus** | تتبع الأخطاء والأداء |
-| البنية | **Docker + GitHub Actions (CI/CD) + Hetzner/AWS** | نشر موثوق وقابل للتوسع |
+| البنية | **Node.js على السيرفر + GoDaddy للدومين + GitHub Actions** | تشغيل أصلي للخدمات |
 
 ---
 

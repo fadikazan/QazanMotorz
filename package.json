@@ -15,10 +15,6 @@
     "db:migrate": "pnpm --filter @qazan/db migrate:deploy",
     "db:seed": "pnpm --filter @qazan/db seed",
     "db:studio": "pnpm --filter @qazan/db studio",
-    "docker:up": "docker compose up -d --build",
-    "docker:down": "docker compose down",
-    "docker:logs": "docker compose logs -f",
-    "docker:seed": "docker compose exec api pnpm db:seed",
     "test": "pnpm --filter @qazan/api test",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
     "test:k6": "k6 run tests/k6/smoke.js"

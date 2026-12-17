@@ -19,8 +19,8 @@
 | **Auth** | Passport + JWT + Argon2 + TOTP | أمان قوي وأدوار دقيقة |
 | **الإشعارات** | WhatsApp Cloud API + Infobip/Twilio + Resend + FCM | تغطية القنوات والدول |
 | **Observability** | Sentry + OpenTelemetry + Grafana/Prometheus + Loki | أخطاء، تتبّع، مقاييس، سجلات |
-| **CI/CD** | GitHub Actions + Docker + Trivy | اختبار/بناء/فحص أمني/نشر آلي |
-| **Infra** | Docker Compose (MVP) → Kubernetes (توسّع) على Hetzner/AWS؛ Vercel للواجهة | تكلفة منخفضة بداية، توسّع لاحق |
+| **CI/CD** | GitHub Actions + Trivy | اختبار/بناء/فحص أمني |
+| **Infra** | Node.js على السيرفر، والدومين عبر GoDaddy | تشغيل أصلي للواجهة ولوحة التحكم والـAPI |
 | **Testing** | Vitest/Jest + Playwright + k6 | وحدة/تكامل/E2E/حمل |
 
 ### معمارية الكود (Monorepo)
@@ -82,29 +82,22 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    Users((المستخدمون)) --> CF[Cloudflare CDN + WAF]
-    CF --> Vercel[Vercel: web + admin]
-    CF --> LB[Load Balancer]
-    LB --> API1[NestJS API - حاويات]
-    LB --> API2[NestJS API - حاويات]
-    API1 --> PG[(PostgreSQL Primary)]
-    PG --> PGR[(Read Replica)]
-    API1 --> Redis[(Redis)]
-    API1 --> Meili[(Meilisearch)]
-    Worker[BullMQ Workers] --> Redis
+    Users((المستخدمون)) --> DNS[GoDaddy DNS]
+    DNS --> Server[السيرفر: Node.js]
+    Server --> Web[الموقع العام]
+    Server --> Admin[لوحة التحكم]
+    Server --> API[NestJS API]
+    Server --> Worker[Worker]
+    API --> PG[(PostgreSQL)]
+    API --> Redis[(Redis)]
+    API --> Meili[(Meilisearch)]
+    Worker --> Redis
     Worker --> PG
-    API1 --> R2[(Cloudflare R2)]
-    subgraph Observability
-        Sentry
-        Grafana
-    end
-    API1 --> Sentry
-    API1 --> Grafana
 ```
 
-- **البيئات:** Dev → Staging → Production، لكلٍّ Tenant بيانات منفصلة.
-- **الأسرار:** عبر Secrets Manager/Doppler. **الترحيل:** Prisma migrate في خط CI.
-- **التوسّع:** API بلا حالة (Stateless) خلف Load Balancer + Read Replica + Auto-scaling.
+- **التشغيل:** عمليات Node على السيرفر نفسه، بدون حاويات.
+- **الدومين:** GoDaddy يوجّه `qazanmotors.com` إلى السيرفر.
+- **الترحيل:** Prisma migrate قبل تشغيل الـAPI.
 
 ## مخرج 15: خطة الصيانة (Maintenance Plan)
 - **مراقبة 24/7:** تنبيهات (Sentry/Grafana) على الأخطاء والأداء وطول الطوابير.
