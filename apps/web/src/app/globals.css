@@ -141,7 +141,7 @@ html[data-theme="light"] .theme-label-dark {
 /* اللوقو الأصلي بدون مربع خلفية */
 
 html[data-theme="light"] .site-backdrop-photo {
-  filter: brightness(1.12) saturate(1.12) contrast(1.04);
+  filter: blur(28px) brightness(1.12) saturate(1.12);
 }
 
 html[data-theme="light"] .site-backdrop-veil {
@@ -295,6 +295,12 @@ html[data-theme="light"] ::placeholder {
 
 .lux-hero-title {
   text-shadow: 0 0 28px rgba(61, 231, 255, 0.25);
+}
+
+/* تمويه مطّ على الصورة نفسها — لا يعتمد على backdrop-filter */
+.site-backdrop-photo {
+  filter: blur(28px) brightness(1.05) saturate(1.25);
+  transform: scale(1.12);
 }
 
 .site-backdrop-glow-top {
