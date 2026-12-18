@@ -166,6 +166,15 @@ export function subscribePriceAlert(carId: string, body: { phone: string; name?:
   });
 }
 
+/** سيارة صورة الواجهة المختارة من الإدارة — null للاختيار التلقائي */
+export async function getHomeHeroCarId(): Promise<string | null> {
+  try {
+    return (await apiFetch<{ carId: string | null }>('/site-features/hero')).carId;
+  } catch {
+    return null;
+  }
+}
+
 export function getCar(id: string) {
   return apiFetch<Record<string, unknown>>(`/cars/${id}`);
 }

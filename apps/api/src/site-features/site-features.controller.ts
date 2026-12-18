@@ -3,6 +3,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Public, RequirePermissions } from '../auth/guards/auth.guards';
 import {
   UpdateCatalogVisibilityDto,
+  UpdateHomeHeroDto,
   UpdateSiteActionFeaturesDto,
 } from './dto/site-features.dto';
 import { SiteFeaturesService } from './site-features.service';
@@ -24,6 +25,21 @@ export class SiteFeaturesController {
   @ApiOperation({ summary: 'Public catalog section visibility (cars / plates)' })
   getCatalogVisibility() {
     return this.siteFeatures.getCatalogVisibility();
+  }
+
+  @Public()
+  @Get('hero')
+  @ApiOperation({ summary: 'Car shown as the homepage hero image (null = automatic)' })
+  getHomeHero() {
+    return this.siteFeatures.getHomeHero();
+  }
+
+  @Patch('hero/admin')
+  @ApiBearerAuth()
+  @RequirePermissions('settings:manage')
+  @ApiOperation({ summary: 'Choose the homepage hero car' })
+  updateHomeHero(@Body() dto: UpdateHomeHeroDto) {
+    return this.siteFeatures.updateHomeHero(dto);
   }
 
   @Get('admin')

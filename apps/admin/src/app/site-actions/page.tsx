@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { AdminShell } from '@/components/sidebar';
 import { VisibilityToggle } from '@/components/visibility-toggle';
+import { HomeHeroPicker } from '@/components/home-hero-picker';
 import {
   getSiteActionFeaturesAdmin,
   updateSiteActionFeaturesAdmin,
@@ -93,11 +94,13 @@ export default function SiteActionsPage() {
   return (
     <AdminShell>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">تنظيم الطلبات على الموقع</h1>
+        <h1 className="text-2xl font-bold text-slate-900">واجهة الموقع</h1>
         <p className="mt-1 text-sm text-slate-500">
-          فعّل أو أخفِ أزرار الطلبات على صفحات السيارات — يظهر التغيير فوراً للزوار بعد التحديث.
+          صورة الرئيسية وأزرار الطلبات على صفحات السيارات — يظهر التغيير فوراً للزوار بعد التحديث.
         </p>
       </div>
+
+      <HomeHeroPicker />
 
       {error && (
         <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

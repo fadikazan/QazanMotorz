@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   UpdateCatalogVisibilityDto,
+  UpdateHomeHeroDto,
   UpdateSiteActionFeaturesDto,
 } from './dto/site-features.dto';
 import {
@@ -17,6 +18,9 @@ import {
 } from './site-features.types';
 
 const SETTING_KEY = 'site_action_features';
+const HOME_HERO_KEY = 'home_hero';
+
+export type HomeHero = { carId: string | null };
 
 @Injectable()
 export class SiteFeaturesService {
@@ -64,6 +68,34 @@ export class SiteFeaturesService {
     });
 
     return next;
+  }
+
+  async getHomeHero(): Promise<HomeHero> {
+    const tenantId = await this.tenantId();
+    const row = await this.prisma.setting.findUnique({
+      where: { tenantId_key: { tenantId, key: HOME_HERO_KEY } },
+    });
+    const carId = (row?.value as { carId?: unknown } | null)?.carId;
+    return { carId: typeof carId === 'string' ? carId : null };
+  }
+
+  async updateHomeHero(dto: UpdateHomeHeroDto): Promise<HomeHero> {
+    const tenantId = await this.tenantId();
+    const carId = dto.carId ?? null;
+    if (carId) {
+      const car = await this.prisma.car.findFirst({
+        where: { id: carId, tenantId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!car) throw new NotFoundException('Car not found');
+    }
+    const value: HomeHero = { carId };
+    await this.prisma.setting.upsert({
+      where: { tenantId_key: { tenantId, key: HOME_HERO_KEY } },
+      create: { tenantId, key: HOME_HERO_KEY, group: 'site', value },
+      update: { value },
+    });
+    return value;
   }
 
   async getCatalogVisibility(tenantId?: string): Promise<CatalogVisibility> {

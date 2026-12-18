@@ -567,6 +567,18 @@ export function updateCatalogVisibilityAdmin(
   });
 }
 
+/** سيارة صورة الواجهة الرئيسية — null للاختيار التلقائي */
+export function getHomeHeroAdmin() {
+  return adminFetch<{ carId: string | null }>('/site-features/hero');
+}
+
+export function updateHomeHeroAdmin(carId: string | null) {
+  return adminFetch<{ carId: string | null }>('/site-features/hero/admin', {
+    method: 'PATCH',
+    body: JSON.stringify({ carId }),
+  });
+}
+
 export function getCarAdmin(id: string) {
   return adminFetch<CarDetail>(`/cars/admin/${id}`);
 }

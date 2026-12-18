@@ -1,4 +1,4 @@
-import { IsBoolean, IsOptional } from 'class-validator';
+import { IsBoolean, IsOptional, IsUUID } from 'class-validator';
 
 export class UpdateSiteActionFeaturesDto {
   @IsOptional()
@@ -26,4 +26,11 @@ export class UpdateCatalogVisibilityDto {
   @IsOptional()
   @IsBoolean()
   plates?: boolean;
+}
+
+/** سيارة صورة الواجهة الرئيسية — null للاختيار التلقائي */
+export class UpdateHomeHeroDto {
+  @IsOptional()
+  @IsUUID()
+  carId?: string | null;
 }
