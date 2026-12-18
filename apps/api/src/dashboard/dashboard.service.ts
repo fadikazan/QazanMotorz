@@ -29,7 +29,7 @@ export class DashboardService {
       this.prisma.car.count({ where: { tenantId, status: 'available', deletedAt: null } }),
       this.prisma.car.count({ where: { tenantId, status: 'sold', deletedAt: null } }),
       this.prisma.customer.count({ where: { tenantId, createdAt: { gte: monthStart }, deletedAt: null } }),
-      this.prisma.lead.count({ where: { tenantId, createdAt: { gte: monthStart }, deletedAt: null } }),
+      this.prisma.lead.count({ where: { tenantId, stage: 'new', deletedAt: null } }),
       this.prisma.financingRequest.count({ where: { tenantId, status: 'submitted' } }),
       this.prisma.appointment.count({ where: { tenantId, status: 'requested' } }),
       this.prisma.appointment.findMany({

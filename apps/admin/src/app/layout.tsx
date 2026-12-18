@@ -1,11 +1,11 @@
-import { IBM_Plex_Sans_Arabic } from 'next/font/google';
+import { Cairo } from 'next/font/google';
 import './globals.css';
 
-const ibmPlexArabic = IBM_Plex_Sans_Arabic({
+const cairo = Cairo({
   subsets: ['arabic', 'latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
-  variable: '--font-ibm-plex-arabic',
+  variable: '--font-cairo',
 });
 
 export const metadata = {
@@ -16,9 +16,7 @@ export const metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl">
-      <body className={`${ibmPlexArabic.variable} ${ibmPlexArabic.className} font-sans`}>
-        {children}
-      </body>
+      <body className={`${cairo.variable} ${cairo.className} font-sans`}>{children}</body>
     </html>
   );
 }

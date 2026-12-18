@@ -2,18 +2,20 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Car, CreditCard, ClipboardList, Users, CalendarCheck, Inbox } from 'lucide-react';
+import { Car, CreditCard, ClipboardList, Users, CalendarCheck, Inbox, Handshake } from 'lucide-react';
 import { AdminShell } from '@/components/sidebar';
 import { APPT_STATUS_AR, getDashboardStats, type DashboardStats } from '@/lib/api';
 
 const QUICK = [
-  { href: '/requests', icon: Inbox, label: 'صندوق الطلبات', desc: 'كل طلبات الموقع بنوعها ومرحلتها' },
-  { href: '/inventory', icon: Car, label: 'السيارات', desc: 'إدارة السيارات والصور والمواصفات' },
-  { href: '/partners', icon: CreditCard, label: 'المعارض والشركاء', desc: 'معارض · بنوك · تأمين · فحص · كفالة' },
-  { href: '/financing', icon: CreditCard, label: 'طلبات التمويل', desc: 'مراجعة وموافقة الطلبات' },
-  { href: '/follow-up?tab=appointments', icon: ClipboardList, label: 'المتابعة والمواعيد', desc: 'متابعة العملاء وحجز المواعيد' },
-  { href: '/crm', icon: Users, label: 'العملاء', desc: 'CRM وخط الأنابيب' },
+  { href: '/requests', icon: Inbox, label: 'الطلبات' },
+  { href: '/inventory', icon: Car, label: 'السيارات' },
+  { href: '/follow-up?tab=appointments', icon: ClipboardList, label: 'المواعيد' },
+  { href: '/financing', icon: CreditCard, label: 'التمويل' },
+  { href: '/crm', icon: Users, label: 'العملاء' },
+  { href: '/partners', icon: Handshake, label: 'الشركاء' },
 ];
+
+const jod = (n: number) => `${n.toLocaleString('en-US')} JOD`;
 
 export default function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -25,16 +27,18 @@ export default function DashboardPage() {
       .catch(() => setError('سجّل الدخول لعرض الإحصائيات'));
   }, []);
 
-  const kpis = stats
+  const main = [
+    { label: 'طلبات جديدة', value: stats?.newLeads, href: '/requests', icon: Inbox, hot: true },
+    { label: 'مواعيد بانتظار التأكيد', value: stats?.pendingAppointments ?? 0, href: '/follow-up?tab=appointments', icon: CalendarCheck },
+    { label: 'السيارات المتاحة', value: stats?.availableCars, href: '/inventory', icon: Car },
+    { label: 'طلبات التمويل', value: stats?.financingRequests, href: '/financing', icon: CreditCard },
+  ];
+  const secondary = stats
     ? [
-        { label: 'السيارات المتاحة', value: stats.availableCars },
-        { label: 'مواعيد معاينة جديدة', value: stats.pendingAppointments ?? 0 },
-        { label: 'عملاء جدد (الشهر)', value: stats.newCustomers },
-        { label: 'طلبات جديدة', value: stats.newLeads },
-        { label: 'طلبات تمويل', value: stats.financingRequests },
+        { label: 'عملاء جدد هذا الشهر', value: stats.newCustomers },
         { label: 'أقساط متأخرة', value: stats.overdueInstallments },
-        { label: 'إيرادات الشهر', value: `${stats.revenueThisMonth.toLocaleString('en-US')} JOD` },
-        { label: 'أرباح الشهر', value: `${stats.profitThisMonth.toLocaleString('en-US')} JOD` },
+        { label: 'إيرادات الشهر', value: jod(stats.revenueThisMonth) },
+        { label: 'أرباح الشهر', value: jod(stats.profitThisMonth) },
       ]
     : [];
 
@@ -42,26 +46,50 @@ export default function DashboardPage() {
     <AdminShell title="لوحة التحكم">
       {error && <p className="mb-4 text-amber-600">{error}</p>}
 
-      <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {main.map((k) => {
+          const hot = k.hot && Number(k.value) > 0;
+          return (
+            <Link
+              key={k.label}
+              href={k.href}
+              className={`group rounded-2xl border bg-white p-4 shadow-sm transition hover:border-primary/40 hover:shadow-md ${
+                hot ? 'border-attention/40 ring-1 ring-attention/20' : ''
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm text-slate-500">{k.label}</p>
+                <k.icon className={`h-5 w-5 ${hot ? 'text-attention' : 'text-primary'}`} />
+              </div>
+              <p className={`mt-2 text-3xl font-bold ${hot ? 'text-attention' : 'text-slate-900'}`}>
+                {stats ? (k.value ?? 0) : '—'}
+              </p>
+            </Link>
+          );
+        })}
+      </div>
+
+      {secondary.length > 0 && (
+        <div className="mb-6 grid grid-cols-2 divide-slate-100 rounded-2xl border bg-white shadow-sm lg:grid-cols-4 lg:divide-x lg:divide-x-reverse">
+          {secondary.map((k) => (
+            <div key={k.label} className="px-4 py-3">
+              <p className="text-xs text-slate-500">{k.label}</p>
+              <p className="mt-0.5 text-lg font-bold text-slate-800">{k.value}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="mb-6 grid grid-cols-3 gap-2 sm:grid-cols-6">
         {QUICK.map((q) => (
           <Link
             key={q.href}
             href={q.href}
-            className="rounded-2xl border bg-white p-4 shadow-sm transition hover:border-primary/40 hover:shadow-md"
+            className="flex flex-col items-center gap-1.5 rounded-xl border bg-white px-2 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-primary/40 hover:text-primary"
           >
-            <q.icon className="mb-2 h-6 w-6 text-primary" />
-            <p className="font-bold text-slate-900">{q.label}</p>
-            <p className="text-xs text-slate-500">{q.desc}</p>
+            <q.icon className="h-5 w-5 text-primary" />
+            {q.label}
           </Link>
-        ))}
-      </div>
-
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {(stats ? kpis : Array(4).fill({ label: '...', value: '—' })).map((kpi, i) => (
-          <div key={`${kpi.label}-${i}`} className="rounded-xl border bg-white p-5 shadow-sm">
-            <p className="text-sm text-slate-500">{kpi.label}</p>
-            <p className="mt-1 text-2xl font-bold">{kpi.value}</p>
-          </div>
         ))}
       </div>
 

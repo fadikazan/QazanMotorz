@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #0f4c81;
-  --color-sidebar: #0f172a;
-  --font-sans: var(--font-ibm-plex-arabic), "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui,
-    sans-serif;
+  /* نفس هوية الموقع: كحلي داكن + فيروزي، والبرتقالي للتنبيه فقط */
+  --color-primary: #0e7490;
+  --color-sidebar: #071119;
+  --color-accent: #3de7ff;
+  --color-attention: #d97757;
+  --font-sans: var(--font-cairo), "Cairo", "Segoe UI", Tahoma, system-ui, sans-serif;
 }
 
 /* Tailwind v4 جعل لون الحد الافتراضي currentColor (أسود)؛ نعيده رمادياً فاتحاً كما في v3 */

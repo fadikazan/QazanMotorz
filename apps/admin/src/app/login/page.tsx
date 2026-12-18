@@ -1,13 +1,14 @@
 'use client';
 
+import Image from 'next/image';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { login } from '@/lib/api';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [identifier, setIdentifier] = useState('admin@qazanmotors.com');
-  const [password, setPassword] = useState('Admin@123456');
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -19,39 +20,55 @@ export default function LoginPage() {
       await login(identifier, password);
       router.push('/');
     } catch {
-      setError('فشل تسجيل الدخول');
+      setError('البريد أو كلمة المرور غير صحيحة');
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100">
-      <form onSubmit={handleSubmit} className="w-full max-w-md rounded-xl bg-white p-8 shadow-lg">
-        <h1 className="mb-6 text-2xl font-bold text-primary">Qazan Motors</h1>
-        <p className="mb-6 text-sm text-slate-500">تسجيل الدخول إلى لوحة التحكم</p>
-        {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
+    <div className="flex min-h-screen flex-col items-center justify-center bg-sidebar px-4">
+      <Image
+        src="/brand/qazan-logo.png"
+        alt="Qazan Motors"
+        width={912}
+        height={297}
+        className="mb-8 h-14 w-auto"
+        priority
+      />
+      <form onSubmit={handleSubmit} className="w-full max-w-sm rounded-2xl bg-white p-7 shadow-xl">
+        <h1 className="text-xl font-bold text-slate-900">تسجيل الدخول</h1>
+        <p className="mb-6 mt-1 text-sm text-slate-500">لوحة إدارة معرض قازان موتورز</p>
+        {error && <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}
         <div className="space-y-4">
-          <input
-            type="email"
-            value={identifier}
-            onChange={(e) => setIdentifier(e.target.value)}
-            className="w-full rounded-lg border px-3 py-2"
-            placeholder="البريد الإلكتروني"
-          />
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg border px-3 py-2"
-            placeholder="كلمة المرور"
-          />
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-medium text-slate-700">البريد الإلكتروني</span>
+            <input
+              type="email"
+              required
+              autoComplete="username"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              className="w-full rounded-lg border px-3 py-2.5 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-medium text-slate-700">كلمة المرور</span>
+            <input
+              type="password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full rounded-lg border px-3 py-2.5 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-primary py-3 font-medium text-white disabled:opacity-50"
+            className="w-full rounded-lg bg-primary py-3 font-semibold text-white transition hover:bg-primary/90 disabled:opacity-50"
           >
-            {loading ? '...' : 'دخول'}
+            {loading ? 'جارٍ الدخول…' : 'دخول'}
           </button>
         </div>
       </form>
