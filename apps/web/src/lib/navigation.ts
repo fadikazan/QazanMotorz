@@ -56,30 +56,20 @@ export const mainNav: Array<NavLink | NavGroup> = [
   { href: '/contact', labelKey: 'contact' },
 ];
 
+/** روابط الفوتر المختصرة — بقية الأقسام داخل قائمة الهيدر */
 export const footerNav = {
-  company: [
-    { href: '/about', labelKey: 'about' },
-    { href: '/services', labelKey: 'services' },
-    { href: '/faq', labelKey: 'faq' },
-  ],
-  services: [
+  main: [
     { href: '/inventory', labelKey: 'cars' },
     { href: '/plates', labelKey: 'plates' },
-    { href: '/sold', labelKey: 'sold' },
-    { href: '/financing', labelKey: 'financing' },
-    { href: '/valuation', labelKey: 'valuation' },
     { href: '/sell', labelKey: 'sell' },
-    { href: '/find-car', labelKey: 'findCar' },
-    { href: '/compare', labelKey: 'compare' },
-    { href: '/saved', labelKey: 'saved' },
-    { href: '/guides/ownership-transfer', labelKey: 'transferGuide' },
-    { href: '/charging', labelKey: 'charging' },
-    { href: '/wholesale', labelKey: 'wholesale' },
+    { href: '/financing', labelKey: 'financing' },
+    { href: '/about', labelKey: 'about' },
+    { href: '/faq', labelKey: 'faq' },
+    { href: '/contact', labelKey: 'contact' },
   ],
   legal: [
     { href: '/terms', labelKey: 'terms' },
     { href: '/privacy', labelKey: 'privacy' },
-    { href: '/contact', labelKey: 'contact' },
   ],
 };
 
