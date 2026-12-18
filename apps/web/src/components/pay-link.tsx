@@ -13,21 +13,11 @@ export function PayLink({
   isEn: boolean;
   children: ReactNode;
 }) {
-  if (ONLINE_PAYMENTS_ENABLED) {
-    return (
-      <Link href={href} className={className}>
-        {children}
-      </Link>
-    );
-  }
+  // أزرار الدفع مخفية حتى تفعيل الدفع الإلكتروني
+  if (!ONLINE_PAYMENTS_ENABLED) return null;
   return (
-    <span
-      aria-disabled="true"
-      title={isEn ? 'Online payment coming soon' : 'الدفع الإلكتروني قريباً'}
-      className={`${className} pointer-events-none cursor-not-allowed opacity-45`}
-    >
+    <Link href={href} className={className} title={isEn ? 'Pay online' : 'ادفع إلكترونياً'}>
       {children}
-      <span className="text-[10px] font-semibold opacity-80">{isEn ? '(soon)' : '(قريباً)'}</span>
-    </span>
+    </Link>
   );
 }

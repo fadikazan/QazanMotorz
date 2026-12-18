@@ -696,6 +696,7 @@ export class CarsService {
             engine: dto.engine,
             wheelSize: dto.wheelSize,
             mileage: dto.mileage,
+            zeroKm: dto.zeroKm ?? false,
             bodyType: dto.bodyType ?? 'sedan',
             status: dto.publish ? 'available' : 'pending',
             cashPrice: dto.cashPrice,
@@ -830,6 +831,7 @@ export class CarsService {
           ...(dto.engine !== undefined && { engine: dto.engine }),
           ...(dto.wheelSize !== undefined && { wheelSize: dto.wheelSize }),
           ...(dto.mileage !== undefined && { mileage: dto.mileage }),
+          ...(dto.zeroKm !== undefined && { zeroKm: dto.zeroKm }),
           ...(dto.bodyType && { bodyType: dto.bodyType }),
           ...(dto.cashPrice !== undefined && { cashPrice: dto.cashPrice }),
           ...(dto.purchasePrice !== undefined && { purchasePrice: dto.purchasePrice }),
@@ -1088,6 +1090,7 @@ export class CarsService {
     internalCode: string;
     year: number;
     mileage: number;
+    zeroKm?: boolean;
     cashPrice: Prisma.Decimal;
     currency: string;
     monthlyInstallment: Prisma.Decimal | null;
@@ -1131,6 +1134,7 @@ export class CarsService {
       model: car.model.name,
       year: car.year,
       mileage: car.mileage,
+      zeroKm: Boolean(car.zeroKm),
       cashPrice: Number(car.cashPrice),
       currency: car.currency,
       monthlyInstallment: car.monthlyInstallment ? Number(car.monthlyInstallment) : null,
@@ -1183,6 +1187,7 @@ export class CarsService {
       plateNumber: string | null;
       year: number;
       mileage: number;
+      zeroKm?: boolean;
       colorExterior: string | null;
       colorInterior: string | null;
       availableColors: string[];
@@ -1378,6 +1383,7 @@ export class CarsService {
       trim: c.trim,
       year: c.year,
       mileage: c.mileage,
+      zeroKm: Boolean(c.zeroKm),
       colorExterior: c.colorExterior,
       colorInterior: c.colorInterior,
       availableColors: (() => {

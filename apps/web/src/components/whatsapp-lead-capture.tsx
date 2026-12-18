@@ -2,7 +2,6 @@
 
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { usePathname } from 'next/navigation';
 import { HeartHandshake, MessageCircle, X } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { createCustomer, createLead } from '@/lib/api';
@@ -18,11 +17,8 @@ import { SITE } from '@/lib/navigation';
 import { isValidPhone } from '@/lib/phone';
 
 const STORAGE_KEY = 'qazan_wa_lead_v1';
-const DISMISS_KEY = 'qazan_wa_lead_dismissed_v1';
-/** صفحات فيها نموذج طويل — لا تُقاطَع بنافذة تلقائية */
-/** الصفحات التي فيها نموذج أو حاسبة (ومنها صفحة السيارة) لا تفتح النافذة تلقائياً */
-const NO_AUTO_OPEN =
-  /^(\/en)?\/(financing|booking|pay|contact|valuation|sell|find-car|wholesale|account|inventory\/[^/]+|cars\/[^/]+)(\/|$)/;
+/** زر واتساب في الهيدر يطلق هذا الحدث — النافذة لا تفتح إلا بضغطة الزبون */
+export const OPEN_WA_EVENT = 'qazan:open-whatsapp';
 
 type SavedLead = {
   fullName: string;
@@ -59,8 +55,6 @@ export function WhatsAppLeadCapture() {
   const [phone, setPhone] = useState('');
   const [interestCarTitle, setInterestCarTitle] = useState('');
   const dial = countryByCode(countryCode).dial;
-  const pathname = usePathname();
-  const autoOpenAllowed = !NO_AUTO_OPEN.test(pathname ?? '');
 
   useEffect(() => {
     const saved = readSaved();
@@ -68,12 +62,8 @@ export function WhatsAppLeadCapture() {
       setFullName(saved.fullName);
       setCountryCode(saved.countryCode || 'JO');
       setPhone(saved.phone);
-      return;
     }
-    if (!autoOpenAllowed || sessionStorage.getItem(DISMISS_KEY) === '1') return;
-    const timer = window.setTimeout(() => setOpen(true), 6000);
-    return () => window.clearTimeout(timer);
-  }, [autoOpenAllowed]);
+  }, []);
 
   useEffect(() => {
     try {
@@ -172,7 +162,6 @@ export function WhatsAppLeadCapture() {
           at: Date.now(),
         } satisfies SavedLead),
       );
-      sessionStorage.setItem(DISMISS_KEY, '1');
       setOpen(false);
       openWhatsAppChat(fullName.trim(), e164.startsWith('+') ? e164 : `+${waDigits}`);
     } catch {
@@ -183,35 +172,26 @@ export function WhatsAppLeadCapture() {
     }
   }
 
-  function handleFabClick() {
-    const saved = readSaved();
-    if (saved?.fullName && saved.phone) {
-      const d = saved.dial || countryByCode(saved.countryCode || 'JO').dial;
-      openWhatsAppChat(saved.fullName, buildE164(d, saved.phone));
-      return;
-    }
-    setOpen(true);
-  }
+  useEffect(() => {
+    const onOpen = () => {
+      const saved = readSaved();
+      if (saved?.fullName && saved.phone) {
+        const d = saved.dial || countryByCode(saved.countryCode || 'JO').dial;
+        openWhatsAppChat(saved.fullName, buildE164(d, saved.phone));
+        return;
+      }
+      setOpen(true);
+    };
+    window.addEventListener(OPEN_WA_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_WA_EVENT, onOpen);
+  });
 
   function dismiss() {
-    sessionStorage.setItem(DISMISS_KEY, '1');
     setOpen(false);
   }
 
   return (
     <>
-      <button
-        type="button"
-        onClick={handleFabClick}
-        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-green-500 text-white shadow-lg transition hover:scale-105 hover:bg-green-600 sm:bottom-6 sm:left-6"
-        aria-label={t.fabLabel}
-      >
-        <MessageCircle className="h-7 w-7" />
-        <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-attention px-1 text-[10px] font-black text-white">
-          24/7
-        </span>
-      </button>
-
       {open && createPortal(
         <div
           className="fixed inset-0 z-[200] flex items-end justify-center bg-[#000]/80 backdrop-blur-md p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center sm:p-4"
@@ -242,14 +222,12 @@ export function WhatsAppLeadCapture() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-3 p-4">
-              <div className="flex items-start gap-2 rounded-xl border border-accent/25 bg-accent/10 px-3 py-2.5 text-xs leading-relaxed text-foreground/80">
-                <HeartHandshake className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                <span>
-                  {interestCarTitle
-                    ? t.interestWithCar(interestCarTitle)
-                    : t.interestNote}
-                </span>
-              </div>
+              {interestCarTitle && (
+                <div className="flex items-start gap-2 rounded-xl border border-accent/25 bg-accent/10 px-3 py-2.5 text-xs leading-relaxed text-foreground/80">
+                  <HeartHandshake className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                  <span>{t.interestWithCar(interestCarTitle)}</span>
+                </div>
+              )}
 
               <label className="block space-y-1.5">
                 <span className="text-xs font-semibold text-foreground/60">{t.name}</span>

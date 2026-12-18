@@ -49,7 +49,8 @@ export function AvailableColors({
   interiorPreviews?: Record<string, string>;
   fallbackPreview?: string;
 }) {
-  if (!colors.length) return null;
+  // لون واحد: المعرض أعلى الصفحة يكفي، فلا داعي لقسم اختيار مكرر
+  if (colors.length < 2) return null;
 
   const withInt = new Set(interiorsWithPhotos ?? []);
 

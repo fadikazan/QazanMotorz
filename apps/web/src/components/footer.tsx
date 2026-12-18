@@ -6,6 +6,7 @@ import { Phone, Mail, MapPin, MessageCircle, Instagram } from 'lucide-react';
 import { footerNav, SITE } from '@/lib/navigation';
 import { Link } from '@/i18n/navigation';
 import { PaymentMethodsBadges } from '@/components/payment-methods-badges';
+import { ONLINE_PAYMENTS_ENABLED } from '@/lib/demo-payments';
 import { InstagramHandle } from '@/components/instagram-handle';
 
 // تباعد الحروف يقطّع الخط العربي — يُطبّق على اللاتيني فقط
@@ -123,12 +124,14 @@ export function Footer() {
                 {t('whatsapp')}
               </a>
             </div>
-            <div className="mt-5 sm:mt-6">
-              <p className="mb-2 text-xs font-bold text-foreground/55 ltr:text-[11px] ltr:uppercase ltr:tracking-[0.18em]">
-                {t('payments')}
-              </p>
-              <PaymentMethodsBadges compact />
-            </div>
+            {ONLINE_PAYMENTS_ENABLED && (
+              <div className="mt-5 sm:mt-6">
+                <p className="mb-2 text-xs font-bold text-foreground/55 ltr:text-[11px] ltr:uppercase ltr:tracking-[0.18em]">
+                  {t('payments')}
+                </p>
+                <PaymentMethodsBadges compact />
+              </div>
+            )}
           </div>
         </div>
 

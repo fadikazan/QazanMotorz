@@ -194,6 +194,7 @@ export type CarListItem = {
   model: string;
   year: number;
   mileage: number;
+  zeroKm?: boolean;
   cashPrice: number;
   currency: string;
   monthlyInstallment: number | null;
@@ -231,6 +232,7 @@ export type CarDetail = CarExtras & {
   title: string;
   year: number;
   mileage: number;
+  zeroKm?: boolean;
   cashPrice: number;
   currency: string;
   monthlyInstallment: number | null;
@@ -383,6 +385,7 @@ export type CreateCarPayload = CarExtras & {
   transmission: string;
   engine?: string;
   mileage: number;
+  zeroKm?: boolean;
   bodyType?: string;
   cashPrice: number;
   purchasePrice?: number;

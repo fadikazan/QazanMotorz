@@ -113,6 +113,7 @@ export interface CarListResponse {
     model: string;
     year: number;
     mileage: number;
+    zeroKm?: boolean;
     cashPrice: number;
     currency: string;
     monthlyInstallment: number | null;

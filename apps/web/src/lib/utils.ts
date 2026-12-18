@@ -18,7 +18,9 @@ export function formatPrice(amount: number, currency: string) {
 }
 
 /** الممشى يظهر دائماً على الكرت والصفحة */
-export function formatMileage(km: number, isEn: boolean) {
+/** «0 كم» فقط للعداد الصفر المؤكد؛ الصفر غير المؤكد يعني أن الممشى لم يُدخل */
+export function formatMileage(km: number, isEn: boolean, zeroKm = false) {
+  if (!(km > 0) && !zeroKm) return isEn ? 'Not specified' : 'غير محدد';
   return `${formatNumber(Math.max(0, km))} ${isEn ? 'km' : 'كم'}`;
 }
 

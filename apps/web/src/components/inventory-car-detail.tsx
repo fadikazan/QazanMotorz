@@ -63,6 +63,7 @@ export type InventoryCarView = {
   internalCode?: string | null;
   year: number;
   mileage: number;
+  zeroKm?: boolean;
   cashPrice: number;
   currency: string;
   monthlyInstallment: number | null;
@@ -579,7 +580,15 @@ export function InventoryCarDetail({
                 <div className="mb-5 mt-6">
                   <div className="glass-shade rounded-2xl p-4">
                     <p className="text-xs text-foreground/55">{isEn ? 'Price' : 'السعر'}</p>
-                    <p className={`mt-1 text-xl font-bold ${sold ? 'text-foreground' : 'text-attention'}`}>
+                    <p
+                      className={`mt-1 font-bold ${
+                        sold
+                          ? 'text-xl text-foreground'
+                          : car.cashPrice > 0
+                            ? 'text-xl text-attention'
+                            : 'text-base text-foreground/55'
+                      }`}
+                    >
                       {sold ? (
                         isEn ? 'Sold' : 'مباع'
                       ) : car.cashPrice > 0 ? (
@@ -635,7 +644,7 @@ export function InventoryCarDetail({
                   <SpecRow label={isEn ? 'Year' : 'السنة'} value={String(car.year)} />
                   <SpecRow
                     label={isEn ? 'Mileage' : 'العداد'}
-                    value={formatMileage(car.mileage, isEn)}
+                    value={formatMileage(car.mileage, isEn, car.zeroKm)}
                   />
                   <SpecRow label={isEn ? 'Transmission' : 'القير'} value={transmission} />
                   {car.engine && (

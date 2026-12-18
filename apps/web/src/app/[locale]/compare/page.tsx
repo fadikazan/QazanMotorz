@@ -63,7 +63,7 @@ const ROWS: Row[] = [
   },
   { label: ['توضيح السعر', 'Price note'], value: (c, isEn) => priceClarity(c.extras, isEn)?.replace(/^(السعر |Price: )/, '') },
   { label: ['السنة', 'Year'], value: (c) => String(c.raw.year ?? '') },
-  { label: ['العداد', 'Mileage'], value: (c, isEn) => formatMileage(Number(c.raw.mileage ?? 0), isEn) },
+  { label: ['العداد', 'Mileage'], value: (c, isEn) => formatMileage(Number(c.raw.mileage ?? 0), isEn, Boolean(c.raw.zeroKm)) },
   { label: ['الوقود', 'Fuel'], value: (c, isEn) => L(FUEL, c.raw.fuelType, isEn) },
   { label: ['القير', 'Transmission'], value: (c, isEn) => L(TRANS, c.raw.transmission, isEn) },
   { label: ['الهيكل', 'Body'], value: (c, isEn) => L(BODY, c.raw.bodyType, isEn) },

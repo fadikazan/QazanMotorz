@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ExternalLink, Trash2 } from 'lucide-react';
+import { ZeroKmToggle } from '@/components/zero-km-toggle';
 import { AdminShell } from '@/components/sidebar';
 import { VisibilityToggle } from '@/components/visibility-toggle';
 import {
@@ -73,6 +74,7 @@ export default function CarFilePage() {
     trimName: '',
     year: new Date().getFullYear(),
     mileage: 0,
+    zeroKm: false,
     cashPrice: 0,
     monthlyInstallment: 0,
     downPayment: 0,
@@ -141,6 +143,7 @@ export default function CarFilePage() {
         trimName,
         year: d.year,
         mileage: d.mileage,
+        zeroKm: Boolean(d.zeroKm),
         cashPrice: d.cashPrice,
         monthlyInstallment: d.monthlyInstallment ?? 0,
         downPayment: d.downPayment ?? 0,
@@ -364,6 +367,7 @@ export default function CarFilePage() {
         trimName: form.trimName || undefined,
         year: Number(form.year),
         mileage: Number(form.mileage),
+        zeroKm: Number(form.mileage) === 0 && form.zeroKm,
         cashPrice: Number(form.cashPrice),
         monthlyInstallment: Number(form.monthlyInstallment) || undefined,
         downPayment: Number(form.downPayment) || undefined,
@@ -652,7 +656,7 @@ export default function CarFilePage() {
           <section className="rounded-2xl border bg-white p-4 shadow-sm">
             <h3 className="mb-3 text-sm font-bold text-slate-800">المواصفات الفنية</h3>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              <DetailRow label="العداد" value={`${car.mileage.toLocaleString('en-US')} km`} />
+              <DetailRow label="العداد" value={car.mileage > 0 || car.zeroKm ? `${car.mileage.toLocaleString('en-US')} km` : 'غير محدد'} />
               <DetailRow label="الوقود" value={FUEL_AR[car.fuelType] ?? car.fuelType} />
               <DetailRow
                 label="ناقل الحركة"
@@ -944,7 +948,7 @@ export default function CarFilePage() {
                 onChange={(e) => setForm({ ...form, financingMonths: Number(e.target.value) })}
               />
             </Field>
-            <Field label="العداد (km) — إلزامي، 0 للجديدة">
+            <Field label="العداد (km)">
               <input
                 type="number"
                 required
@@ -953,6 +957,9 @@ export default function CarFilePage() {
                 value={form.mileage}
                 onChange={(e) => setForm({ ...form, mileage: Number(e.target.value) })}
               />
+              {Number(form.mileage) === 0 && (
+                <ZeroKmToggle checked={form.zeroKm} onChange={(zeroKm) => setForm({ ...form, zeroKm })} />
+              )}
             </Field>
             <Field label="الوقود">
               <select

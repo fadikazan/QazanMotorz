@@ -4,7 +4,6 @@ export type WaLeadCopy = {
   title: string;
   welcome: string;
   subtitle: string;
-  interestNote: string;
   interestWithCar: (carTitle: string) => string;
   name: string;
   namePlaceholder: string;
@@ -27,7 +26,6 @@ const ar: WaLeadCopy = {
   title: 'أهلاً بك في قازان موتورز',
   welcome: 'يسعدنا اهتمامك — نحن هنا لمساعدتك باختيار السيارة المناسبة.',
   subtitle: 'اترك اسمك ورقم واتسابك وسنتواصل معك فوراً باهتمام ومتابعة شخصية.',
-  interestNote: 'سيتم تسجيلك كزبون محتمل لمتابعة طلبك باهتمام.',
   interestWithCar: (carTitle) =>
     `لاحظنا اهتمامك بـ «${carTitle}» — سنساعدك بالتفاصيل والعرض المناسب.`,
   name: 'الاسم الكامل',
@@ -51,7 +49,6 @@ const en: WaLeadCopy = {
   title: 'Welcome to Qazan Motors',
   welcome: 'We’re glad you’re here — our team is ready to help you find the right car.',
   subtitle: 'Share your name and WhatsApp number and we’ll reach out with personal care right away.',
-  interestNote: 'You’ll be saved as a prospective customer so we can follow up with care.',
   interestWithCar: (carTitle) =>
     `We noticed your interest in “${carTitle}” — we’ll help with details and the best offer.`,
   name: 'Full name',

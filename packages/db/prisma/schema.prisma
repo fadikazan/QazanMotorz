@@ -539,6 +539,8 @@ model Car {
   engine              String?
   wheelSize           String?          @map("wheel_size")
   mileage             Int              @default(0)
+  /// العداد صفر مؤكد — بدونه يظهر الممشى 0 كـ«غير محدد»
+  zeroKm              Boolean          @default(false) @map("zero_km")
   bodyType            BodyType         @default(sedan) @map("body_type")
   status              CarStatus        @default(pending)
   purchasePrice       Decimal?         @map("purchase_price") @db.Decimal(14, 2)

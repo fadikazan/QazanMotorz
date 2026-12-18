@@ -3,12 +3,14 @@
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useTranslations } from 'next-intl';
-import { ChevronDown, Heart, Menu, Phone, User, X } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Heart, Menu, MessageCircle, Phone, X } from 'lucide-react';
 import { useSavedCars } from '@/lib/shortlist';
-import { primaryNav, SITE, type NavGroup, type NavLink } from '@/lib/navigation';
+import { primaryNav, SITE, type NavLink, type NavGroup } from '@/lib/navigation';
 import { LocaleCurrencySwitcher } from '@/components/locale-currency-switcher';
 import { Link } from '@/i18n/navigation';
+import { OPEN_WA_EVENT } from '@/components/whatsapp-lead-capture';
+import { getWaLeadCopy } from '@/lib/wa-lead-copy';
 import {
   DEFAULT_CATALOG_VISIBILITY,
   getCatalogVisibility,
@@ -61,41 +63,10 @@ function BrandLockup({
   );
 }
 
-function NavDropdown({ group }: { group: NavGroup }) {
-  const t = useTranslations('nav');
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <button
-        type="button"
-        className="flex items-center gap-1 whitespace-nowrap text-sm font-medium tracking-wide text-foreground transition hover:opacity-70"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-      >
-        {t(group.labelKey)}
-        <ChevronDown className={`h-3.5 w-3.5 transition ${open ? 'rotate-180' : ''}`} />
-      </button>
-      {open && (
-        <div className="glass-shade absolute top-full z-50 mt-2 min-w-[200px] rounded-xl py-2">
-          {group.items.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="block px-4 py-2.5 text-sm text-foreground hover:bg-foreground/5"
-            >
-              {t(item.labelKey)}
-            </Link>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function Header() {
   const t = useTranslations('nav');
   const tf = useTranslations('footer');
+  const waLabel = getWaLeadCopy(useLocale()).fabLabel;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [catalog, setCatalog] = useState<CatalogVisibility>(DEFAULT_CATALOG_VISIBILITY);
 
@@ -127,71 +98,39 @@ export function Header() {
     <header className="glass-panel glass-flush sticky top-0 z-50">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3.5 sm:gap-4 sm:py-4">
         <div className="flex items-center gap-2">
-          <div className="hidden md:block">
-            <LocaleCurrencySwitcher />
-          </div>
-          <a
-            href={`tel:${SITE.phone.replace(/\s+/g, '')}`}
-            className="hidden items-center gap-1.5 px-2 text-xs text-foreground/70 hover:text-foreground xl:inline-flex"
-          >
-            <Phone className="h-3.5 w-3.5" />
-            {SITE.phoneDisplay ?? SITE.phone}
-          </a>
-          <Link
-            href="/account"
-            className="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-foreground/5 sm:inline-flex"
-          >
-            <User className="h-4 w-4" />
-            {t('login')}
-          </Link>
-          <SavedLink />
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-foreground/30 text-foreground lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-foreground/30 text-foreground transition hover:bg-foreground/5"
             aria-label={tf('menu')}
             onClick={() => setMobileOpen(true)}
           >
             <Menu className="h-5 w-5" />
           </button>
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-green-500/60 text-green-400 transition hover:bg-green-500/10"
+            aria-label={waLabel}
+            onClick={() => window.dispatchEvent(new Event(OPEN_WA_EVENT))}
+          >
+            <MessageCircle className="h-5 w-5" />
+          </button>
+          <SavedLink />
         </div>
 
-        <nav
-          className="mx-auto hidden max-w-[min(100%,46rem)] flex-nowrap items-center justify-center gap-x-0.5 lg:flex"
-          aria-label={tf('mainNav')}
-        >
-          {navItems.map((item) =>
-            isGroup(item) ? (
-              <div key={item.labelKey} className="px-1">
-                <NavDropdown group={item} />
-              </div>
-            ) : (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="whitespace-nowrap rounded-lg px-2 py-1.5 text-[12.5px] font-medium tracking-wide text-foreground transition hover:bg-foreground/5 hover:text-accent xl:px-2.5 xl:text-[13px]"
-              >
-                {t(item.labelKey)}
-              </Link>
-            ),
-          )}
-        </nav>
 
         <Link
           href="/"
-          className="flex shrink-0 items-center max-lg:mr-auto ltr:max-lg:order-first lg:ml-auto"
+          className="mr-auto flex shrink-0 items-center ltr:order-first"
           aria-label="Qazan Motors"
         >
-          <BrandLockup
-            markClass="h-16 sm:h-[4.75rem] lg:h-14 xl:h-[4.75rem]"
-            logoClass="h-9 sm:h-11 lg:h-9 xl:h-11"
-          />
+          <BrandLockup markClass="h-16 sm:h-[4.75rem]" logoClass="h-9 sm:h-11" />
         </Link>
       </div>
 
       {mobileOpen &&
         // portal: backdrop-filter على الهيدر يحصر fixed داخله
         createPortal(
-        <div className="fixed inset-0 z-[100] lg:hidden">
+        <div className="fixed inset-0 z-[100]">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
           <div className="site-drawer absolute inset-y-0 end-0 flex w-[min(86%,20rem)] flex-col border-s border-accent/20 shadow-2xl">
             <div className="flex items-center justify-between border-b border-foreground/15 p-4">
@@ -232,6 +171,14 @@ export function Header() {
               )}
             </nav>
             <div className="space-y-2 border-t border-foreground/15 p-4">
+              <a
+                href={`tel:${SITE.phone.replace(/\s+/g, '')}`}
+                className="flex items-center justify-center gap-2 py-2 text-sm text-foreground/75 hover:text-foreground"
+                dir="ltr"
+              >
+                <Phone className="h-4 w-4" />
+                {SITE.phoneDisplay ?? SITE.phone}
+              </a>
               <Link
                 href="/account"
                 onClick={() => setMobileOpen(false)}

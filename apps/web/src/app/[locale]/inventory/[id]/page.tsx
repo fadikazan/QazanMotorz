@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     const sold = car.status === 'sold';
     const description = [
       isEn ? `Year ${car.year}` : `موديل ${car.year}`,
-      formatMileage(Number(car.mileage ?? 0), isEn),
+      `${isEn ? 'Mileage' : 'الممشى'} ${formatMileage(Number(car.mileage ?? 0), isEn, Boolean(car.zeroKm))}`,
       sold
         ? isEn ? 'Sold' : 'مباعة'
         : price > 0
@@ -163,6 +163,7 @@ export default async function CarDetailPage({ params }: { params: Promise<{ id: 
     internalCode: (raw.internalCode as string) ?? null,
     year: Number(raw.year),
     mileage: Number(raw.mileage ?? 0),
+    zeroKm: Boolean(raw.zeroKm),
     cashPrice: Number(raw.cashPrice ?? 0),
     currency: String(raw.currency ?? 'JOD'),
     monthlyInstallment:
@@ -408,6 +409,7 @@ export default async function CarDetailPage({ params }: { params: Promise<{ id: 
       title: c.title,
       year: c.year,
       mileage: c.mileage,
+      zeroKm: c.zeroKm,
       cashPrice: c.cashPrice,
       currency: c.currency,
       monthlyInstallment: c.monthlyInstallment,

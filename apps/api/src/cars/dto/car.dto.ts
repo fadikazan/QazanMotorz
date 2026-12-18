@@ -411,6 +411,10 @@ export class CreateCarDto extends CarExtrasDto {
   mileage!: number;
 
   @IsOptional()
+  @IsBoolean()
+  zeroKm?: boolean;
+
+  @IsOptional()
   @IsEnum(BodyType)
   bodyType?: BodyType;
 
@@ -618,6 +622,10 @@ export class UpdateCarDto extends CarExtrasDto {
   @IsInt()
   @Min(0)
   mileage?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  zeroKm?: boolean;
 
   @IsOptional()
   @IsEnum(BodyType)

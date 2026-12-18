@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, RefreshCw, X } from 'lucide-react';
+import { ZeroKmToggle } from '@/components/zero-km-toggle';
 import { AdminShell } from '@/components/sidebar';
 import { VisibilityToggle } from '@/components/visibility-toggle';
 import {
@@ -49,6 +50,7 @@ const emptyForm = {
   trimName: '',
   year: new Date().getFullYear(),
   mileage: '' as number | '',
+  zeroKm: false,
   cashPrice: 0,
   monthlyInstallment: 0,
   downPayment: 0,
@@ -259,6 +261,7 @@ export default function InventoryAdminPage() {
         trimName: form.trimName || undefined,
         year: Number(form.year),
         mileage: Number(form.mileage),
+        zeroKm: Number(form.mileage) === 0 && form.zeroKm,
         cashPrice: Number(form.cashPrice),
         monthlyInstallment: Number(form.monthlyInstallment) || undefined,
         downPayment: Number(form.downPayment) || undefined,
@@ -450,7 +453,7 @@ export default function InventoryAdminPage() {
                       label="التصنيف"
                       value={car.customsStatus === 'free' ? 'حرة' : 'مجمركة'}
                     />
-                    <SpecChip label="العداد" value={`${car.mileage.toLocaleString('en-US')} km`} />
+                    <SpecChip label="العداد" value={car.mileage > 0 || car.zeroKm ? `${car.mileage.toLocaleString('en-US')} km` : 'غير محدد'} />
                     <SpecChip label="الوقود" value={FUEL_AR[car.fuelType] ?? car.fuelType} />
                     <SpecChip label="ناقل" value={TRANS_AR[car.transmission] ?? car.transmission} />
                     {car.monthlyInstallment != null && (
@@ -662,7 +665,7 @@ export default function InventoryAdminPage() {
                   onChange={(e) => setForm({ ...form, financingMonths: Number(e.target.value) })}
                 />
               </Field>
-              <Field label="العداد (km) — إلزامي، 0 للجديدة">
+              <Field label="العداد (km)">
                 <input
                   type="number"
                   required
@@ -673,6 +676,9 @@ export default function InventoryAdminPage() {
                     setForm({ ...form, mileage: e.target.value === '' ? '' : Number(e.target.value) })
                   }
                 />
+                {form.mileage === 0 && (
+                  <ZeroKmToggle checked={form.zeroKm} onChange={(zeroKm) => setForm({ ...form, zeroKm })} />
+                )}
               </Field>
               <ColorGalleriesFields
                 availableColors={form.availableColors}

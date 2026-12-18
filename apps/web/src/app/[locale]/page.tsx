@@ -1,3 +1,4 @@
+import { Money } from '@/components/money';
 import { Link } from '@/i18n/navigation';
 import { Suspense } from 'react';
 import { getTranslations, getLocale } from 'next-intl/server';
@@ -108,7 +109,6 @@ export default async function HomePage({
   const homePlates = catalog.plates
     ? apiPlates
         .filter((p) => !p.sold)
-        .slice(0, 48)
         .filter((p) => {
           if (!hasPlateFilter && !platesMode) return true;
           if (plateCode && p.code !== plateCode) return false;
@@ -127,6 +127,7 @@ export default async function HomePage({
     title: string;
     year: number;
     mileage: number;
+    zeroKm?: boolean;
     cashPrice: number;
     currency: string;
     monthlyInstallment: number | null;
@@ -146,6 +147,7 @@ export default async function HomePage({
     title: car.title,
     year: car.year,
     mileage: car.mileage,
+    zeroKm: car.zeroKm,
     cashPrice: car.cashPrice,
     currency: car.currency,
     monthlyInstallment: car.monthlyInstallment,
@@ -178,8 +180,10 @@ export default async function HomePage({
     ...apiCars.filter((car) => car.status !== 'sold').map(fromApi),
     ...tempCars.map(fromTemp),
   ].sort((a, b) => Number(b.cashPrice > 0) - Number(a.cashPrice > 0));
-  /** صورة أول شاشة: سيارة فاخرة حقيقية من المعرض (صورها عالية الدقة)، وإلا أول سيارة متاحة */
-  const heroPool = apiCars.filter((c) => c.status !== 'sold' && c.cover);
+  /** صورة أول شاشة: سيارة عليها سعر فقط — الفاخرة أولاً ثم الأغلى — ويظهر سعرها */
+  const heroPool = apiCars
+    .filter((c) => c.status !== 'sold' && c.cover && c.cashPrice > 0)
+    .sort((a, b) => b.cashPrice - a.cashPrice);
   const heroCar = heroPool.find((c) => LUXURY_MAKES.has(c.make.toLowerCase())) ?? heroPool[0];
   /** أحدث 4 سيارات منشورة — تظهر أول الرئيسية بتاريخ النشر */
   const newArrivals = hasCarFilter
@@ -266,10 +270,11 @@ export default async function HomePage({
           {heroCar && (
             <Link
               href={`/inventory/${heroCar.id}`}
-              dir="ltr"
-              className="mt-4 self-start text-xs text-white/70 hover:text-white"
+              className="mt-4 inline-flex items-center gap-2 self-start rounded-xl bg-black/45 px-3 py-2 text-sm text-white backdrop-blur-sm transition hover:bg-black/60"
             >
-              {heroCar.title}
+              <span dir="ltr" className="font-semibold">{heroCar.title}</span>
+              <span className="text-white/40">·</span>
+              <Money amount={heroCar.cashPrice} baseCurrency={heroCar.currency} className="font-bold text-attention" />
             </Link>
           )}
         </div>

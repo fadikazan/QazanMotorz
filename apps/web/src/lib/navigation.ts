@@ -12,7 +12,7 @@ export const SITE = {
   mapsUrl: 'https://maps.app.goo.gl/FvFoFLgBX5scoH2c8',
   address: 'معرض الحدائق للسيارات — عمّان، وادي صقرة',
   addressEn: 'Al-Hadaiq Motors Showroom — Amman, Wadi Saqra',
-  hours: 'السبت–الخميس: 09:00 – 21:00 · الجمعة مغلق',
+  hours: 'السبت–الخميس: 09:00 صباحاً – 09:00 مساءً · الجمعة مغلق',
   hoursEn: 'Sat–Thu: 09:00 AM – 09:00 PM · Closed Friday',
 };
 

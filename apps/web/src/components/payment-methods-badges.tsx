@@ -1,6 +1,8 @@
 'use client';
 
-/** شارات طرق الدفع — ثقة بصرية (تجريبي حتى ربط البوابة) */
+import { ONLINE_PAYMENTS_ENABLED } from '@/lib/demo-payments';
+
+/** شارات طرق الدفع — مخفية حتى تفعيل بوابة الدفع */
 export function PaymentMethodsBadges({
   className = '',
   compact = false,
@@ -8,6 +10,7 @@ export function PaymentMethodsBadges({
   className?: string;
   compact?: boolean;
 }) {
+  if (!ONLINE_PAYMENTS_ENABLED) return null;
   const box = compact
     ? 'flex h-8 items-center justify-center rounded-md bg-white px-2.5'
     : 'flex h-10 items-center justify-center rounded-lg bg-white px-3.5';

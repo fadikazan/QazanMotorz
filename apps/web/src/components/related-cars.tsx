@@ -9,6 +9,7 @@ export type RelatedCarCard = {
   title: string;
   year: number;
   mileage: number;
+  zeroKm?: boolean;
   cashPrice: number;
   currency: string;
   monthlyInstallment: number | null;

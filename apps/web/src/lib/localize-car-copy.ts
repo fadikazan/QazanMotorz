@@ -273,6 +273,8 @@ export function localizeWorkingHours(text: string | null | undefined, isEn: bool
       .replace(/الجمعة/g, 'Fri')
       .replace(/يومياً/g, 'Daily')
       .replace(/مغلق/g, 'closed')
+      .replace(/صباحاً/g, 'AM')
+      .replace(/مساءً/g, 'PM')
       .replace(/الدوام/g, 'Hours'),
     true,
   );

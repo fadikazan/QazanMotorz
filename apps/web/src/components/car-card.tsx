@@ -20,6 +20,7 @@ interface CarCardProps {
     title: string;
     year: number;
     mileage: number;
+    zeroKm?: boolean;
     cashPrice: number;
     currency: string;
     monthlyInstallment: number | null;
@@ -66,7 +67,11 @@ export function CarCard({
   const fuel = car.fuelType ? FUEL_LABELS[car.fuelType] : undefined;
   const meta = [
     car.year > 0 ? String(car.year) : null,
-    formatMileage(car.mileage, isEn),
+    car.mileage > 0 || car.zeroKm
+      ? formatMileage(car.mileage, isEn, car.zeroKm)
+      : isEn
+        ? 'Mileage not specified'
+        : 'الممشى غير محدد',
     fuel ? (isEn ? fuel.en : fuel.ar) : null,
   ].filter(Boolean);
   const askPriceHref = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(

@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { PlateCard } from '@/components/plate-card';
 import type { PlateListing } from '@/lib/plates';
 
-const INITIAL = 8;
+const INITIAL = 4;
 
 type Props = {
   plates: PlateListing[];
