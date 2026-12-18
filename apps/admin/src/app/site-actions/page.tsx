@@ -11,6 +11,7 @@ import { AdminShell } from '@/components/sidebar';
 import { VisibilityToggle } from '@/components/visibility-toggle';
 import { HomeHeroPicker } from '@/components/home-hero-picker';
 import { SiteSectionsPanel } from '@/components/site-sections-panel';
+import { HomeContentEditor } from '@/components/home-content-editor';
 import {
   getSiteActionFeaturesAdmin,
   updateSiteActionFeaturesAdmin,
@@ -95,13 +96,15 @@ export default function SiteActionsPage() {
   return (
     <AdminShell>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">واجهة الموقع</h1>
+        <h1 className="text-2xl font-bold text-slate-900">التحكم في الواجهة</h1>
         <p className="mt-1 text-sm text-slate-500">
-          أقسام الموقع وصورة الرئيسية وأزرار الطلبات على صفحات السيارات — يظهر التغيير فوراً للزوار بعد التحديث.
+          أقسام الموقع ونصوص الرئيسية وصورتها وأزرار الطلبات على صفحات السيارات — يظهر التغيير فوراً للزوار بعد التحديث.
         </p>
       </div>
 
       <SiteSectionsPanel />
+
+      <HomeContentEditor />
 
       <HomeHeroPicker />
 

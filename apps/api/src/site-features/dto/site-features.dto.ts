@@ -1,4 +1,14 @@
-import { IsBoolean, IsOptional, IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  ValidateNested,
+} from 'class-validator';
 
 export class UpdateSiteActionFeaturesDto {
   @IsOptional()
@@ -61,4 +71,40 @@ export class UpdateHomeHeroDto {
   @IsOptional()
   @IsUUID()
   carId?: string | null;
+}
+
+export class HomeValueItemDto {
+  @IsString()
+  @MaxLength(80)
+  title!: string;
+
+  @IsString()
+  @MaxLength(300)
+  desc!: string;
+
+  @IsBoolean()
+  visible!: boolean;
+}
+
+export class UpdateHomeContentDto {
+  @IsString()
+  @MaxLength(160)
+  heroTitle!: string;
+
+  @IsBoolean()
+  valuesVisible!: boolean;
+
+  @IsString()
+  @MaxLength(60)
+  valuesEyebrow!: string;
+
+  @IsString()
+  @MaxLength(120)
+  valuesTitle!: string;
+
+  @IsArray()
+  @ArrayMaxSize(4)
+  @ValidateNested({ each: true })
+  @Type(() => HomeValueItemDto)
+  values!: HomeValueItemDto[];
 }

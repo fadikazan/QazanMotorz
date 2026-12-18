@@ -614,6 +614,30 @@ export function updateCatalogVisibilityAdmin(
   });
 }
 
+export type HomeValueItem = { title: string; desc: string; visible: boolean };
+
+/** نصوص الرئيسية — النص الفارغ يعني النص الافتراضي في الموقع */
+export type HomeContent = {
+  heroTitle: string;
+  valuesVisible: boolean;
+  valuesEyebrow: string;
+  valuesTitle: string;
+  values: HomeValueItem[];
+};
+
+export async function getHomeContentAdmin() {
+  const res = await fetch(`${API_URL}/site-features/home-content`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('تعذّر تحميل نصوص الرئيسية');
+  return (await res.json()) as HomeContent;
+}
+
+export function updateHomeContentAdmin(body: HomeContent) {
+  return adminFetch<HomeContent>('/site-features/home-content/admin', {
+    method: 'PATCH',
+    body: JSON.stringify(body),
+  });
+}
+
 /** سيارة صورة الواجهة الرئيسية — null للاختيار التلقائي */
 export function getHomeHeroAdmin() {
   return adminFetch<{ carId: string | null }>('/site-features/hero');

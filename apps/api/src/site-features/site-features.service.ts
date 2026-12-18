@@ -2,9 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   UpdateCatalogVisibilityDto,
+  UpdateHomeContentDto,
   UpdateHomeHeroDto,
   UpdateSiteActionFeaturesDto,
 } from './dto/site-features.dto';
+import { HOME_CONTENT_KEY, normalizeHomeContent, type HomeContent } from './home-content';
 import {
   CATALOG_VISIBILITY_KEY,
   DEFAULT_CATALOG_VISIBILITY,
@@ -130,5 +132,24 @@ export class SiteFeaturesService {
     });
 
     return next;
+  }
+
+  async getHomeContent(): Promise<HomeContent> {
+    const tenantId = await this.tenantId();
+    const row = await this.prisma.setting.findUnique({
+      where: { tenantId_key: { tenantId, key: HOME_CONTENT_KEY } },
+    });
+    return normalizeHomeContent(row?.value);
+  }
+
+  async updateHomeContent(dto: UpdateHomeContentDto): Promise<HomeContent> {
+    const tenantId = await this.tenantId();
+    const value = normalizeHomeContent(dto);
+    await this.prisma.setting.upsert({
+      where: { tenantId_key: { tenantId, key: HOME_CONTENT_KEY } },
+      create: { tenantId, key: HOME_CONTENT_KEY, group: 'site', value },
+      update: { value },
+    });
+    return value;
   }
 }

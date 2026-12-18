@@ -3,6 +3,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Public, RequirePermissions } from '../auth/guards/auth.guards';
 import {
   UpdateCatalogVisibilityDto,
+  UpdateHomeContentDto,
   UpdateHomeHeroDto,
   UpdateSiteActionFeaturesDto,
 } from './dto/site-features.dto';
@@ -32,6 +33,21 @@ export class SiteFeaturesController {
   @ApiOperation({ summary: 'Car shown as the homepage hero image (null = automatic)' })
   getHomeHero() {
     return this.siteFeatures.getHomeHero();
+  }
+
+  @Public()
+  @Get('home-content')
+  @ApiOperation({ summary: 'Editable homepage texts (empty = site default)' })
+  getHomeContent() {
+    return this.siteFeatures.getHomeContent();
+  }
+
+  @Patch('home-content/admin')
+  @ApiBearerAuth()
+  @RequirePermissions('settings:manage')
+  @ApiOperation({ summary: 'Update homepage texts and «وعد قازان» cards' })
+  updateHomeContent(@Body() dto: UpdateHomeContentDto) {
+    return this.siteFeatures.updateHomeContent(dto);
   }
 
   @Patch('hero/admin')

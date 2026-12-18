@@ -2,7 +2,7 @@ import { Money } from '@/components/money';
 import { Link } from '@/i18n/navigation';
 import { Suspense } from 'react';
 import { getTranslations, getLocale } from 'next-intl/server';
-import { getCar, getCars, getCatalogVisibility, getCatalogPlates, getHomeHeroCarId } from '@/lib/api';
+import { getCar, getCars, getCatalogVisibility, getCatalogPlates, getHomeContent, getHomeHeroCarId } from '@/lib/api';
 import { HeroSearch } from '@/components/hero-search';
 import { CarCard } from '@/components/car-card';
 import { ViewingLocationNote, commonViewingLocation } from '@/components/viewing-location';
@@ -73,7 +73,8 @@ export default async function HomePage({
   const hasCarFilter = !platesMode && Boolean(filterMake || filterYear || filterQ);
   const isFiltering = hasCarFilter || platesMode;
 
-  const catalog = await getCatalogVisibility();
+  const [catalog, homeContent] = await Promise.all([getCatalogVisibility(), getHomeContent()]);
+  const custom = isEn ? null : homeContent;
 
   let apiCars: Awaited<ReturnType<typeof getCars>>['data'] = [];
   if (catalog.cars) {
@@ -256,18 +257,29 @@ export default async function HomePage({
 
   const viewingLocation = commonViewingLocation([...newArrivals, ...shownCars], isEn);
 
-  const values = [
-    { n: '01', titleKey: 'value1Title', descKey: 'value1Desc' },
-    { n: '02', titleKey: 'value2Title', descKey: 'value2Desc' },
-    { n: '03', titleKey: 'value3Title', descKey: 'value3Desc' },
-    { n: '04', titleKey: 'value4Title', descKey: 'value4Desc' },
-  ] as const;
+  const values = [1, 2, 3, 4]
+    .map((i) => {
+      const item = custom?.values[i - 1];
+      return {
+        visible: item?.visible !== false,
+        title: item?.title || home(`value${i}Title`),
+        desc: item?.desc || home(`value${i}Desc`),
+      };
+    })
+    .filter((v) => v.visible)
+    .map((v, i) => ({ n: String(i + 1).padStart(2, '0'), title: v.title, desc: v.desc }));
+  const showValues = catalog.homeInfo && homeContent?.valuesVisible !== false && values.length > 0;
+  const valuesTitle = custom?.valuesTitle || home('valuesTitle');
+  const valuesEyebrow = custom?.valuesEyebrow || home('valuesEyebrow');
+  const heroTitle =
+    custom?.heroTitle ||
+    (isEn ? 'Your next car — a clear price and a viewing on your time' : 'سيارتك الجاية، بسعر واضح ومعاينة على موعدك');
 
   if (!catalog.cars && !catalog.plates) {
     return (
       <>
         <LuxuryEmptyHero />
-        {catalog.homeInfo && <HomeValues values={values} title={home('valuesTitle')} eyebrow={home('valuesEyebrow')} t={home} />}
+        {showValues && <HomeValues values={values} title={valuesTitle} eyebrow={valuesEyebrow} />}
       </>
     );
   }
@@ -291,7 +303,7 @@ export default async function HomePage({
         </div>
         <div className="mx-auto flex min-h-[300px] max-w-7xl flex-col justify-end px-4 pb-6 pt-16 md:min-h-[420px] md:pb-10">
           <h1 className="font-display max-w-2xl text-3xl font-bold leading-[1.25] text-white drop-shadow md:text-5xl">
-            {isEn ? 'Your next car — a clear price and a viewing on your time' : 'سيارتك الجاية، بسعر واضح ومعاينة على موعدك'}
+            {heroTitle}
           </h1>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {catalog.cars && (
@@ -484,9 +496,7 @@ export default async function HomePage({
         </section>
       )}
 
-      {!isFiltering && catalog.homeInfo && (
-        <HomeValues values={values} title={home('valuesTitle')} eyebrow={home('valuesEyebrow')} t={home} />
-      )}
+      {!isFiltering && showValues && <HomeValues values={values} title={valuesTitle} eyebrow={valuesEyebrow} />}
     </>
   );
 }
@@ -522,12 +532,10 @@ function HomeValues({
   values,
   title,
   eyebrow,
-  t,
 }: {
-  values: ReadonlyArray<{ n: string; titleKey: string; descKey: string }>;
+  values: ReadonlyArray<{ n: string; title: string; desc: string }>;
   title: string;
   eyebrow: string;
-  t: (key: string) => string;
 }) {
   return (
     <section className="bg-transparent py-16 md:py-20">
@@ -541,8 +549,8 @@ function HomeValues({
           {values.map((v) => (
             <div key={v.n} className="rounded-2xl border border-accent/20 bg-transparent p-7">
               <p className="font-display text-3xl font-bold text-accent/80">{v.n}</p>
-              <h3 className="mt-4 text-lg font-bold text-foreground">{t(v.titleKey)}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-foreground/85">{t(v.descKey)}</p>
+              <h3 className="mt-4 text-lg font-bold text-foreground">{v.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-foreground/85">{v.desc}</p>
             </div>
           ))}
         </div>

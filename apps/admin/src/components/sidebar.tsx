@@ -35,6 +35,7 @@ const navGroups: NavGroup[] = [
     title: 'الرئيسية',
     items: [
       { href: '/', icon: LayoutDashboard, label: 'لوحة التحكم' },
+      { href: '/site-actions', icon: ToggleLeft, label: 'التحكم في الواجهة' },
       { href: '/requests', icon: Inbox, label: 'صندوق الطلبات' },
     ],
   },
@@ -68,7 +69,6 @@ const navGroups: NavGroup[] = [
       { href: '/reports', icon: LineChart, label: 'التقارير' },
       { href: '/notifications', icon: Bell, label: 'الإشعارات' },
       { href: '/wholesale', icon: Package, label: 'الجملة' },
-      { href: '/site-actions', icon: ToggleLeft, label: 'واجهة الموقع' },
       { href: '/settings', icon: Settings, label: 'الإعدادات' },
     ],
   },

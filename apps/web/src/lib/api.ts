@@ -185,6 +185,25 @@ export async function getHomeHeroCarId(): Promise<string | null> {
   }
 }
 
+export type HomeValueItem = { title: string; desc: string; visible: boolean };
+
+/** نصوص الرئيسية من الإدارة — النص الفارغ يعني الافتراضي */
+export type HomeContent = {
+  heroTitle: string;
+  valuesVisible: boolean;
+  valuesEyebrow: string;
+  valuesTitle: string;
+  values: HomeValueItem[];
+};
+
+export async function getHomeContent(): Promise<HomeContent | null> {
+  try {
+    return await apiFetch<HomeContent>('/site-features/home-content');
+  } catch {
+    return null;
+  }
+}
+
 export function getCar(id: string) {
   return apiFetch<Record<string, unknown>>(`/cars/${id}`);
 }
