@@ -1,5 +1,7 @@
 /** ضغط ورفع صور — مع تحمّل أخطاء HEIC/الملفات الكبيرة */
 
+import { authFetch } from './api';
+
 const MAX_EDGE = 1600;
 const JPEG_QUALITY = 0.7;
 const BATCH_SIZE = 3;
@@ -92,25 +94,10 @@ type UploadResult = {
   files: Array<{ url: string; originalName: string; isCover: boolean; sortOrder: number }>;
 };
 
-async function uploadBatch(
-  apiUrl: string,
-  token: string | null,
-  batch: File[],
-): Promise<UploadResult['files']> {
+async function uploadBatch(apiUrl: string, batch: File[]): Promise<UploadResult['files']> {
   const form = new FormData();
   batch.forEach((f) => form.append('files', f));
-  const res = await fetch(`${apiUrl}/cars/upload`, {
-    method: 'POST',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-    body: form,
-  });
-  if (res.status === 401) {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('qazan_token');
-      window.location.href = '/login';
-    }
-    throw new Error('انتهت الجلسة — سجّل الدخول مجدداً');
-  }
+  const res = await authFetch(`${apiUrl}/cars/upload`, { method: 'POST', body: form });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
     if (res.status === 413 || /LIMIT_FILE_SIZE/i.test(text)) {
@@ -154,8 +141,7 @@ export async function uploadCarImagesFast(
     );
   }
 
-  const token = typeof window !== 'undefined' ? localStorage.getItem('qazan_token') : null;
-  if (!token) throw new Error('يجب تسجيل الدخول أولاً');
+  if (typeof window === 'undefined' || !localStorage.getItem('qazan_token')) throw new Error('يجب تسجيل الدخول أولاً');
 
   const prepared = opts.skipCompress
     ? list
@@ -168,7 +154,7 @@ export async function uploadCarImagesFast(
   for (let i = 0; i < prepared.length; i += BATCH_SIZE) {
     const batch = prepared.slice(i, i + BATCH_SIZE);
     try {
-      const chunk = await uploadBatch(apiUrl, token, batch);
+      const chunk = await uploadBatch(apiUrl, batch);
       all.push(
         ...chunk.map((f, idx) => ({
           ...f,
@@ -182,7 +168,7 @@ export async function uploadCarImagesFast(
       // إن فشلت الدفعة، جرّب ملفاً بملفاً حتى لا تضيع كل المجموعة
       for (const file of batch) {
         try {
-          const chunk = await uploadBatch(apiUrl, token, [file]);
+          const chunk = await uploadBatch(apiUrl, [file]);
           all.push(
             ...chunk.map((f, idx) => ({
               ...f,

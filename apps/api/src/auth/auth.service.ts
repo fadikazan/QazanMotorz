@@ -13,6 +13,9 @@ import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto, RegisterDto } from './dto/auth.dto';
 import type { JwtPayload } from '@qazan/types';
 
+/** الجلسة تبقى مفتوحة 30 يوماً من آخر استخدام (الرمز الطويل يتجدد مع كل تجديد) */
+const REFRESH_DAYS = 30;
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -161,11 +164,11 @@ export class AuthService {
 
     const refreshToken = this.jwt.sign(refreshPayload, {
       secret: this.config.get('JWT_REFRESH_SECRET', 'qazan-refresh-secret'),
-      expiresIn: this.config.get('JWT_REFRESH_EXPIRES', '7d'),
+      expiresIn: `${REFRESH_DAYS}d`,
     });
 
     const tokenHash = createHash('sha256').update(refreshToken).digest('hex');
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    const expiresAt = new Date(Date.now() + REFRESH_DAYS * 24 * 60 * 60 * 1000);
 
     await this.prisma.refreshToken.create({
       data: { userId, tokenHash, expiresAt },

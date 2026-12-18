@@ -1,28 +1,76 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/v1';
+const TOKEN_KEY = 'qazan_token';
+const REFRESH_KEY = 'qazan_refresh';
+const SESSION_DAYS = 30;
 
 function getToken() {
   if (typeof window === 'undefined') return null;
-  return localStorage.getItem('qazan_token');
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+function saveSession(accessToken: string, refreshToken?: string) {
+  localStorage.setItem(TOKEN_KEY, accessToken);
+  if (refreshToken) localStorage.setItem(REFRESH_KEY, refreshToken);
+  document.cookie = `qazan_auth=1; path=/; max-age=${60 * 60 * 24 * SESSION_DAYS}; SameSite=Lax`;
+}
+
+function endSession() {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(REFRESH_KEY);
+  document.cookie = 'qazan_auth=; path=/; max-age=0';
+  window.location.href = '/login';
+}
+
+let refreshing: Promise<boolean> | null = null;
+
+/** يجدّد رمز الدخول القصير بالرمز الطويل — طلب واحد حتى لو فشلت عدة طلبات معاً */
+function refreshSession(): Promise<boolean> {
+  const refreshToken = localStorage.getItem(REFRESH_KEY);
+  if (!refreshToken) return Promise.resolve(false);
+  refreshing ??= fetch(`${API_URL}/auth/refresh`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refreshToken }),
+  })
+    .then(async (res) => {
+      if (!res.ok) return false;
+      const data = (await res.json()) as { accessToken: string; refreshToken: string };
+      saveSession(data.accessToken, data.refreshToken);
+      return true;
+    })
+    .catch(() => false)
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+}
+
+/** fetch برمز الدخول؛ عند انتهاء صلاحيته يجدّده ويعيد الطلب مرة، وإلا يرجع لصفحة الدخول */
+export async function authFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const send = () => {
+    const token = getToken();
+    return fetch(url, {
+      ...init,
+      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...init.headers },
+    });
+  };
+  let res = await send();
+  if (res.status === 401 && typeof window !== 'undefined') {
+    if (await refreshSession()) res = await send();
+    if (res.status === 401) {
+      endSession();
+      throw new Error('انتهت الجلسة — سجّل الدخول مجدداً');
+    }
+  }
+  return res;
 }
 
 export async function adminFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const token = getToken();
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await authFetch(`${API_URL}${path}`, {
     ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...init?.headers,
-    },
+    headers: { 'Content-Type': 'application/json', ...init?.headers },
     cache: 'no-store',
   });
-  if (res.status === 401) {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('qazan_token');
-      window.location.href = '/login';
-    }
-    throw new Error('Unauthorized');
-  }
   if (!res.ok) {
     const text = await res.text().catch(() => '');
     let msg = text;
@@ -47,15 +95,12 @@ export async function login(identifier: string, password: string, totpCode?: str
   if (!res.ok) throw new Error('Login failed');
   const data = await res.json();
   if (data.requires2fa) return data;
-  localStorage.setItem('qazan_token', data.accessToken);
-  document.cookie = `qazan_auth=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
+  saveSession(data.accessToken, data.refreshToken);
   return data;
 }
 
 export function logout() {
-  localStorage.removeItem('qazan_token');
-  document.cookie = 'qazan_auth=; path=/; max-age=0';
-  window.location.href = '/login';
+  endSession();
 }
 
 export interface DashboardStats {
@@ -479,14 +524,9 @@ export function deleteFinancingBank(id: string) {
 }
 
 async function uploadPartnerLogo(path: string, file: File) {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('qazan_token') : null;
   const form = new FormData();
   form.append('file', file);
-  const res = await fetch(`${API_URL}${path}`, {
-    method: 'POST',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-    body: form,
-  });
+  const res = await authFetch(`${API_URL}${path}`, { method: 'POST', body: form });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
     throw new Error(`فشل رفع الملف${text ? `: ${text}` : ''}`);
@@ -1010,12 +1050,10 @@ export function updateValuationRequest(
 }
 
 export async function uploadValuationPhotosAdmin(files: File[]) {
-  const token = getToken();
   const form = new FormData();
   for (const f of files) form.append('files', f);
-  const res = await fetch(`${API_URL}/valuation/upload`, {
+  const res = await authFetch(`${API_URL}/valuation/upload`, {
     method: 'POST',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: form,
     cache: 'no-store',
   });

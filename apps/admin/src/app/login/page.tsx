@@ -45,6 +45,7 @@ export default function LoginPage() {
             <span className="mb-1.5 block text-sm font-medium text-slate-700">اسم المستخدم</span>
             <input
               type="text"
+              name="username"
               required
               autoComplete="username"
               value={identifier}
@@ -56,6 +57,7 @@ export default function LoginPage() {
             <span className="mb-1.5 block text-sm font-medium text-slate-700">كلمة المرور</span>
             <input
               type="password"
+              name="password"
               required
               autoComplete="current-password"
               value={password}
