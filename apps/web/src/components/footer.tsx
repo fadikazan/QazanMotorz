@@ -28,7 +28,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="site-footer relative z-[1] mt-auto border-t border-accent/10 bg-transparent text-foreground">
+    <footer className="site-footer relative z-[1] mt-auto bg-transparent text-foreground">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
         <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:justify-between sm:text-start">
           <div className="flex flex-col items-center gap-2 sm:items-start">
