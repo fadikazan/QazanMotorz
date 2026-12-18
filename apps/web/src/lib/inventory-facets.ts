@@ -8,6 +8,8 @@ export type InventoryFacets = {
   yearsByMake: Record<string, number[]>;
   /** كل السنوات المتوفرة في المخزون */
   allYears: number[];
+  /** موديلات لكل ماركة (من المخزون الحي) */
+  modelsByMake: Record<string, string[]>;
 };
 
 function addYear(map: Record<string, Set<number>>, make: string, year: number) {
@@ -20,12 +22,14 @@ function addYear(map: Record<string, Set<number>>, make: string, year: number) {
 /** اجمع الماركات والسنوات من المخزون الحي + الإعلانات المؤقتة (غير المباعة) */
 export async function loadInventoryFacets(): Promise<InventoryFacets> {
   const yearsByMakeSets: Record<string, Set<number>> = {};
+  const modelsByMakeSets: Record<string, Set<string>> = {};
 
   try {
     const res = await getCars({ limit: '100', status: 'all' });
     for (const car of res.data) {
       if (car.status === 'sold') continue;
       addYear(yearsByMakeSets, car.make, car.year);
+      if (car.model) (modelsByMakeSets[car.make] ??= new Set()).add(car.model);
     }
   } catch {
     /* تجاهل فشل الـ API — نكمل من الإعلانات المؤقتة */
@@ -50,6 +54,9 @@ export async function loadInventoryFacets(): Promise<InventoryFacets> {
     makes,
     yearsByMake,
     allYears: [...allYearSet].sort((a, b) => b - a),
+    modelsByMake: Object.fromEntries(
+      Object.entries(modelsByMakeSets).map(([make, set]) => [make, [...set].sort()]),
+    ),
   };
 }
 

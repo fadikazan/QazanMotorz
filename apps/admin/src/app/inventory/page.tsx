@@ -48,7 +48,7 @@ const emptyForm = {
   modelId: '',
   trimName: '',
   year: new Date().getFullYear(),
-  mileage: 0,
+  mileage: '' as number | '',
   cashPrice: 0,
   monthlyInstallment: 0,
   downPayment: 0,
@@ -628,10 +628,11 @@ export default function InventoryAdminPage() {
                   onChange={(e) => setForm({ ...form, seats: Number(e.target.value) })}
                 />
               </Field>
-              <Field label="السعر النقدي (JOD)">
+              <Field label="السعر النقدي (JOD) — إلزامي للنشر">
                 <input
                   type="number"
                   required
+                  min={form.publish ? 1 : 0}
                   className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
                   value={form.cashPrice}
                   onChange={(e) => setForm({ ...form, cashPrice: Number(e.target.value) })}
@@ -661,12 +662,16 @@ export default function InventoryAdminPage() {
                   onChange={(e) => setForm({ ...form, financingMonths: Number(e.target.value) })}
                 />
               </Field>
-              <Field label="العداد (km)">
+              <Field label="العداد (km) — إلزامي، 0 للجديدة">
                 <input
                   type="number"
+                  required
+                  min={0}
                   className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
                   value={form.mileage}
-                  onChange={(e) => setForm({ ...form, mileage: Number(e.target.value) })}
+                  onChange={(e) =>
+                    setForm({ ...form, mileage: e.target.value === '' ? '' : Number(e.target.value) })
+                  }
                 />
               </Field>
               <ColorGalleriesFields

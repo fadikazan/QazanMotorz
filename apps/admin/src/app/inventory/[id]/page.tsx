@@ -940,9 +940,11 @@ export default function CarFilePage() {
                 onChange={(e) => setForm({ ...form, financingMonths: Number(e.target.value) })}
               />
             </Field>
-            <Field label="العداد">
+            <Field label="العداد (km) — إلزامي، 0 للجديدة">
               <input
                 type="number"
+                required
+                min={0}
                 className="w-full rounded-xl border px-3 py-2 text-sm"
                 value={form.mileage}
                 onChange={(e) => setForm({ ...form, mileage: Number(e.target.value) })}

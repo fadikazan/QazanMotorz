@@ -106,6 +106,23 @@ export class CarFiltersDto {
 
   @ApiPropertyOptional()
   @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  mileageMin?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  mileageMax?: number;
+
+  @ApiPropertyOptional({ enum: BodyType })
+  @IsOptional()
+  @IsEnum(BodyType)
+  bodyType?: BodyType;
+
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsString()
   status?: string;
 

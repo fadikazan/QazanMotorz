@@ -75,6 +75,7 @@ export function CarMediaViewer({
   const [tab, setTab] = useState<MediaTab>(defaultTab);
   const [active, setActive] = useState(0);
   const [lightbox, setLightbox] = useState(false);
+  const [gridOpen, setGridOpen] = useState(false);
   const [frame, setFrame] = useState(0);
   const [autoSpin, setAutoSpin] = useState(true);
   const [portalReady, setPortalReady] = useState(false);
@@ -305,11 +306,20 @@ export function CarMediaViewer({
 
           {count > 1 && (
             <>
-              <p className="mt-2 text-[11px] text-foreground/50">
-                {isEn
-                  ? 'Click photo to enlarge · ← → to browse'
-                  : 'اضغط الصورة للتكبير · أسهم ← → للتنقّل'}
-              </p>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <p className="text-[11px] text-foreground/50">
+                  {isEn
+                    ? 'Click photo to enlarge · ← → to browse'
+                    : 'اضغط الصورة للتكبير · أسهم ← → للتنقّل'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setGridOpen(true)}
+                  className="shrink-0 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-bold text-accent hover:bg-accent/20"
+                >
+                  {isEn ? `View all (${count})` : `عرض الكل (${count})`}
+                </button>
+              </div>
               <div
                 ref={thumbsRef}
                 className="mt-2 flex min-w-0 max-w-full gap-2 overflow-x-auto overscroll-x-contain scroll-smooth pb-1 touch-pan-x [scrollbar-width:thin]"
@@ -472,6 +482,49 @@ export function CarMediaViewer({
           <SoldBadge />
         </div>
       )}
+
+      {portalReady &&
+        gridOpen &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9998] overflow-y-auto bg-[#000]"
+            role="dialog"
+            aria-modal="true"
+            aria-label={isEn ? 'All photos' : 'كل الصور'}
+          >
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-[#000] px-4 py-3">
+              <span className="text-sm font-bold text-white">
+                {isEn ? `All photos (${count})` : `كل الصور (${count})`}
+              </span>
+              <button
+                type="button"
+                onClick={() => setGridOpen(false)}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white"
+                aria-label={isEn ? 'Close' : 'إغلاق'}
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="mx-auto grid max-w-6xl grid-cols-2 gap-2 px-3 pb-6 sm:grid-cols-3 lg:grid-cols-4">
+              {photos.map((src, i) => (
+                <button
+                  key={`grid-${src}-${i}`}
+                  type="button"
+                  onClick={() => {
+                    setActive(i);
+                    setGridOpen(false);
+                    setLightbox(true);
+                  }}
+                  className="relative aspect-[4/3] overflow-hidden rounded-lg"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          </div>,
+          document.body,
+        )}
 
       {portalReady &&
         lightbox &&

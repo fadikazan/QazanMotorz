@@ -9,7 +9,7 @@ export const revalidate = 0;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  return { title: `${locale === 'en' ? 'Sold cars' : 'السيارات المباعة'} — Qazan Motors` };
+  return { title: `${locale === 'en' ? "From Qazan's memory" : 'سيارات من ذاكرة قازان'} — Qazan Motors` };
 }
 
 export default async function SoldCarsPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -23,7 +23,7 @@ export default async function SoldCarsPage({ params }: { params: Promise<{ local
         <div>
           <h1 className="text-3xl font-bold">{nav('sold')}</h1>
           <p className="mt-2 text-sm text-foreground/60">
-            {isEn ? 'Cars we recently sold to our customers.' : 'سيارات بعناها مؤخراً لعملائنا.'}
+            {isEn ? 'Cars that found their owners through Qazan Motors.' : 'سيارات وجدت أصحابها عن طريق قازان موتورز.'}
           </p>
         </div>
         <Link

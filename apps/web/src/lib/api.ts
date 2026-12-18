@@ -118,6 +118,8 @@ export interface CarListResponse {
     monthlyInstallment: number | null;
     cover: string | null;
     status: string;
+    badge?: string | null;
+    listedAt?: string | null;
     fuelType: string;
     transmission: string;
     bundleActive?: boolean;

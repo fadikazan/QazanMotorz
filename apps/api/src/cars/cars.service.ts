@@ -62,6 +62,13 @@ const carDetailInclude = {
   },
 } satisfies Prisma.CarInclude;
 
+/** السيارة الجديدة لا تُنشر بدون سعر نقدي حقيقي (الممشى إلزامي في الـ DTO) */
+function assertPublishable(cashPrice: number | undefined) {
+  if (!(Number(cashPrice) > 0)) {
+    throw new BadRequestException('لا يمكن نشر سيارة جديدة بدون سعر نقدي أكبر من صفر');
+  }
+}
+
 @Injectable()
 export class CarsService {
   private readonly logger = new Logger(CarsService.name);
@@ -309,6 +316,13 @@ export class CarsService {
     }
     if (filters.fuel) where.fuelType = filters.fuel;
     if (filters.transmission) where.transmission = filters.transmission;
+    if (filters.bodyType) where.bodyType = filters.bodyType;
+    if (filters.mileageMin != null || filters.mileageMax != null) {
+      where.mileage = {
+        ...(filters.mileageMin != null && { gte: filters.mileageMin }),
+        ...(filters.mileageMax != null && { lte: filters.mileageMax }),
+      };
+    }
     if (filters.bundlePlateId) {
       where.bundlePlateId = filters.bundlePlateId;
       where.bundleActive = true;
@@ -450,6 +464,7 @@ export class CarsService {
   }
 
   async create(dto: CreateCarDto, tenantSlug = 'qazan-amman') {
+    if (dto.publish) assertPublishable(dto.cashPrice);
     const tenant = await this.prisma.tenant.findUnique({ where: { slug: tenantSlug } });
     if (!tenant) throw new NotFoundException('Tenant not found');
 
@@ -598,6 +613,9 @@ export class CarsService {
         : publish === false && existing.status === 'available'
           ? ('pending' as const)
           : undefined;
+    if (nextStatus === 'available' && !existing.publishedAt) {
+      assertPublishable(dto.cashPrice ?? Number(existing.cashPrice));
+    }
 
     const modelId = dto.modelId ?? existing.modelId;
     const trimId =
@@ -660,7 +678,8 @@ export class CarsService {
           ...(dto.customsStatus !== undefined && { customsStatus: dto.customsStatus }),
           ...(nextStatus && {
             status: nextStatus,
-            publishedAt: nextStatus === 'available' ? new Date() : existing.publishedAt,
+            publishedAt:
+              nextStatus === 'available' ? (existing.publishedAt ?? new Date()) : existing.publishedAt,
           }),
         },
       });
@@ -718,11 +737,20 @@ export class CarsService {
   }
 
   async updateStatus(id: string, status: CarStatus) {
+    const existing = await this.prisma.car.findFirst({
+      where: { id, deletedAt: null },
+      select: { cashPrice: true, publishedAt: true },
+    });
+    if (!existing) throw new NotFoundException('Car not found');
+    if (status === 'available' && !existing.publishedAt) {
+      assertPublishable(Number(existing.cashPrice));
+    }
     const car = await this.prisma.car.update({
       where: { id },
       data: {
         status,
-        publishedAt: status === 'available' ? new Date() : undefined,
+        // تاريخ أول نشر فقط — لا يتجدّد عند التعديل أو إرجاعها متاحة
+        publishedAt: status === 'available' && !existing.publishedAt ? new Date() : undefined,
       },
       include: { make: true, model: true, images: true },
     });

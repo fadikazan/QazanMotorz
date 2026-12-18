@@ -17,6 +17,11 @@ export function formatPrice(amount: number, currency: string) {
   }).format(amount);
 }
 
+/** الممشى يظهر دائماً على الكرت والصفحة */
+export function formatMileage(km: number, isEn: boolean) {
+  return `${formatNumber(Math.max(0, km))} ${isEn ? 'km' : 'كم'}`;
+}
+
 export function formatNumber(n: number) {
   return new Intl.NumberFormat(LATN_LOCALE, {
     numberingSystem: 'latn',

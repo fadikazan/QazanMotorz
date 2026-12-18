@@ -2,12 +2,45 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import Image from 'next/image';
+import { useLocale, useTranslations } from 'next-intl';
+import { localizeCarTitle } from '@/lib/car-brands';
 import { getCars, type CarListResponse } from '@/lib/api';
 import { CarCard } from '@/components/car-card';
 import { activeTempCarAds } from '@/lib/temp-car-ads';
+import { FILTER_KEYS } from '@/components/inventory-filters';
+
+/** مفاتيح الرابط ← معاملات الـ API */
+const API_PARAM: Record<(typeof FILTER_KEYS)[number], string> = {
+  model: 'model',
+  yearMin: 'yearMin',
+  yearMax: 'yearMax',
+  priceMin: 'priceMin',
+  priceMax: 'priceMax',
+  kmMin: 'mileageMin',
+  kmMax: 'mileageMax',
+  fuel: 'fuel',
+  body: 'bodyType',
+};
 
 type Car = CarListResponse['data'][number];
+
+/** «من ذاكرة قازان»: صورة + الموديل + السنة فقط — بلا سعر ولا بيانات مشتري */
+function MemoryTile({ title, year, cover }: { title: string; year: number; cover: string | null }) {
+  const isEn = useLocale() === 'en';
+  const name = localizeCarTitle(title.replace(new RegExp(`\\s*${year}\\s*$`), '').trim() || title, isEn);
+  return (
+    <figure className="glass-card overflow-hidden">
+      <div className="relative aspect-[4/3] bg-black/40">
+        {cover && <Image src={cover} alt={name} fill className="object-cover" sizes="(max-width:768px) 50vw, 25vw" />}
+      </div>
+      <figcaption className="px-3 py-2.5">
+        <p className="line-clamp-1 text-sm font-bold text-foreground">{name}</p>
+        <p className="text-xs text-foreground/60">{year}</p>
+      </figcaption>
+    </figure>
+  );
+}
 
 export function InventoryGrid({ sold = false }: { sold?: boolean }) {
   const t = useTranslations('inventory');
@@ -15,10 +48,16 @@ export function InventoryGrid({ sold = false }: { sold?: boolean }) {
   const urlQ = searchParams.get('q') ?? '';
   const urlMake = searchParams.get('make') ?? '';
   const urlYear = searchParams.get('year') ?? '';
+  const advanced = sold
+    ? ''
+    : FILTER_KEYS.filter((k) => searchParams.get(k))
+        .map((k) => `${API_PARAM[k]}=${searchParams.get(k)}`)
+        .join('&');
   const [cars, setCars] = useState<Car[]>([]);
   const [loading, setLoading] = useState(true);
 
   const tempMatches = useMemo(() => {
+    if (advanced) return [];
     const all = activeTempCarAds().filter((car) => Boolean(car.sold) === sold);
     const make = urlMake.trim().toLowerCase();
     const q = urlQ.trim().toLowerCase();
@@ -38,7 +77,7 @@ export function InventoryGrid({ sold = false }: { sold?: boolean }) {
       if (year != null && Number.isFinite(year) && car.year !== year) return false;
       return true;
     });
-  }, [urlMake, urlQ, urlYear, sold]);
+  }, [urlMake, urlQ, urlYear, sold, advanced]);
 
   useEffect(() => {
     setLoading(true);
@@ -54,11 +93,12 @@ export function InventoryGrid({ sold = false }: { sold?: boolean }) {
         yearMin: String(yearNum),
         yearMax: String(yearNum),
       }),
+      ...Object.fromEntries(new URLSearchParams(advanced)),
     })
       .then((res) => setCars(res.data.filter((c) => (c.status === 'sold') === sold)))
       .catch(() => setCars([]))
       .finally(() => setLoading(false));
-  }, [urlQ, urlMake, urlYear, sold]);
+  }, [urlQ, urlMake, urlYear, sold, advanced]);
 
   const total = cars.length + tempMatches.length;
 
@@ -72,6 +112,20 @@ export function InventoryGrid({ sold = false }: { sold?: boolean }) {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="aspect-[4/3] animate-pulse rounded-xl bg-muted" />
+          ))}
+        </div>
+      ) : sold && total > 0 ? (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {[
+            ...cars.map((c) => ({ id: c.id, title: c.title, year: c.year, cover: c.cover })),
+            ...tempMatches.map((c) => ({
+              id: c.id,
+              title: `${c.makeEn} ${c.modelEn} ${c.year}`,
+              year: c.year,
+              cover: c.cover,
+            })),
+          ].map((c) => (
+            <MemoryTile key={c.id} {...c} />
           ))}
         </div>
       ) : total > 0 ? (

@@ -8,6 +8,7 @@ import { FeaturedCarAd } from '@/components/featured-car-ad';
 import { CarsHighlight } from '@/components/cars-highlight';
 import { HomePlatesSection } from '@/components/home-plates-section';
 import { TrustStrip } from '@/components/trust-strip';
+import { QuickCategories } from '@/components/quick-categories';
 import { activeTempCarAds } from '@/lib/temp-car-ads';
 import { ArrowLeft, Zap } from 'lucide-react';
 
@@ -128,6 +129,8 @@ export default async function HomePage({
     monthlyInstallment: number | null;
     cover: string | null;
     status?: string;
+    badge?: string | null;
+    listedAt?: string | null;
     branch?: { name?: string; address?: string | null } | null;
     make: string;
     hay: string;
@@ -143,6 +146,8 @@ export default async function HomePage({
     monthlyInstallment: car.monthlyInstallment,
     cover: car.cover,
     status: car.status,
+    badge: car.badge ?? null,
+    listedAt: car.listedAt ?? null,
     branch: car.branch ?? null,
     make: car.make,
     hay: `${car.make} ${car.model} ${car.title}`.toLowerCase(),
@@ -166,7 +171,15 @@ export default async function HomePage({
     ...apiCars.filter((car) => car.status !== 'sold').map(fromApi),
     ...tempCars.map(fromTemp),
   ];
-  const shownCars = hasCarFilter ? homeCars : homeCars.slice(0, 20);
+  /** أحدث 4 سيارات منشورة — تظهر أول الرئيسية بتاريخ النشر */
+  const newArrivals = hasCarFilter
+    ? []
+    : homeCars
+        .filter((c) => c.listedAt)
+        .sort((a, b) => Date.parse(b.listedAt!) - Date.parse(a.listedAt!))
+        .slice(0, 4);
+  const newIds = new Set(newArrivals.map((c) => c.id));
+  const shownCars = hasCarFilter ? homeCars : homeCars.filter((c) => !newIds.has(c.id)).slice(0, 20);
 
   const similarCars: HomeCarCard[] = (() => {
     if (!hasCarFilter) return [];
@@ -227,6 +240,8 @@ export default async function HomePage({
             </Suspense>
           </div>
 
+          {!isFiltering && <QuickCategories isEn={isEn} />}
+
           <TrustStrip isEn={isEn} />
 
           {!isFiltering && highlightCars.length > 0 && (
@@ -257,6 +272,20 @@ export default async function HomePage({
               </>
             ) : (
               <>
+                {catalog.cars && newArrivals.length > 0 && (
+                  <div id="new-arrivals">
+                    <div className="mb-8 flex items-end justify-between gap-4">
+                      <h2 className="font-display text-3xl font-bold text-foreground md:text-4xl">
+                        {isEn ? 'Just arrived' : 'وصلت حديثاً'}
+                      </h2>
+                    </div>
+                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                      {newArrivals.map((car) => (
+                        <CarCard key={car.id} car={car} href={car.href} showListedDate />
+                      ))}
+                    </div>
+                  </div>
+                )}
                 {catalog.cars && (
                   <div id="home-cars">
                     <div className="mb-10 flex items-end justify-between gap-4">
@@ -313,7 +342,7 @@ export default async function HomePage({
                           href="/sold"
                           className="inline-flex items-center gap-1 text-sm font-semibold text-foreground/70 hover:text-accent"
                         >
-                          {isEn ? 'View sold cars' : 'شاهد السيارات المباعة'}
+                          {isEn ? "Cars from Qazan's memory" : 'سيارات من ذاكرة قازان'}
                           <ArrowLeft className="h-4 w-4" />
                         </Link>
                       </div>

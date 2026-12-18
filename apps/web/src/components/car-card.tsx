@@ -4,7 +4,7 @@ import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { CalendarCheck, Gauge, MapPin } from 'lucide-react';
-import { formatNumber } from '@/lib/utils';
+import { formatMileage } from '@/lib/utils';
 import { Money } from '@/components/money';
 import { ReservedBadge, SoldBadge, SoldUiShell } from '@/components/sold-badge';
 import { localizePlaceCopy } from '@/lib/localize-car-copy';
@@ -34,9 +34,11 @@ interface CarCardProps {
   href?: string;
   /** إظهار زر احجز معاينة أسفل البطاقة */
   showBookCta?: boolean;
+  /** إظهار تاريخ النشر (قسم وصلت حديثاً) */
+  showListedDate?: boolean;
 }
 
-export function CarCard({ car, href, showBookCta = true }: CarCardProps) {
+export function CarCard({ car, href, showBookCta = true, showListedDate = false }: CarCardProps) {
   const t = useTranslations('inventory');
   const tCar = useTranslations('car');
   const locale = useLocale();
@@ -112,13 +114,19 @@ export function CarCard({ car, href, showBookCta = true }: CarCardProps) {
               <span className="font-semibold text-foreground/75">
                 {isEn ? `Year ${car.year}` : `سنة الصنع ${car.year}`}
               </span>
-              {car.mileage > 0 && (
-                <>
-                  <span className="mx-1.5 text-foreground/30">·</span>
-                  {formatNumber(car.mileage)} km
-                </>
-              )}
+              <span className="mx-1.5 text-foreground/30">·</span>
+              {formatMileage(car.mileage, isEn)}
             </p>
+            {showListedDate && car.listedAt && (
+              <p className="mt-1 text-xs font-semibold text-attention">
+                {isEn ? 'Listed ' : 'نُشرت '}
+                {new Date(car.listedAt).toLocaleDateString(isEn ? 'en-GB' : 'ar-JO', {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })}
+              </p>
+            )}
             {locationLabel && (
               <p className="mt-1.5 flex items-start gap-1 text-xs text-accent/90">
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />

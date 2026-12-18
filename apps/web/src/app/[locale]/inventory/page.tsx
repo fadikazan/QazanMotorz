@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { InventoryGrid } from '@/components/inventory-grid';
 import { HeroSearch } from '@/components/hero-search';
+import { InventoryFilters } from '@/components/inventory-filters';
 import { Link } from '@/i18n/navigation';
 
 export const metadata = { title: 'مخزون السيارات — Qazan Motors' };
@@ -20,6 +21,9 @@ export default async function InventoryPage() {
           carsOnly
           className="glass-shade glass-no-dots mb-8 w-full overflow-hidden rounded-2xl"
         />
+      </Suspense>
+      <Suspense fallback={null}>
+        <InventoryFilters />
       </Suspense>
       <Suspense fallback={<div className="py-20 text-center text-primary/45">...</div>}>
         <InventoryGrid />

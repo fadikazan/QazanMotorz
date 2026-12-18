@@ -21,7 +21,7 @@ import { ReservedBadge, SoldBadge, SoldUiShell } from '@/components/sold-badge';
 import { SITE } from '@/lib/navigation';
 import { payHref } from '@/lib/demo-payments';
 import { PayLink } from '@/components/pay-link';
-import { formatNumber } from '@/lib/utils';
+import { formatMileage } from '@/lib/utils';
 import { localizeCarCopy } from '@/lib/localize-car-copy';
 import { localizeCarTitle, localizeMakeName } from '@/lib/car-brands';
 import {
@@ -576,12 +576,10 @@ export function InventoryCarDetail({
                   <SpecRow label={isEn ? 'Model' : 'الموديل'} value={car.model} />
                   {car.trim && <SpecRow label={isEn ? 'Trim' : 'الفئة'} value={car.trim} />}
                   <SpecRow label={isEn ? 'Year' : 'السنة'} value={String(car.year)} />
-                  {car.mileage > 0 ? (
-                    <SpecRow
-                      label={isEn ? 'Mileage' : 'العداد'}
-                      value={`${formatNumber(car.mileage)} km`}
-                    />
-                  ) : null}
+                  <SpecRow
+                    label={isEn ? 'Mileage' : 'العداد'}
+                    value={formatMileage(car.mileage, isEn)}
+                  />
                   <SpecRow label={isEn ? 'Transmission' : 'القير'} value={transmission} />
                   {car.engine && (
                     <SpecRow label={isEn ? 'Engine' : 'المحرك'} value={car.engine} />
