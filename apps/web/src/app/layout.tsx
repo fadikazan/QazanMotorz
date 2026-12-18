@@ -28,6 +28,8 @@ export const metadata = {
   metadataBase: new URL('https://qazanmotors.com'),
   title: 'Qazan Motors — سيارات',
   description: 'منصّة سيارات بعروض موثوقة من المعارض والمالكين — كاش وتقسيط ومتابعة حتى الاستلام',
+  applicationName: 'Qazan Motors',
+  appleWebApp: { capable: true, title: 'Qazan Motors', statusBarStyle: 'black' },
   openGraph: {
     type: 'website',
     siteName: 'قازان موتورز',
