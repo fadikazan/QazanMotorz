@@ -27,7 +27,7 @@ export const viewport: Viewport = {
 export const metadata = {
   metadataBase: new URL('https://qazanmotors.com'),
   title: 'Qazan Motors — سيارات',
-  description: 'معرض سيارات متكامل — كاش وتقسيط وتجربة فاخرة',
+  description: 'منصّة سيارات بعروض موثوقة من المعارض والمالكين — كاش وتقسيط ومتابعة حتى الاستلام',
   openGraph: {
     type: 'website',
     siteName: 'قازان موتورز',
