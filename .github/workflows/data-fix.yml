@@ -26,15 +26,16 @@ jobs:
         uses: appleboy/ssh-action@v1.2.0
         env:
           SCRIPT: ${{ inputs.script }}
+          DATA_FIX_SECRET: ${{ secrets.DATA_FIX_SECRET }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           port: ${{ secrets.SSH_PORT || 22 }}
-          envs: SCRIPT
+          envs: SCRIPT,DATA_FIX_SECRET
           script: |
             set -euo pipefail
-            sudo -u qazanmotors -H SCRIPT="$SCRIPT" bash -lc '
+            sudo -u qazanmotors -H SCRIPT="$SCRIPT" DATA_FIX_SECRET="${DATA_FIX_SECRET:-}" bash -lc '
               set -euo pipefail
               export PATH=/opt/qazanmotors/tools/node_modules/.bin:/opt/node-v26/bin:$PATH
               cd /opt/qazanmotors/app

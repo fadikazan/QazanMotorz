@@ -17,10 +17,10 @@ export default function LoginPage() {
     setLoading(true);
     setError('');
     try {
-      await login(identifier, password);
+      await login(identifier.trim(), password);
       router.push('/');
     } catch {
-      setError('البريد أو كلمة المرور غير صحيحة');
+      setError('اسم المستخدم أو كلمة المرور غير صحيحة');
     } finally {
       setLoading(false);
     }
@@ -42,9 +42,9 @@ export default function LoginPage() {
         {error && <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}
         <div className="space-y-4">
           <label className="block">
-            <span className="mb-1.5 block text-sm font-medium text-slate-700">البريد الإلكتروني</span>
+            <span className="mb-1.5 block text-sm font-medium text-slate-700">اسم المستخدم</span>
             <input
-              type="email"
+              type="text"
               required
               autoComplete="username"
               value={identifier}
