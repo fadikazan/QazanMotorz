@@ -14,6 +14,8 @@ import { activeTempCarAds } from '@/lib/temp-car-ads';
 import Image from 'next/image';
 import { ArrowLeft, Zap } from 'lucide-react';
 
+const LUXURY_MAKES = new Set(['mercedes-benz', 'bmw', 'porsche', 'lexus', 'audi', 'land rover', 'range rover', 'bentley', 'maserati', 'genesis']);
+
 export default async function HomePage({
   searchParams,
 }: {
@@ -176,8 +178,9 @@ export default async function HomePage({
     ...apiCars.filter((car) => car.status !== 'sold').map(fromApi),
     ...tempCars.map(fromTemp),
   ].sort((a, b) => Number(b.cashPrice > 0) - Number(a.cashPrice > 0));
-  /** صورة أول شاشة: سيارة حقيقية من المعرض، ويُفضَّل أن عليها سعر */
-  const heroCar = apiCars.find((c) => c.status !== 'sold' && c.cover);
+  /** صورة أول شاشة: سيارة فاخرة حقيقية من المعرض (صورها عالية الدقة)، وإلا أول سيارة متاحة */
+  const heroPool = apiCars.filter((c) => c.status !== 'sold' && c.cover);
+  const heroCar = heroPool.find((c) => LUXURY_MAKES.has(c.make.toLowerCase())) ?? heroPool[0];
   /** أحدث 4 سيارات منشورة — تظهر أول الرئيسية بتاريخ النشر */
   const newArrivals = hasCarFilter
     ? []
@@ -236,6 +239,7 @@ export default async function HomePage({
             alt={heroCar.title}
             fill
             priority
+            quality={90}
             sizes="100vw"
             className="-z-10 object-cover object-center"
           />

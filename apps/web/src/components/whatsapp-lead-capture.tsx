@@ -219,9 +219,9 @@ export function WhatsAppLeadCapture() {
           aria-labelledby="wa-lead-title"
         >
           <div className="max-h-[min(92dvh,40rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-foreground/10 bg-[#07111d] shadow-2xl">
-            <div className="flex items-start justify-between gap-3 border-b border-foreground/10 bg-green-500/10 px-4 py-3">
+            <div className="flex items-start justify-between gap-3 border-b border-foreground/10 bg-accent/10 px-4 py-3">
               <div>
-                <p className="text-xs font-bold text-green-400">{t.badge}</p>
+                <p className="text-xs font-bold text-accent">{t.badge}</p>
                 <h2 id="wa-lead-title" className="mt-0.5 text-lg font-bold text-foreground">
                   {t.title}
                 </h2>
@@ -258,7 +258,7 @@ export function WhatsAppLeadCapture() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder={t.namePlaceholder}
-                  className="w-full rounded-xl border border-foreground/15 bg-surface-soft px-3 py-2.5 text-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/30"
+                  className="w-full rounded-xl border border-foreground/15 bg-surface-soft px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
                 />
               </label>
 
@@ -268,7 +268,7 @@ export function WhatsAppLeadCapture() {
                   <select
                     value={countryCode}
                     onChange={(e) => setCountryCode(e.target.value)}
-                    className="w-full rounded-xl border border-foreground/15 bg-surface-soft px-2 py-2.5 text-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/30"
+                    className="w-full rounded-xl border border-foreground/15 bg-surface-soft px-2 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
                   >
                     {COUNTRY_CODES.map((c) => (
                       <option key={c.code} value={c.code}>
@@ -286,7 +286,7 @@ export function WhatsAppLeadCapture() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder={dial === '962' ? '7XXXXXXXX' : t.phonePlaceholder}
-                    className="w-full rounded-xl border border-foreground/15 bg-surface-soft px-3 py-2.5 text-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/30"
+                    className="w-full rounded-xl border border-foreground/15 bg-surface-soft px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
                   />
                 </label>
               </div>
@@ -305,7 +305,7 @@ export function WhatsAppLeadCapture() {
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-green-500 px-4 py-3 text-sm font-bold text-white transition hover:bg-green-600 disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-bold text-black transition hover:opacity-90 disabled:opacity-60"
               >
                 <MessageCircle className="h-4 w-4" />
                 {loading ? t.sending : t.submit}
