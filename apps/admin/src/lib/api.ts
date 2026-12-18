@@ -592,6 +592,13 @@ export function getCarsAdmin(params?: Record<string, string>) {
 export type CatalogVisibility = {
   cars: boolean;
   plates: boolean;
+  showrooms: boolean;
+  financing: boolean;
+  valuation: boolean;
+  charging: boolean;
+  wholesale: boolean;
+  sell: boolean;
+  homeInfo: boolean;
 };
 
 export function getCatalogVisibilityAdmin() {

@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { isInstallmentClaim, stripInstallmentClaims } from '@/lib/strip-installment-claims';
 import { getLocale } from 'next-intl/server';
-import { getBundlePlates, getCar, getCars, getSiteActionFeatures } from '@/lib/api';
+import { getBundlePlates, getCar, getCars, getCatalogVisibility, getSiteActionFeatures } from '@/lib/api';
 import {
   InventoryCarDetail,
   type InventoryCarView,
@@ -94,11 +94,13 @@ export default async function CarDetailPage({ params }: { params: Promise<{ id: 
   }
 
   const cashPrice = Number(raw.cashPrice ?? 0);
-  const [bundlePlates, siteActions, relatedPool] = await Promise.all([
+  const [bundlePlates, actionFeatures, catalog, relatedPool] = await Promise.all([
     getBundlePlates(cashPrice),
     getSiteActionFeatures(),
+    getCatalogVisibility(),
     getCars({ limit: '24', status: 'available' }).catch(() => null),
   ]);
+  const siteActions = { ...actionFeatures, financing: actionFeatures.financing && catalog.financing };
 
   const images = ((raw.images as Array<{
     url: string;
@@ -222,7 +224,7 @@ export default async function CarDetailPage({ params }: { params: Promise<{ id: 
     bundlePlatePrice:
       raw.bundlePlatePrice != null ? Number(raw.bundlePlatePrice) : null,
     bundlePrice: raw.bundlePrice != null ? Number(raw.bundlePrice) : null,
-    bundlePlates: bundlePlates.map((p) => ({
+    bundlePlates: (catalog.plates ? bundlePlates : []).map((p) => ({
       id: p.id,
       number: p.number,
       price: Number(p.price),

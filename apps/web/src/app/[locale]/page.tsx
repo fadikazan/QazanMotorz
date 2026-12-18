@@ -263,6 +263,15 @@ export default async function HomePage({
     { n: '04', titleKey: 'value4Title', descKey: 'value4Desc' },
   ] as const;
 
+  if (!catalog.cars && !catalog.plates) {
+    return (
+      <>
+        <LuxuryEmptyHero />
+        {catalog.homeInfo && <HomeValues values={values} title={home('valuesTitle')} eyebrow={home('valuesEyebrow')} t={home} />}
+      </>
+    );
+  }
+
   return (
     <>
       <section className="relative isolate overflow-hidden">
@@ -285,18 +294,22 @@ export default async function HomePage({
             {isEn ? 'Your next car — a clear price and a viewing on your time' : 'سيارتك الجاية، بسعر واضح ومعاينة على موعدك'}
           </h1>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Link
-              href="/inventory"
-              className="rounded-xl bg-accent px-6 py-3 text-sm font-bold text-black transition hover:opacity-90 md:text-base"
-            >
-              {isEn ? 'Browse cars' : 'شوف السيارات'}
-            </Link>
-            <Link
-              href="/sell"
-              className="rounded-xl border border-white/60 bg-black/25 px-6 py-3 text-sm font-bold text-white transition hover:bg-white hover:text-black md:text-base"
-            >
-              {isEn ? 'Sell your car' : 'بِع سيارتك'}
-            </Link>
+            {catalog.cars && (
+              <Link
+                href="/inventory"
+                className="rounded-xl bg-accent px-6 py-3 text-sm font-bold text-black transition hover:opacity-90 md:text-base"
+              >
+                {isEn ? 'Browse cars' : 'شوف السيارات'}
+              </Link>
+            )}
+            {catalog.sell && (
+              <Link
+                href="/sell"
+                className="rounded-xl border border-white/60 bg-black/25 px-6 py-3 text-sm font-bold text-white transition hover:bg-white hover:text-black md:text-base"
+              >
+                {isEn ? 'Sell your car' : 'بِع سيارتك'}
+              </Link>
+            )}
           </div>
           {heroCar && (
             <Link
@@ -312,9 +325,9 @@ export default async function HomePage({
 
       <div className="relative z-40 mx-auto max-w-7xl px-4 pt-4">
         <Suspense fallback={<div className="mx-auto h-20 max-w-4xl animate-pulse rounded-2xl bg-surface-soft/60" />}>
-          <HeroSearch />
+          <HeroSearch carsOnly={!catalog.plates} platesOnly={!catalog.cars} />
         </Suspense>
-        {catalog.cars && !platesMode && viewingLocation && (
+        {catalog.cars && catalog.showrooms && !platesMode && viewingLocation && (
           <div className="mx-auto mt-3 max-w-4xl">
             <ViewingLocationNote {...viewingLocation} isEn={isEn} />
           </div>
@@ -420,8 +433,8 @@ export default async function HomePage({
                 )}
                 {!isFiltering && (
                   <div className="flex flex-col items-center">
-                    <QuickCategories isEn={isEn} />
-                    <TrustStrip isEn={isEn} />
+                    <QuickCategories isEn={isEn} catalog={catalog} />
+                    {catalog.homeInfo && <TrustStrip isEn={isEn} />}
                     {highlightCars.length > 0 && (
                       <div className="mt-8 w-full">
                         <CarsHighlight cars={highlightCars} variant="stories" />
@@ -442,7 +455,7 @@ export default async function HomePage({
         </section>
       )}
 
-      {!isFiltering && featured && (
+      {!isFiltering && catalog.cars && featured && (
         <section className="bg-transparent py-16">
           <div className="mx-auto max-w-7xl px-4">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -471,33 +484,69 @@ export default async function HomePage({
         </section>
       )}
 
-      {!isFiltering && (
-        <section className="bg-transparent py-16 md:py-20">
-          <div className="mx-auto max-w-7xl px-4">
-            <div className="mb-12 text-center">
-              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-accent/80">
-                {home('valuesEyebrow')}
-              </p>
-              <h2 className="font-display mt-2 text-3xl font-bold text-foreground md:text-4xl">
-                {home('valuesTitle')}
-              </h2>
-              <div className="lux-gold-line mx-auto mt-5 w-28" />
-            </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {values.map((v) => (
-                <div
-                  key={v.n}
-                  className="rounded-2xl border border-accent/20 bg-transparent p-7"
-                >
-                  <p className="font-display text-3xl font-bold text-accent/80">{v.n}</p>
-                  <h3 className="mt-4 text-lg font-bold text-foreground">{home(v.titleKey)}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-foreground/85">{home(v.descKey)}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+      {!isFiltering && catalog.homeInfo && (
+        <HomeValues values={values} title={home('valuesTitle')} eyebrow={home('valuesEyebrow')} t={home} />
       )}
     </>
+  );
+}
+
+function LuxuryEmptyHero() {
+  return (
+    <section className="relative isolate flex min-h-[calc(100svh-6rem)] items-center justify-center overflow-hidden px-4">
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(45%_45%_at_50%_42%,rgba(61,231,255,0.14),transparent_70%)]" />
+      <div className="flex flex-col items-center text-center">
+        <Image
+          src="/brand/qazan-mark.png"
+          alt=""
+          width={320}
+          height={320}
+          priority
+          className="h-52 w-auto drop-shadow-[0_0_40px_rgba(61,231,255,0.25)] md:h-72"
+        />
+        <Image
+          src="/brand/qazan-logo.png"
+          alt="Qazan Motors"
+          width={360}
+          height={117}
+          priority
+          className="mt-6 h-14 w-auto md:h-20"
+        />
+        <div className="lux-gold-line mx-auto mt-8 w-24" />
+      </div>
+    </section>
+  );
+}
+
+function HomeValues({
+  values,
+  title,
+  eyebrow,
+  t,
+}: {
+  values: ReadonlyArray<{ n: string; titleKey: string; descKey: string }>;
+  title: string;
+  eyebrow: string;
+  t: (key: string) => string;
+}) {
+  return (
+    <section className="bg-transparent py-16 md:py-20">
+      <div className="mx-auto max-w-7xl px-4">
+        <div className="mb-12 text-center">
+          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-accent/80">{eyebrow}</p>
+          <h2 className="font-display mt-2 text-3xl font-bold text-foreground md:text-4xl">{title}</h2>
+          <div className="lux-gold-line mx-auto mt-5 w-28" />
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {values.map((v) => (
+            <div key={v.n} className="rounded-2xl border border-accent/20 bg-transparent p-7">
+              <p className="font-display text-3xl font-bold text-accent/80">{v.n}</p>
+              <h3 className="mt-4 text-lg font-bold text-foreground">{t(v.titleKey)}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-foreground/85">{t(v.descKey)}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

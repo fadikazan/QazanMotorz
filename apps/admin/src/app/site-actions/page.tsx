@@ -10,6 +10,7 @@ import {
 import { AdminShell } from '@/components/sidebar';
 import { VisibilityToggle } from '@/components/visibility-toggle';
 import { HomeHeroPicker } from '@/components/home-hero-picker';
+import { SiteSectionsPanel } from '@/components/site-sections-panel';
 import {
   getSiteActionFeaturesAdmin,
   updateSiteActionFeaturesAdmin,
@@ -96,9 +97,11 @@ export default function SiteActionsPage() {
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-slate-900">واجهة الموقع</h1>
         <p className="mt-1 text-sm text-slate-500">
-          صورة الرئيسية وأزرار الطلبات على صفحات السيارات — يظهر التغيير فوراً للزوار بعد التحديث.
+          أقسام الموقع وصورة الرئيسية وأزرار الطلبات على صفحات السيارات — يظهر التغيير فوراً للزوار بعد التحديث.
         </p>
       </div>
+
+      <SiteSectionsPanel />
 
       <HomeHeroPicker />
 

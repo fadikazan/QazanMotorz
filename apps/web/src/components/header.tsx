@@ -11,12 +11,9 @@ import { LocaleCurrencySwitcher } from '@/components/locale-currency-switcher';
 import { Link, usePathname } from '@/i18n/navigation';
 import { OPEN_WA_EVENT } from '@/components/whatsapp-lead-capture';
 import { BackChevron } from '@/components/back-chevron';
+import { isHrefVisible } from '@/lib/site-sections';
 import { getWaLeadCopy } from '@/lib/wa-lead-copy';
-import {
-  DEFAULT_CATALOG_VISIBILITY,
-  getCatalogVisibility,
-  type CatalogVisibility,
-} from '@/lib/api';
+import type { CatalogVisibility } from '@/lib/api';
 
 function isGroup(item: NavLink | NavGroup): item is NavGroup {
   return 'items' in item;
@@ -64,17 +61,12 @@ function BrandLockup({
   );
 }
 
-export function Header() {
+export function Header({ catalog }: { catalog: CatalogVisibility }) {
   const t = useTranslations('nav');
   const tf = useTranslations('footer');
   const waLabel = getWaLeadCopy(useLocale()).fabLabel;
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [catalog, setCatalog] = useState<CatalogVisibility>(DEFAULT_CATALOG_VISIBILITY);
-
-  useEffect(() => {
-    void getCatalogVisibility().then(setCatalog);
-  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -87,13 +79,8 @@ export function Header() {
 
   const navItems = useMemo(
     () =>
-      primaryNav.filter((item) => {
-        if (isGroup(item)) return true;
-        if (item.href === '/inventory' && !catalog.cars) return false;
-        if (item.href === '/plates' && !catalog.plates) return false;
-        return true;
-      }),
-    [catalog.cars, catalog.plates],
+      primaryNav.filter((item) => isGroup(item) || isHrefVisible(item.href, catalog)),
+    [catalog],
   );
 
   return (
@@ -117,12 +104,12 @@ export function Header() {
           >
             <MessageCircle className="h-5 w-5" />
           </button>
-          <SavedLink />
+          {catalog.cars && <SavedLink />}
         </div>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label={tf('menu')}>
           {desktopNav
-            .filter((item) => item.href !== '/inventory' || catalog.cars)
+            .filter((item) => isHrefVisible(item.href, catalog))
             .map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
@@ -168,7 +155,7 @@ export function Header() {
                 isGroup(item) ? (
                   <div key={item.labelKey} className="mb-3">
                     <p className="mb-1 px-3 text-xs font-semibold tracking-wider text-foreground/50">{t(item.labelKey)}</p>
-                    {item.items.map((sub) => (
+                    {item.items.filter((sub) => isHrefVisible(sub.href, catalog)).map((sub) => (
                       <Link
                         key={sub.href}
                         href={sub.href}

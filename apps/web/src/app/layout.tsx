@@ -9,6 +9,7 @@ import { SiteBackdrop } from '@/components/site-backdrop';
 import { AppProviders } from '@/components/app-providers';
 import { FormValidationMessages } from '@/components/form-validation-messages';
 import type { Locale } from '@/i18n/config';
+import { getCatalogVisibility } from '@/lib/api';
 import './globals.css';
 
 const cairo = Cairo({
@@ -42,9 +43,10 @@ export const metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = (await getLocale()) as Locale;
-  const [messagesAr, messagesEn] = await Promise.all([
+  const [messagesAr, messagesEn, catalog] = await Promise.all([
     import('../../messages/ar.json').then((m) => m.default),
     import('../../messages/en.json').then((m) => m.default),
+    getCatalogVisibility(),
   ]);
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
@@ -57,10 +59,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           <SiteBackdrop />
           <div className="relative z-[1] flex min-h-screen flex-col">
-            <Header />
+            <Header catalog={catalog} />
             <div className="site-glass-screen flex min-h-0 flex-1 flex-col">
               <main className="flex-1">{children}</main>
-              <Footer />
+              <Footer catalog={catalog} />
             </div>
             <WhatsAppButton />
             <CompareBar />

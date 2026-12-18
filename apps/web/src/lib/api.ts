@@ -33,23 +33,33 @@ export type PremiumPlateOffer = {
   isSold?: boolean;
 };
 
-export type CatalogVisibility = {
-  cars: boolean;
-  plates: boolean;
-};
+export const SITE_SECTION_KEYS = [
+  'cars',
+  'plates',
+  'showrooms',
+  'financing',
+  'valuation',
+  'charging',
+  'wholesale',
+  'sell',
+  'homeInfo',
+] as const;
 
-export const DEFAULT_CATALOG_VISIBILITY: CatalogVisibility = {
-  cars: true,
-  plates: true,
-};
+export type SiteSectionKey = (typeof SITE_SECTION_KEYS)[number];
+
+/** ظهور أقسام الموقع — تُدار من «واجهة الموقع» في لوحة الإدارة */
+export type CatalogVisibility = Record<SiteSectionKey, boolean>;
+
+export const DEFAULT_CATALOG_VISIBILITY = Object.fromEntries(
+  SITE_SECTION_KEYS.map((k) => [k, true]),
+) as CatalogVisibility;
 
 export async function getCatalogVisibility(): Promise<CatalogVisibility> {
   try {
     const v = await apiFetch<Partial<CatalogVisibility>>('/site-features/catalog');
-    return {
-      cars: v.cars !== false,
-      plates: v.plates !== false,
-    };
+    return Object.fromEntries(
+      SITE_SECTION_KEYS.map((k) => [k, v[k] !== false]),
+    ) as CatalogVisibility;
   } catch {
     return { ...DEFAULT_CATALOG_VISIBILITY };
   }

@@ -26,10 +26,12 @@ type Category = 'cars' | 'plates';
 type Props = {
   /** إخفاء تبويب اللوحات (صفحة المخزون) */
   carsOnly?: boolean;
+  /** إخفاء تبويب السيارات (قسم السيارات مخفي من الإدارة) */
+  platesOnly?: boolean;
   className?: string;
 };
 
-export function HeroSearch({ carsOnly = false, className }: Props) {
+export function HeroSearch({ carsOnly = false, platesOnly = false, className }: Props) {
   const t = useTranslations('hero');
   const platesT = useTranslations('plates');
   const locale = useLocale();
@@ -42,7 +44,7 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
   const onInventoryPage = pathname.startsWith('/inventory');
 
   const [category, setCategory] = useState<Category>(
-    carsOnly || onInventoryPage ? 'cars' : onPlatesPage ? 'plates' : 'cars',
+    carsOnly || onInventoryPage ? 'cars' : platesOnly || onPlatesPage ? 'plates' : 'cars',
   );
   const [make, setMake] = useState('');
   const [year, setYear] = useState('');
@@ -145,7 +147,7 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
     const digitsP = searchParams.get('digits') ?? '';
     const tabP = searchParams.get('tab') ?? '';
 
-    if (!carsOnly && (onPlatesPage || tabP === 'plates' || codeP || digitsP)) {
+    if (platesOnly || (!carsOnly && (onPlatesPage || tabP === 'plates' || codeP || digitsP))) {
       setCategory('plates');
       setPlateCode(codeP);
       setPlateDigits(digitsP ? (Number(digitsP) as PlateDigitLength) : '');
@@ -157,7 +159,7 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
     setMake(makeP);
     setYear(yearP);
     setQ(qP);
-  }, [searchParams, carsOnly, onInventoryPage, onPlatesPage]);
+  }, [searchParams, carsOnly, platesOnly, onInventoryPage, onPlatesPage]);
 
   useEffect(() => {
     if (!facets || !year) return;
@@ -189,7 +191,7 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
     }
   }
 
-  const tabs: { id: Category; label: string }[] = carsOnly
+  const tabs: { id: Category; label: string }[] = carsOnly || platesOnly
     ? []
     : [
         { id: 'cars', label: t('catCars') },

@@ -7,11 +7,13 @@ import { footerNav, SITE } from '@/lib/navigation';
 import { Link } from '@/i18n/navigation';
 import { PaymentMethodsBadges } from '@/components/payment-methods-badges';
 import { ONLINE_PAYMENTS_ENABLED } from '@/lib/demo-payments';
+import { isHrefVisible } from '@/lib/site-sections';
+import type { CatalogVisibility } from '@/lib/api';
 
 const iconLink =
   'inline-flex h-9 w-9 items-center justify-center rounded-full border border-foreground/15 text-foreground/75 transition hover:border-accent/60 hover:text-accent';
 
-export function Footer() {
+export function Footer({ catalog }: { catalog: CatalogVisibility }) {
   const t = useTranslations('footer');
   const nav = useTranslations('nav');
 
@@ -26,6 +28,8 @@ export function Footer() {
     { href: SITE.instagram, label: t('instagram'), icon: Instagram, external: true },
     { href: `mailto:${SITE.email}`, label: SITE.email, icon: Mail },
   ];
+
+  const mainLinks = footerNav.main.filter((link) => isHrefVisible(link.href, catalog));
 
   return (
     <footer className="site-footer relative z-[1] mt-auto bg-transparent text-foreground">
@@ -57,14 +61,18 @@ export function Footer() {
           </div>
         </div>
 
+        {mainLinks.length > 0 && (
         <nav className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-foreground/75 sm:justify-start">
-          {footerNav.main.map((link) => (
+          {mainLinks.map((link) => (
             <Link key={link.href} href={link.href} className="transition hover:text-accent">
               {nav(link.labelKey)}
             </Link>
           ))}
         </nav>
+        )}
 
+        {catalog.showrooms && (
+          <>
         <a
           href={SITE.mapsUrl}
           target="_blank"
@@ -75,6 +83,8 @@ export function Footer() {
           {t('address')}
         </a>
         <p className="mt-1 text-center text-xs text-foreground/45 sm:text-start">{t('hours')}</p>
+          </>
+        )}
 
         {ONLINE_PAYMENTS_ENABLED && (
           <div className="mt-5 flex justify-center sm:justify-start">

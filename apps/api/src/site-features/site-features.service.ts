@@ -9,6 +9,7 @@ import {
   CATALOG_VISIBILITY_KEY,
   DEFAULT_CATALOG_VISIBILITY,
   normalizeCatalogVisibility,
+  SITE_SECTION_KEYS,
   type CatalogVisibility,
 } from './catalog-visibility';
 import {
@@ -112,11 +113,10 @@ export class SiteFeaturesService {
   ): Promise<CatalogVisibility> {
     const tenantId = await this.tenantId();
     const current = await this.getCatalogVisibility(tenantId);
-    const next = normalizeCatalogVisibility({
-      ...current,
-      ...(dto.cars !== undefined && { cars: dto.cars }),
-      ...(dto.plates !== undefined && { plates: dto.plates }),
-    });
+    const changes = Object.fromEntries(
+      SITE_SECTION_KEYS.filter((k) => dto[k] !== undefined).map((k) => [k, dto[k]]),
+    );
+    const next = normalizeCatalogVisibility({ ...current, ...changes });
 
     await this.prisma.setting.upsert({
       where: { tenantId_key: { tenantId, key: CATALOG_VISIBILITY_KEY } },

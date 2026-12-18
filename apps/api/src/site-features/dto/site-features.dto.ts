@@ -26,6 +26,34 @@ export class UpdateCatalogVisibilityDto {
   @IsOptional()
   @IsBoolean()
   plates?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  showrooms?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  financing?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  valuation?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  charging?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  wholesale?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  sell?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  homeInfo?: boolean;
 }
 
 /** سيارة صورة الواجهة الرئيسية — null للاختيار التلقائي */
