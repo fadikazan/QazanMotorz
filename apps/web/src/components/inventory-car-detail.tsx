@@ -593,6 +593,14 @@ export function InventoryCarDetail({
                         {priceClarity(extras, isEn)}
                       </p>
                     )}
+                    {!sold && (
+                      <Link
+                        href="/guides/ownership-transfer"
+                        className="mt-1.5 inline-block text-[11px] font-semibold text-accent hover:underline"
+                      >
+                        {isEn ? 'Ownership transfer & licensing guide' : 'كيف يتم نقل الملكية والترخيص؟'}
+                      </Link>
+                    )}
                     {showFinance && car.cashPrice > 0 && (
                       <p className="mt-2 text-[11px] text-foreground/45">
                         {isEn
