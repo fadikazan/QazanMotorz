@@ -12,7 +12,7 @@ async function main() {
     for (const { id, interior } of FIXES) {
       const car = await prisma.car.findUnique({
         where: { id },
-        select: { title: true, colorExterior: true, interiorByExterior: true },
+        select: { colorExterior: true, interiorByExterior: true },
       });
       if (!car) {
         console.log(`ok missing ${id}`);
@@ -25,7 +25,7 @@ async function main() {
         where: { id },
         data: { colorInterior: interior, interiorByExterior: map },
       });
-      console.log(`ok ${car.title}: ${JSON.stringify(map)}`);
+      console.log(`ok ${id}: ${JSON.stringify(map)}`);
     }
   } finally {
     await prisma.$disconnect();
