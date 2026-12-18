@@ -148,7 +148,7 @@ export function CarPlateBundleCard({
             </div>
             <div className="flex justify-between gap-3 border-t border-accent/20 pt-2 text-foreground">
               <span className="font-bold">{isEn ? 'Bundle price' : 'سعر الباقة'}</span>
-              <span className="text-lg font-black text-accent">
+              <span className="text-lg font-black text-attention">
                 <Money amount={total} baseCurrency={bundle.currency} />
               </span>
             </div>

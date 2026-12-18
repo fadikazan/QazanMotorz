@@ -122,7 +122,7 @@ export function PlateCard({
           ) : (
             <div>
               <p className="text-[11px] text-foreground/50">{t('price')}</p>
-              <p className="text-lg font-bold text-accent">
+              <p className="text-xl font-bold text-attention">
                 <Money amount={plate.price} baseCurrency={plate.currency} />
               </p>
             </div>
