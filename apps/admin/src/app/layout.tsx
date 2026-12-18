@@ -11,6 +11,8 @@ const cairo = Cairo({
 export const metadata = {
   title: 'Qazan Motors — لوحة التحكم',
   description: 'Admin dashboard for Qazan Motors',
+  applicationName: 'Admin Qazan Motors',
+  appleWebApp: { capable: true, title: 'Admin Qazan Motors', statusBarStyle: 'black' as const },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
