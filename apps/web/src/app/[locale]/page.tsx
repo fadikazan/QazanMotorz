@@ -4,12 +4,14 @@ import { getTranslations, getLocale } from 'next-intl/server';
 import { getCars, getCatalogVisibility, getCatalogPlates } from '@/lib/api';
 import { HeroSearch } from '@/components/hero-search';
 import { CarCard } from '@/components/car-card';
+import { ViewingLocationNote, commonViewingLocation } from '@/components/viewing-location';
 import { FeaturedCarAd } from '@/components/featured-car-ad';
 import { CarsHighlight } from '@/components/cars-highlight';
 import { HomePlatesSection } from '@/components/home-plates-section';
 import { TrustStrip } from '@/components/trust-strip';
 import { QuickCategories } from '@/components/quick-categories';
 import { activeTempCarAds } from '@/lib/temp-car-ads';
+import Image from 'next/image';
 import { ArrowLeft, Zap } from 'lucide-react';
 
 export default async function HomePage({
@@ -24,7 +26,6 @@ export default async function HomePage({
     tab?: string;
   }>;
 }) {
-  const t = await getTranslations('hero');
   const home = await getTranslations('home');
   const platesT = await getTranslations('plates');
   const locale = await getLocale();
@@ -128,11 +129,12 @@ export default async function HomePage({
     currency: string;
     monthlyInstallment: number | null;
     cover: string | null;
+    fuelType?: string;
     status?: string;
     badge?: string | null;
     listedAt?: string | null;
     hasCarseer?: boolean;
-    branch?: { name?: string; address?: string | null } | null;
+    branch?: { name?: string; address?: string | null; mapUrl?: string | null } | null;
     make: string;
     hay: string;
   };
@@ -146,6 +148,7 @@ export default async function HomePage({
     currency: car.currency,
     monthlyInstallment: car.monthlyInstallment,
     cover: car.cover,
+    fuelType: car.fuelType,
     status: car.status,
     badge: car.badge ?? null,
     listedAt: car.listedAt ?? null,
@@ -172,14 +175,17 @@ export default async function HomePage({
   const homeCars: HomeCarCard[] = [
     ...apiCars.filter((car) => car.status !== 'sold').map(fromApi),
     ...tempCars.map(fromTemp),
-  ];
+  ].sort((a, b) => Number(b.cashPrice > 0) - Number(a.cashPrice > 0));
+  /** صورة أول شاشة: سيارة حقيقية من المعرض، ويُفضَّل أن عليها سعر */
+  const heroCar = apiCars.find((c) => c.status !== 'sold' && c.cover);
   /** أحدث 4 سيارات منشورة — تظهر أول الرئيسية بتاريخ النشر */
   const newArrivals = hasCarFilter
     ? []
     : homeCars
         .filter((c) => c.listedAt)
         .sort((a, b) => Date.parse(b.listedAt!) - Date.parse(a.listedAt!))
-        .slice(0, 4);
+        .slice(0, 4)
+        .sort((a, b) => Number(b.cashPrice > 0) - Number(a.cashPrice > 0));
   const newIds = new Set(newArrivals.map((c) => c.id));
   const shownCars = hasCarFilter ? homeCars : homeCars.filter((c) => !newIds.has(c.id)).slice(0, 20);
 
@@ -212,6 +218,8 @@ export default async function HomePage({
       .map((x) => x.c);
   })();
 
+  const viewingLocation = commonViewingLocation([...newArrivals, ...shownCars], isEn);
+
   const values = [
     { n: '01', titleKey: 'value1Title', descKey: 'value1Desc' },
     { n: '02', titleKey: 'value2Title', descKey: 'value2Desc' },
@@ -221,42 +229,62 @@ export default async function HomePage({
 
   return (
     <>
-      <section className="relative min-h-[480px] bg-transparent md:min-h-[560px]">
-        <div className="relative mx-auto flex max-w-7xl flex-col items-center px-4 pb-8 pt-10 text-center md:pb-10 md:pt-14">
-          <div className="lux-reveal lux-hero-badge glass-shade mb-5 inline-flex items-center gap-2 rounded-full border border-accent/50 px-4 py-1.5 text-xs font-semibold text-accent">
-            <Zap className="h-3.5 w-3.5" />
-            {isEn ? 'Find · View · Drive' : 'ابحث · عاين · امتلك'}
-          </div>
-          <h1 className="lux-reveal lux-hero-title font-display max-w-4xl text-4xl font-bold leading-[1.15] text-foreground md:text-6xl">
-            {t('title')}
+      <section className="relative isolate overflow-hidden bg-black">
+        {heroCar?.cover && (
+          <Image
+            src={heroCar.cover}
+            alt={heroCar.title}
+            fill
+            priority
+            sizes="100vw"
+            className="-z-10 object-cover object-center"
+          />
+        )}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/35 via-45% to-transparent" />
+        <div className="mx-auto flex min-h-[300px] max-w-7xl flex-col justify-end px-4 pb-6 pt-16 md:min-h-[420px] md:pb-10">
+          <h1 className="font-display max-w-2xl text-3xl font-bold leading-[1.25] text-white drop-shadow md:text-5xl">
+            {isEn ? 'Your next car — a clear price and a viewing on your time' : 'سيارتك الجاية، بسعر واضح ومعاينة على موعدك'}
           </h1>
-          <p className="lux-reveal-delay mx-auto mt-4 max-w-xl text-base font-light leading-relaxed text-foreground/85 md:text-lg">
-            {isEn
-              ? 'Search the inventory, book a viewing, and leave with clarity.'
-              : 'ابحث في المخزون، احجز معاينة، واترك المعرض وأنت واضح القرار.'}
-          </p>
-
-          <div className="lux-reveal-delay relative z-40 mt-10 w-full">
-            <Suspense fallback={<div className="mx-auto h-28 max-w-4xl animate-pulse rounded-2xl bg-surface-soft/60" />}>
-              <HeroSearch />
-            </Suspense>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Link
+              href="/inventory"
+              className="rounded-xl bg-accent px-6 py-3 text-sm font-bold text-black transition hover:opacity-90 md:text-base"
+            >
+              {isEn ? 'Browse cars' : 'شوف السيارات'}
+            </Link>
+            <Link
+              href="/sell"
+              className="rounded-xl border border-white/60 bg-black/25 px-6 py-3 text-sm font-bold text-white transition hover:bg-white hover:text-black md:text-base"
+            >
+              {isEn ? 'Sell your car' : 'بِع سيارتك'}
+            </Link>
           </div>
-
-          {!isFiltering && <QuickCategories isEn={isEn} />}
-
-          <TrustStrip isEn={isEn} />
-
-          {!isFiltering && highlightCars.length > 0 && (
-            <div className="lux-reveal-delay mt-8 w-full">
-              <CarsHighlight cars={highlightCars} variant="stories" />
-            </div>
+          {heroCar && (
+            <Link
+              href={`/inventory/${heroCar.id}`}
+              dir="ltr"
+              className="mt-4 self-start text-xs text-white/70 hover:text-white"
+            >
+              {heroCar.title}
+            </Link>
           )}
         </div>
       </section>
 
+      <div className="relative z-40 mx-auto max-w-7xl px-4 pt-4">
+        <Suspense fallback={<div className="mx-auto h-20 max-w-4xl animate-pulse rounded-2xl bg-surface-soft/60" />}>
+          <HeroSearch />
+        </Suspense>
+        {catalog.cars && !platesMode && viewingLocation && (
+          <div className="mx-auto mt-3 max-w-4xl">
+            <ViewingLocationNote {...viewingLocation} isEn={isEn} />
+          </div>
+        )}
+      </div>
+
       {(catalog.cars || catalog.plates) && (
-        <section className="relative bg-transparent pb-16 pt-4 md:pb-20 md:pt-6">
-          <div className="mx-auto max-w-7xl space-y-16 px-4 md:space-y-20">
+        <section className="relative bg-transparent pb-16 pt-5 md:pb-20">
+          <div className="mx-auto max-w-7xl space-y-12 px-4 md:space-y-16">
             {platesMode ? (
               <>
                 {catalog.plates && (
@@ -276,23 +304,23 @@ export default async function HomePage({
               <>
                 {catalog.cars && newArrivals.length > 0 && (
                   <div id="new-arrivals">
-                    <div className="mb-8 flex items-end justify-between gap-4">
-                      <h2 className="font-display text-3xl font-bold text-foreground md:text-4xl">
+                    <div className="mb-5 flex items-end justify-between gap-4">
+                      <h2 className="font-display text-2xl font-bold text-foreground md:text-4xl">
                         {isEn ? 'Just arrived' : 'وصلت حديثاً'}
                       </h2>
                     </div>
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                       {newArrivals.map((car) => (
-                        <CarCard key={car.id} car={car} href={car.href} showListedDate />
+                        <CarCard key={car.id} car={car} href={car.href} showListedDate hideLocation={Boolean(viewingLocation)} />
                       ))}
                     </div>
                   </div>
                 )}
                 {catalog.cars && (
                   <div id="home-cars">
-                    <div className="mb-10 flex items-end justify-between gap-4">
+                    <div className="mb-5 flex items-end justify-between gap-4">
                       <div>
-                        <h2 className="font-display text-3xl font-bold text-foreground md:text-4xl">
+                        <h2 className="font-display text-2xl font-bold text-foreground md:text-4xl">
                           {home('featured')}
                         </h2>
                         {hasCarFilter && (
@@ -314,7 +342,7 @@ export default async function HomePage({
                     {shownCars.length > 0 ? (
                       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {shownCars.map((car) => (
-                          <CarCard key={car.id} car={car} href={car.href} />
+                          <CarCard key={car.id} car={car} href={car.href} hideLocation={Boolean(viewingLocation)} />
                         ))}
                       </div>
                     ) : (
@@ -347,6 +375,17 @@ export default async function HomePage({
                           {isEn ? "Cars from Qazan's memory" : 'سيارات من ذاكرة قازان'}
                           <ArrowLeft className="h-4 w-4" />
                         </Link>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {!isFiltering && (
+                  <div className="flex flex-col items-center">
+                    <QuickCategories isEn={isEn} />
+                    <TrustStrip isEn={isEn} />
+                    {highlightCars.length > 0 && (
+                      <div className="mt-8 w-full">
+                        <CarsHighlight cars={highlightCars} variant="stories" />
                       </div>
                     )}
                   </div>

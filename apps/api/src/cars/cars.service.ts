@@ -38,6 +38,13 @@ function imagesForExteriorColor(images: ImageInput[] | undefined, color: string)
   }));
 }
 
+const listInclude = {
+  make: true,
+  model: true,
+  branch: true,
+  images: { orderBy: [{ isCover: 'desc' as const }, { sortOrder: 'asc' as const }], take: 1 },
+} satisfies Prisma.CarInclude;
+
 const carDetailInclude = {
   make: true,
   model: true,
@@ -431,26 +438,38 @@ export class CarsService {
       }
     }
 
-    const [cars, total] = await Promise.all([
-      this.prisma.car.findMany({
-        where,
-        skip,
-        take: limit,
-        // المباعة آخراً (أبجدياً sold في النهاية)، ثم الأحدث نشراً/إضافة أولاً
-        orderBy: [
-          { status: 'asc' },
-          { publishedAt: { sort: 'desc', nulls: 'last' } },
-          { createdAt: 'desc' },
-        ],
-        include: {
-          make: true,
-          model: true,
-          branch: true,
-          images: { orderBy: [{ isCover: 'desc' }, { sortOrder: 'asc' }], take: 1 },
-        },
-      }),
-      this.prisma.car.count({ where }),
-    ]);
+    // الترتيب: غير المباعة بسعر ← غير المباعة بلا سعر ← المباعة؛ وداخل كل شريحة الأحدث نشراً
+    const segments = (
+      [
+        { status: { not: 'sold' }, cashPrice: { gt: 0 } },
+        { status: { not: 'sold' }, cashPrice: { lte: 0 } },
+        { status: 'sold' },
+      ] satisfies Prisma.CarWhereInput[]
+    ).map((seg): Prisma.CarWhereInput => ({ AND: [where, seg] }));
+    const counts = await Promise.all(segments.map((w) => this.prisma.car.count({ where: w })));
+    const total = counts.reduce((a, b) => a + b, 0);
+    const cars: Prisma.CarGetPayload<{ include: typeof listInclude }>[] = [];
+    let offset = skip;
+    for (let i = 0; i < segments.length && cars.length < limit; i++) {
+      if (offset >= counts[i]!) {
+        offset -= counts[i]!;
+        continue;
+      }
+      cars.push(
+        ...(await this.prisma.car.findMany({
+          where: segments[i],
+          skip: offset,
+          take: limit - cars.length,
+          orderBy: [
+            { status: 'asc' },
+            { publishedAt: { sort: 'desc', nulls: 'last' } },
+            { createdAt: 'desc' },
+          ],
+          include: listInclude,
+        })),
+      );
+      offset = 0;
+    }
 
     const items = await this.withValidBundles(
       tenant.id,

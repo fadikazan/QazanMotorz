@@ -11,7 +11,7 @@ import {
 import { useSearchParams } from 'next/navigation';
 import { useRouter, usePathname } from '@/i18n/navigation';
 import { useTranslations, useLocale } from 'next-intl';
-import { Loader2, Search } from 'lucide-react';
+import { Loader2, Search, SlidersHorizontal } from 'lucide-react';
 import { MakeLogoSelect } from '@/components/make-logo-select';
 import { getCarMakes, type PublicCarMake } from '@/lib/api';
 import { DIGIT_LENGTH_OPTIONS, PLATE_CODES, digitLengthLabel, type PlateDigitLength } from '@/lib/plates';
@@ -20,7 +20,6 @@ import {
   yearsForMake,
   type InventoryFacets,
 } from '@/lib/inventory-facets';
-import { localizeMakeName } from '@/lib/car-brands';
 
 type Category = 'cars' | 'plates';
 
@@ -54,6 +53,7 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
   const [facets, setFacets] = useState<InventoryFacets | null>(null);
   const [makeCatalog, setMakeCatalog] = useState<PublicCarMake[]>([]);
   const [isFiltering, startFiltering] = useTransition();
+  const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -75,10 +75,10 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
     const byName = new Map(makeCatalog.map((item) => [item.name, item]));
     return availableMakes.map((name) => ({
       name,
-      label: localizeMakeName(name, isEn),
+      label: name,
       logo: byName.get(name)?.logo ?? null,
     }));
-  }, [availableMakes, makeCatalog, isEn]);
+  }, [availableMakes, makeCatalog]);
   const availableYears = useMemo(() => {
     if (!facets) return [] as number[];
     return yearsForMake(facets, make);
@@ -218,7 +218,7 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
               role="tab"
               aria-selected={category === tab.id}
               onClick={() => selectTab(tab.id)}
-              className={`flex-1 px-3 py-3.5 text-sm font-semibold tracking-[0.08em] transition sm:text-base ${
+              className={`flex-1 px-3 py-2.5 text-sm font-semibold tracking-[0.08em] transition sm:text-base ${
                 category === tab.id
                   ? 'border-b-2 border-accent text-accent'
                   : 'text-foreground/55 hover:text-foreground'
@@ -232,25 +232,43 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
 
       <form onSubmit={submitSearch}>
       {category === 'cars' ? (
-        <div className="grid gap-3 p-4 pb-0 sm:grid-cols-3 sm:p-5 sm:pb-0">
-          <div className="block text-start">
-            <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground/60">
-              {t('filterMake')}
-            </span>
+        <div className="flex flex-wrap gap-2 p-3 sm:flex-nowrap sm:p-4">
+          <label className="order-1 flex min-w-0 flex-1 sm:order-3">
+            <span className="sr-only">{t('searchLabel')}</span>
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t('searchPlaceholder')}
+              className={field}
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => setShowFilters((v) => !v)}
+            aria-expanded={showFilters}
+            className={`order-2 inline-flex items-center gap-1.5 rounded-xl border px-3 text-sm font-bold transition sm:hidden ${
+              showFilters || make || year
+                ? 'border-accent bg-accent/15 text-accent'
+                : 'border-accent/25 text-foreground/80'
+            }`}
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            {isEn ? 'Filter' : 'فلتر'}
+          </button>
+          <div className={`order-4 w-full grid-cols-2 gap-2 sm:contents ${showFilters ? 'grid' : 'hidden'}`}>
+          <div className="min-w-0 sm:order-1 sm:w-52 sm:shrink-0">
             <MakeLogoSelect
               value={make}
               options={makeOptions}
-              allLabel={isEn ? 'Cars' : 'السيارات'}
+              allLabel={t('filterMake')}
               allOptionLabel={isEn ? 'All cars' : 'كل السيارات'}
               searchLabel={isEn ? 'Search makes…' : 'ابحث عن ماركة…'}
               emptyLabel={isEn ? 'No matching make' : 'لا توجد ماركة مطابقة'}
               onChange={changeMake}
             />
           </div>
-          <label className="block text-start">
-            <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground/60">
-              {t('filterYear')}
-            </span>
+          <label className="min-w-0 sm:order-2 sm:w-36 sm:shrink-0">
+            <span className="sr-only">{t('filterYear')}</span>
             <select
               value={yearSelectValue}
               onChange={(e) => setYear(e.target.value)}
@@ -265,18 +283,16 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
               ))}
             </select>
           </label>
-          <label className="block text-start">
-            <span className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground/60">
-              <Search className="h-3 w-3" />
-              {t('searchLabel')}
-            </span>
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={t('searchPlaceholder')}
-              className={field}
-            />
-          </label>
+          </div>
+          <button
+            type="submit"
+            disabled={isFiltering}
+            aria-label={isEn ? 'Show results' : 'عرض النتائج'}
+            className="order-3 inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-3.5 text-sm font-bold text-black transition hover:opacity-90 disabled:opacity-60 sm:order-4 sm:px-6"
+          >
+            {isFiltering ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+            <span className="hidden sm:inline">{isEn ? 'Search' : 'ابحث'}</span>
+          </button>
         </div>
       ) : (
         <div className="grid gap-3 p-4 pb-0 sm:grid-cols-3 sm:p-5 sm:pb-0">
@@ -333,6 +349,7 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
           </label>
         </div>
       )}
+        {category === 'plates' && (
         <div className="p-4 sm:px-5 sm:pb-5">
           <button
             type="submit"
@@ -343,6 +360,7 @@ export function HeroSearch({ carsOnly = false, className }: Props) {
             {isEn ? 'Show results' : 'عرض النتائج'}
           </button>
         </div>
+        )}
       </form>
     </div>
   );

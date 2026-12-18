@@ -58,7 +58,7 @@ export function BrandLogoStrip() {
                 key={brand.id}
                 href={brandInventoryHref(brand.make)}
                 className="group flex w-[8.25rem] shrink-0 flex-col items-center gap-2 rounded-2xl border border-accent/20 bg-surface-soft p-3 transition hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-[0_0_24px_-8px_rgba(61,231,255,0.45)]"
-                title={isEn ? brand.nameEn : brand.nameAr}
+                title={brand.nameEn}
               >
                 <span className="relative flex h-16 w-full items-center justify-center overflow-hidden rounded-xl bg-[#f4f6f8] p-2 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
                   <Image
@@ -71,7 +71,7 @@ export function BrandLogoStrip() {
                   />
                 </span>
                 <span className="truncate text-center text-[11px] font-semibold text-foreground/80 group-hover:text-accent">
-                  {isEn ? brand.nameEn : brand.nameAr}
+                  {brand.nameEn}
                 </span>
               </Link>
             ))}

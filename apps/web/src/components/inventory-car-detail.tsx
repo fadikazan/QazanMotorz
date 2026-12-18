@@ -22,7 +22,7 @@ import { SITE } from '@/lib/navigation';
 import { payHref } from '@/lib/demo-payments';
 import { PayLink } from '@/components/pay-link';
 import { formatMileage } from '@/lib/utils';
-import { INSURANCE_LABELS, originLabel, priceClarity, type CarExtras } from '@/lib/car-extras';
+import { FUEL_LABELS, INSURANCE_LABELS, originLabel, priceClarity, type CarExtras } from '@/lib/car-extras';
 import { ShortlistButtons } from '@/components/shortlist-buttons';
 import { PriceAlertPrompt, PurchaseRequestButton } from '@/components/car-lead-actions';
 import {
@@ -32,7 +32,6 @@ import {
   ImportantDetails,
 } from '@/components/car-extras-sections';
 import { localizeCarCopy } from '@/lib/localize-car-copy';
-import { localizeCarTitle, localizeMakeName } from '@/lib/car-brands';
 import {
   AvailableColors,
   type ColorViewMode,
@@ -142,14 +141,6 @@ export type InventoryCarView = {
     workingHours?: string | null;
     mapUrl?: string | null;
   } | null;
-};
-
-const FUEL: Record<string, { ar: string; en: string }> = {
-  electric: { ar: 'كهرباء', en: 'Electric' },
-  hybrid: { ar: 'هايبرد', en: 'Hybrid' },
-  petrol: { ar: 'بنزين', en: 'Petrol' },
-  diesel: { ar: 'ديزل', en: 'Diesel' },
-  plugin_hybrid: { ar: 'هايبرد قابل للشحن', en: 'Plug-in hybrid' },
 };
 
 const TRANS: Record<string, { ar: string; en: string }> = {
@@ -324,7 +315,7 @@ export function InventoryCarDetail({
     setHighlightActive(0);
   }, [selectedColor, viewMode]);
 
-  const fuel = labelMap(FUEL, car.fuelType, isEn);
+  const fuel = labelMap(FUEL_LABELS, car.fuelType, isEn);
   const transmission = labelMap(TRANS, car.transmission, isEn);
   const body = labelMap(BODY, car.bodyType, isEn);
 
@@ -545,7 +536,7 @@ export function InventoryCarDetail({
                 )}
 
                 <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                  {localizeCarTitle(car.title, isEn)}
+                  {car.title}
                 </h1>
                 {car.location?.name && (
                   (() => {
@@ -614,7 +605,7 @@ export function InventoryCarDetail({
                     <>
                       <PurchaseRequestButton
                         carId={car.id}
-                        carTitle={localizeCarTitle(car.title, isEn)}
+                        carTitle={car.title}
                         isEn={isEn}
                         financeAvailable={showFinance}
                       />
@@ -630,7 +621,7 @@ export function InventoryCarDetail({
                 </div>
 
                 <div className="glass-shade rounded-2xl px-4 py-1">
-                  <SpecRow label={isEn ? 'Make' : 'الماركة'} value={localizeMakeName(car.make, isEn)} />
+                  <SpecRow label={isEn ? 'Make' : 'الماركة'} value={car.make} />
                   <SpecRow label={isEn ? 'Model' : 'الموديل'} value={car.model} />
                   {car.trim && <SpecRow label={isEn ? 'Trim' : 'الفئة'} value={car.trim} />}
                   <SpecRow label={isEn ? 'Year' : 'السنة'} value={String(car.year)} />

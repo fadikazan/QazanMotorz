@@ -16,7 +16,6 @@ import {
 import { SITE } from '@/lib/navigation';
 import { pickRelatedCars } from '@/lib/related-cars';
 import { parseCarExtras } from '@/lib/car-extras';
-import { localizeCarTitle } from '@/lib/car-brands';
 import { formatMileage } from '@/lib/utils';
 
 /** دائماً اجلب أحدث بيانات السيارة والفرع */
@@ -42,7 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const isEn = (await getLocale()) === 'en';
   try {
     const car = await getCar(id);
-    const title = `${localizeCarTitle(String(car.title ?? ''), isEn)} — ${isEn ? 'Qazan Motors' : 'قازان موتورز'}`;
+    const title = `${String(car.title ?? '')} — ${isEn ? 'Qazan Motors' : 'قازان موتورز'}`;
     const price = Number(car.cashPrice ?? 0);
     const sold = car.status === 'sold';
     const description = [

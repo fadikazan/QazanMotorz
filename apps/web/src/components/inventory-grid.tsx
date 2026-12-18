@@ -4,9 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
-import { localizeCarTitle } from '@/lib/car-brands';
 import { getCars, type CarListResponse } from '@/lib/api';
 import { CarCard } from '@/components/car-card';
+import { ViewingLocationNote, commonViewingLocation } from '@/components/viewing-location';
 import { activeTempCarAds } from '@/lib/temp-car-ads';
 import { FILTER_KEYS } from '@/components/inventory-filters';
 
@@ -32,8 +32,7 @@ type Car = CarListResponse['data'][number];
 
 /** «من ذاكرة قازان»: صورة + الموديل + السنة فقط — بلا سعر ولا بيانات مشتري */
 function MemoryTile({ title, year, cover }: { title: string; year: number; cover: string | null }) {
-  const isEn = useLocale() === 'en';
-  const name = localizeCarTitle(title.replace(new RegExp(`\\s*${year}\\s*$`), '').trim() || title, isEn);
+  const name = title.replace(new RegExp(`\\s*${year}\\s*$`), '').trim() || title;
   return (
     <figure className="glass-card overflow-hidden">
       <div className="relative aspect-[4/3] bg-black/40">
@@ -106,11 +105,16 @@ export function InventoryGrid({ sold = false }: { sold?: boolean }) {
   }, [urlQ, urlMake, urlYear, sold, advanced]);
 
   const total = cars.length + tempMatches.length;
+  const isEn = useLocale() === 'en';
+  const viewingLocation = sold ? null : commonViewingLocation(cars, isEn);
 
   return (
     <>
       {!loading && total > 0 && (
-        <p className="mb-4 text-sm text-primary/55">{t('results', { count: total })}</p>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-primary/55">{t('results', { count: total })}</p>
+          {viewingLocation && <ViewingLocationNote {...viewingLocation} isEn={isEn} />}
+        </div>
       )}
 
       {loading ? (
@@ -136,7 +140,7 @@ export function InventoryGrid({ sold = false }: { sold?: boolean }) {
       ) : total > 0 ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {cars.map((car) => (
-            <CarCard key={car.id} car={car} />
+            <CarCard key={car.id} car={car} hideLocation={Boolean(viewingLocation)} />
           ))}
           {tempMatches.map((car) => (
             <CarCard

@@ -7,7 +7,6 @@ import { Link } from '@/i18n/navigation';
 import { Money } from '@/components/money';
 import { getCar } from '@/lib/api';
 import { toggleSaved, useSavedCars } from '@/lib/shortlist';
-import { localizeCarTitle } from '@/lib/car-brands';
 import { PriceAlertPrompt } from '@/components/car-lead-actions';
 
 type Live = { price: number; currency: string; status: string } | null;
@@ -72,7 +71,7 @@ export default function SavedCarsPage() {
                 )}
                 <div className="min-w-0 flex-1">
                   <Link href={`/inventory/${id}`} className="font-bold text-foreground hover:text-accent">
-                    {localizeCarTitle(s.title, isEn)}
+                    {s.title}
                   </Link>
                   <div className="mt-1 text-sm">
                     {gone ? (

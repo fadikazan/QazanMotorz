@@ -9,9 +9,9 @@ export const SITE = {
   instagramHandle: '@qazan_motors',
   companyAr: 'شركة قازان لتجارة السيارات',
   companyEn: 'Qazan Motors Trading Co.',
-  mapsUrl: 'https://maps.app.goo.gl/M7rqzztakZEMenQo6',
-  address: 'عمّان — العبدلي',
-  addressEn: 'Amman — Abdali',
+  mapsUrl: 'https://maps.app.goo.gl/FvFoFLgBX5scoH2c8',
+  address: 'معرض الحدائق للسيارات — عمّان، وادي صقرة',
+  addressEn: 'Al-Hadaiq Motors Showroom — Amman, Wadi Saqra',
   hours: 'السبت–الخميس: 09:00 – 21:00 · الجمعة مغلق',
   hoursEn: 'Sat–Thu: 09:00 AM – 09:00 PM · Closed Friday',
 };

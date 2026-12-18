@@ -3,13 +3,14 @@
 import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
-import { CalendarCheck, FileText, Gauge, MapPin } from 'lucide-react';
+import { CalendarCheck, FileText, Gauge, MapPin, MessageCircle } from 'lucide-react';
+import { viewingLocationLabel, type Branch } from '@/components/viewing-location';
 import { ShortlistButtons } from '@/components/shortlist-buttons';
 import { formatMileage } from '@/lib/utils';
+import { FUEL_LABELS } from '@/lib/car-extras';
+import { SITE } from '@/lib/navigation';
 import { Money } from '@/components/money';
 import { ReservedBadge, SoldBadge, SoldUiShell } from '@/components/sold-badge';
-import { localizePlaceCopy } from '@/lib/localize-car-copy';
-import { localizeCarTitle } from '@/lib/car-brands';
 
 const NEW_LISTING_MS = 14 * 24 * 60 * 60 * 1000;
 
@@ -23,14 +24,12 @@ interface CarCardProps {
     currency: string;
     monthlyInstallment: number | null;
     cover: string | null;
+    fuelType?: string;
     status?: string;
     badge?: string | null;
     listedAt?: string | null;
     hasCarseer?: boolean;
-    branch?: {
-      name?: string;
-      address?: string | null;
-    } | null;
+    branch?: Branch;
   };
   /** رابط مخصّص (للسيارات القديمة /cars/slug) */
   href?: string;
@@ -38,15 +37,23 @@ interface CarCardProps {
   showBookCta?: boolean;
   /** إظهار تاريخ النشر (قسم وصلت حديثاً) */
   showListedDate?: boolean;
+  /** إخفاء مكان المعاينة حين يُعرض مرة واحدة فوق القائمة */
+  hideLocation?: boolean;
 }
 
-export function CarCard({ car, href, showBookCta = true, showListedDate = false }: CarCardProps) {
+export function CarCard({
+  car,
+  href,
+  showBookCta = true,
+  showListedDate = false,
+  hideLocation = false,
+}: CarCardProps) {
   const t = useTranslations('inventory');
   const tCar = useTranslations('car');
-  const locale = useLocale();
-  const isEn = locale === 'en';
+  const isEn = useLocale() === 'en';
   const sold = car.status === 'sold';
   const reserved = car.status === 'reserved';
+  const hasPrice = car.cashPrice > 0;
   const link = href ?? `/inventory/${car.id}`;
   const isNew =
     !sold &&
@@ -54,18 +61,19 @@ export function CarCard({ car, href, showBookCta = true, showListedDate = false 
     car.listedAt != null &&
     Date.now() - new Date(car.listedAt).getTime() < NEW_LISTING_MS;
   const badge = !sold && !reserved ? car.badge?.trim() : null;
-  const locationLabel = car.branch?.name
-    ? (() => {
-        const name = localizePlaceCopy(car.branch.name, isEn);
-        const address = localizePlaceCopy(car.branch.address ?? null, isEn);
-        return address ? `${name} — ${address}` : name;
-      })()
-    : null;
-
-  const displayTitle = localizeCarTitle(
-    car.title.replace(new RegExp(`\\s*${car.year}\\s*$`), '').trim() || car.title,
-    isEn,
-  );
+  const locationLabel = hideLocation ? null : viewingLocationLabel(car.branch, isEn);
+  const displayTitle = car.title.replace(new RegExp(`\\s*${car.year}\\s*$`), '').trim() || car.title;
+  const fuel = car.fuelType ? FUEL_LABELS[car.fuelType] : undefined;
+  const meta = [
+    car.year > 0 ? String(car.year) : null,
+    formatMileage(car.mileage, isEn),
+    fuel ? (isEn ? fuel.en : fuel.ar) : null,
+  ].filter(Boolean);
+  const askPriceHref = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(
+    isEn
+      ? `Hello, what is the price of ${displayTitle} ${car.year}?\n${SITE.website}/en${link}`
+      : `مرحباً، بدي أسأل عن سعر ${displayTitle} ${car.year}\n${SITE.website}${link}`,
+  )}`;
 
   return (
     <article className="glass-card group flex flex-col overflow-hidden">
@@ -87,11 +95,6 @@ export function CarCard({ car, href, showBookCta = true, showListedDate = false 
             )}
             {sold && <SoldBadge />}
             {reserved && <ReservedBadge />}
-            {car.year > 0 && (
-              <span className="absolute start-3 top-3 z-20 rounded-lg border border-accent/40 bg-black/55 px-2.5 py-1 text-xs font-bold text-accent">
-                {car.year}
-              </span>
-            )}
             {car.hasCarseer && !sold && (
               <span className="absolute end-3 top-3 z-20 inline-flex items-center gap-1 rounded-lg border border-attention/60 bg-black/60 px-2 py-1 text-[11px] font-bold text-attention">
                 <FileText className="h-3.5 w-3.5" />
@@ -112,18 +115,18 @@ export function CarCard({ car, href, showBookCta = true, showListedDate = false 
                 )}
               </div>
             )}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/55 to-transparent" />
           </div>
-          <div className="glass-card-info flex flex-1 flex-col border-t border-accent/10 px-4 pb-3 pt-3.5">
-            <h3 className="line-clamp-2 font-semibold text-foreground group-hover:text-accent">
+          <div className="glass-card-info flex flex-1 flex-col border-t border-accent/10 px-4 pb-2 pt-3.5">
+            <h3 dir="ltr" className="line-clamp-1 text-start font-bold text-foreground group-hover:text-accent">
               {displayTitle}
             </h3>
-            <p className="mt-1 text-sm text-foreground/55">
-              <span className="font-semibold text-foreground/75">
-                {isEn ? `Year ${car.year}` : `سنة الصنع ${car.year}`}
-              </span>
-              <span className="mx-1.5 text-foreground/30">·</span>
-              {formatMileage(car.mileage, isEn)}
+            <p className="mt-1 text-sm text-foreground/65">
+              {meta.map((m, i) => (
+                <span key={i}>
+                  {i > 0 && <span className="mx-1.5 text-foreground/30">·</span>}
+                  {m}
+                </span>
+              ))}
             </p>
             {showListedDate && car.listedAt && (
               <p className="mt-1 text-xs font-semibold text-attention">
@@ -136,47 +139,42 @@ export function CarCard({ car, href, showBookCta = true, showListedDate = false 
               </p>
             )}
             {locationLabel && (
-              <p className="mt-1.5 flex items-start gap-1 text-xs text-accent/90">
+              <p className="mt-1.5 flex items-start gap-1 text-xs text-foreground/60">
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span className="line-clamp-2">{locationLabel}</span>
+                <span className="line-clamp-1">{locationLabel}</span>
               </p>
-            )}
-            {sold ? (
-              <p className="mt-auto pt-4 text-sm font-bold text-foreground">
-                {isEn ? 'Sold' : 'مباع'}
-              </p>
-            ) : reserved ? (
-              <div className="mt-auto flex items-end justify-between gap-2 border-t border-white/5 pt-3.5">
-                <div>
-                  <p className="text-[11px] text-foreground/50">{t('cashPrice')}</p>
-                  <p className="text-lg font-bold text-attention">
-                    {car.cashPrice > 0 ? (
-                      <Money amount={car.cashPrice} baseCurrency={car.currency} />
-                    ) : (
-                      t('priceOnRequest')
-                    )}
-                  </p>
-                </div>
-                <span className="rounded-lg border border-attention/60 bg-attention/15 px-2.5 py-1.5 text-xs font-bold text-attention">
-                  {isEn ? 'Reserved' : 'محجوزة'}
-                </span>
-              </div>
-            ) : (
-              <div className="mt-auto flex items-end justify-between gap-2 border-t border-white/5 pt-3.5">
-                <div>
-                  <p className="text-[11px] text-foreground/50">{t('cashPrice')}</p>
-                  <p className="text-lg font-bold text-attention">
-                    {car.cashPrice > 0 ? (
-                      <Money amount={car.cashPrice} baseCurrency={car.currency} />
-                    ) : (
-                      t('priceOnRequest')
-                    )}
-                  </p>
-                </div>
-              </div>
             )}
           </div>
         </Link>
+        <div className="flex min-h-[3.25rem] items-center justify-between gap-2 px-4 pb-3">
+          {sold ? (
+            <p className="text-sm font-bold text-foreground">{isEn ? 'Sold' : 'مباع'}</p>
+          ) : hasPrice ? (
+            <p className="text-xl font-bold text-attention">
+              <Money amount={car.cashPrice} baseCurrency={car.currency} />
+            </p>
+          ) : (
+            <>
+              <p className="text-xs text-foreground/55">
+                {t('cashPrice')} {t('priceOnRequest')}
+              </p>
+              <a
+                href={askPriceHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-400 transition hover:bg-emerald-500 hover:text-white"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                {isEn ? 'Ask for price' : 'اسأل عن السعر'}
+              </a>
+            </>
+          )}
+          {reserved && (
+            <span className="rounded-lg border border-attention/60 bg-attention/15 px-2.5 py-1.5 text-xs font-bold text-attention">
+              {isEn ? 'Reserved' : 'محجوزة'}
+            </span>
+          )}
+        </div>
         {!sold && (showBookCta || !href) && (
           <div className="flex gap-2 border-t border-accent/10 px-3 pb-3 pt-3">
             {showBookCta && (

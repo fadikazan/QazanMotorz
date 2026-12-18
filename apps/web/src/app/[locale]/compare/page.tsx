@@ -8,7 +8,6 @@ import { Money } from '@/components/money';
 import { getCar } from '@/lib/api';
 import { toggleCompare, useCompareIds } from '@/lib/shortlist';
 import { formatMileage } from '@/lib/utils';
-import { localizeCarTitle } from '@/lib/car-brands';
 import {
   INSURANCE_LABELS,
   formatMonthYear,
@@ -179,7 +178,7 @@ export default function ComparePage() {
                         href={`/inventory/${c.id}`}
                         className="block p-3 text-start font-bold text-foreground hover:text-accent"
                       >
-                        {localizeCarTitle(c.title, isEn)}
+                        {c.title}
                       </Link>
                     </div>
                   </th>

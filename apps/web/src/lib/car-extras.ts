@@ -22,6 +22,14 @@ export type CarExtras = {
 
 type Label = { ar: string; en: string };
 
+export const FUEL_LABELS: Record<string, Label> = {
+  electric: { ar: 'كهرباء', en: 'Electric' },
+  hybrid: { ar: 'هايبرد', en: 'Hybrid' },
+  petrol: { ar: 'بنزين', en: 'Petrol' },
+  diesel: { ar: 'ديزل', en: 'Diesel' },
+  plugin_hybrid: { ar: 'هايبرد قابل للشحن', en: 'Plug-in hybrid' },
+};
+
 export const INSURANCE_LABELS: Record<string, Label> = {
   comprehensive: { ar: 'تأمين شامل', en: 'Comprehensive insurance' },
   compulsory: { ar: 'تأمين إلزامي', en: 'Compulsory insurance' },
