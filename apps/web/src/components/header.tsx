@@ -10,6 +10,7 @@ import { desktopNav, primaryNav, SITE, type NavLink, type NavGroup } from '@/lib
 import { LocaleCurrencySwitcher } from '@/components/locale-currency-switcher';
 import { Link, usePathname } from '@/i18n/navigation';
 import { OPEN_WA_EVENT } from '@/components/whatsapp-lead-capture';
+import { BackChevron } from '@/components/back-chevron';
 import { getWaLeadCopy } from '@/lib/wa-lead-copy';
 import {
   DEFAULT_CATALOG_VISIBILITY,
@@ -99,6 +100,7 @@ export function Header() {
     <header className="glass-panel glass-flush sticky top-0 z-50">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3.5 sm:gap-4 sm:py-4">
         <div className="flex items-center gap-2">
+          <BackChevron />
           <button
             type="button"
             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-foreground/30 text-foreground transition hover:bg-foreground/5"

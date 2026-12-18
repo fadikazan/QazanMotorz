@@ -473,77 +473,71 @@ export function InventoryCarDetail({
     const wide = compact ? '' : 'lg:grid-cols-3';
     return (
       <>
-    {/* الوصف — نص مختصر إن وُجد، وإلا نقاط مشتقة */}
-    {(car.summary || descriptionLines.length > 0) && (
-      <section className={compact ? 'mt-7' : 'mt-10'}>
-        <h2 className="mb-4 text-xl font-bold text-foreground">
-          {isEn ? 'Description' : 'الوصف'}
-        </h2>
-        {car.summary ? (
-          <CurrencyAwareText
-            text={car.summary}
-            baseCurrency={car.currency}
-            className="text-base leading-relaxed text-foreground/80"
-          />
-        ) : (
-          <ul className="space-y-2 text-base leading-relaxed text-foreground/80">
-            {descriptionLines.map((line) => (
-              <li key={line}>
-                <CurrencyAwareText text={line} baseCurrency={car.currency} as="span" />
-              </li>
-            ))}
-          </ul>
+        {/* الوصف — نص مختصر إن وُجد، وإلا نقاط مشتقة */}
+        {(car.summary || descriptionLines.length > 0) && (
+          <section className={compact ? 'mt-7' : 'mt-10'}>
+            <h2 className="mb-4 text-xl font-bold text-foreground">
+              {isEn ? 'Description' : 'الوصف'}
+            </h2>
+            {car.summary ? (
+              <CurrencyAwareText
+                text={car.summary}
+                baseCurrency={car.currency}
+                className="text-base leading-relaxed text-foreground/80"
+              />
+            ) : (
+              <ul className="space-y-2 text-base leading-relaxed text-foreground/80">
+                {descriptionLines.map((line) => (
+                  <li key={line}>
+                    <CurrencyAwareText text={line} baseCurrency={car.currency} as="span" />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         )}
-      </section>
-    )}
 
-    {/* المواصفات / التجهيزات — شبكة بعلامات صح */}
-    {featureChecks.length > 0 && !car.highlights?.length && (
-      <section className={compact ? 'mt-7' : 'mt-10'}>
-        <h2 className="mb-4 text-xl font-bold text-foreground">
-          {isEn ? 'Specifications' : 'المواصفات'}
-        </h2>
-        <div className={`grid grid-cols-2 gap-x-4 gap-y-2.5 sm:gap-3 ${wide}`}>
-          {featureChecks.map((item) => (
-            <div key={item} className="flex min-w-0 items-start gap-1.5 text-[13px] leading-snug text-foreground/85 sm:gap-2 sm:text-sm">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-              <span>{item}</span>
+        {/* المواصفات / التجهيزات — شبكة بعلامات صح */}
+        {featureChecks.length > 0 && !car.highlights?.length && (
+          <section className={compact ? 'mt-7' : 'mt-10'}>
+            <h2 className="mb-4 text-xl font-bold text-foreground">
+              {isEn ? 'Specifications' : 'المواصفات'}
+            </h2>
+            <div className={`grid grid-cols-2 gap-x-4 gap-y-2.5 sm:gap-3 ${wide}`}>
+              {featureChecks.map((item) => (
+                <div key={item} className="flex min-w-0 items-start gap-1.5 text-[13px] leading-snug text-foreground/85 sm:gap-2 sm:text-sm">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                  <span>{item}</span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
-    )}
+          </section>
+        )}
 
-    {!!car.highlights?.length && (
-      <section className={compact ? 'mt-7' : 'mt-10'}>
-        <h2 className="mb-4 text-xl font-bold text-foreground">
-          {isEn ? 'Highlights' : 'أبرز المميزات'}
-        </h2>
-        <div className={`grid grid-cols-2 gap-x-4 gap-y-2.5 sm:gap-3 ${wide}`}>
-          {car.highlights.map((item) => (
-            <div key={item} className="flex min-w-0 items-start gap-1.5 text-[13px] leading-snug text-foreground/85 sm:gap-2 sm:text-sm">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-              <span>{item}</span>
+        {!!car.highlights?.length && (
+          <section className={compact ? 'mt-7' : 'mt-10'}>
+            <h2 className="mb-4 text-xl font-bold text-foreground">
+              {isEn ? 'Highlights' : 'أبرز المميزات'}
+            </h2>
+            <div className={`grid grid-cols-2 gap-x-4 gap-y-2.5 sm:gap-3 ${wide}`}>
+              {car.highlights.map((item) => (
+                <div key={item} className="flex min-w-0 items-start gap-1.5 text-[13px] leading-snug text-foreground/85 sm:gap-2 sm:text-sm">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                  <span>{item}</span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
-    )}
+          </section>
+        )}
       </>
     );
   };
 
   return (
     <div className="bg-transparent pb-16">
+      {(sold || reserved) && (
       <div className="glass-panel border-b border-accent/20">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-          <Link
-            href="/inventory"
-            aria-label={isEn ? 'Back to inventory' : 'العودة للمخزون'}
-            className="-ms-2 inline-flex h-10 w-10 items-center justify-center text-accent drop-shadow-[0_0_8px_rgba(61,231,255,0.6)] transition active:opacity-50"
-          >
-            <ChevronLeft className="h-8 w-8 rtl:rotate-180" strokeWidth={2.5} />
-          </Link>
+        <div className="mx-auto flex max-w-7xl items-center justify-end gap-3 px-4 py-3">
           {sold ? (
             <span className="rounded-full border border-foreground/40 bg-foreground/10 px-3 py-1 text-xs font-black uppercase tracking-wider text-foreground">
               {isEn ? 'Sold' : 'مباع'}
@@ -555,6 +549,7 @@ export function InventoryCarDetail({
           ) : null}
         </div>
       </div>
+      )}
 
       <div className="mx-auto max-w-7xl px-4 pt-8">
         <SoldUiShell sold={sold}>
