@@ -17,6 +17,7 @@ import Image from 'next/image';
 import { ArrowLeft, Zap } from 'lucide-react';
 
 const LUXURY_MAKES = new Set(['mercedes-benz', 'bmw', 'porsche', 'lexus', 'audi', 'land rover', 'range rover', 'bentley', 'maserati', 'genesis']);
+const PREMIUM_MAKES = ['avatr', 'tesla', 'polestar', 'hongqi', 'zeekr', 'lotus'];
 
 type HeroCar = { id: string; title: string; cover: string | null; cashPrice: number; currency: string };
 
@@ -265,7 +266,14 @@ export default async function HomePage({
       .map((x) => x.c);
   })();
 
-  /** «من ذاكرة قازان» على الرئيسية: أفخم المباعة (الماركات الفاخرة ثم الأغلى) */
+  /** «من ذاكرة قازان» على الرئيسية: الفاخرة ثم المميزة (واحدة لكل ماركة) — بلا ماركات عادية */
+  const memoryRank = (make: string) => {
+    const m = make.toLowerCase();
+    if (LUXURY_MAKES.has(m)) return 0;
+    const i = PREMIUM_MAKES.indexOf(m);
+    return i < 0 ? -1 : i + 1;
+  };
+  const memoryMakes = new Set<string>();
   const memoryCars = [
     ...soldApiCars.map((c) => ({ id: c.id, title: c.title, year: c.year, cover: c.cover, make: c.make, price: c.cashPrice })),
     ...(catalog.cars && !hasCarFilter ? activeTempCarAds().filter((c) => c.sold) : []).map((c) => ({
@@ -277,12 +285,15 @@ export default async function HomePage({
       price: c.cashPrice,
     })),
   ]
-    .filter((c) => c.cover)
-    .sort(
-      (a, b) =>
-        Number(LUXURY_MAKES.has(b.make.toLowerCase())) - Number(LUXURY_MAKES.has(a.make.toLowerCase())) ||
-        (b.price || 0) - (a.price || 0),
-    )
+    .filter((c) => c.cover && memoryRank(c.make) >= 0)
+    .sort((a, b) => memoryRank(a.make) - memoryRank(b.make) || (b.price || 0) - (a.price || 0))
+    .filter((c) => {
+      const m = c.make.toLowerCase();
+      if (memoryRank(m) === 0) return true;
+      if (memoryMakes.has(m)) return false;
+      memoryMakes.add(m);
+      return true;
+    })
     .slice(0, 8);
 
   const viewingLocation = commonViewingLocation([...newArrivals, ...shownCars], isEn);
