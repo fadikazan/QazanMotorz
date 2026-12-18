@@ -482,7 +482,7 @@ header.glass-panel,
 }
 
 /* الهيدر داخل طبقة زجاجية فالـ blur لا يعمل؛ خلفية شبه معتمة حتى لا يظهر المحتوى خلف اللوقو */
-header.glass-panel {
+header.glass-panel.glass-flush {
   background: rgba(4, 11, 21, 0.94) !important;
 }
 
