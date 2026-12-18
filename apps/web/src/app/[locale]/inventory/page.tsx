@@ -28,6 +28,18 @@ export default async function InventoryPage() {
       <Suspense fallback={<div className="py-20 text-center text-primary/45">...</div>}>
         <InventoryGrid />
       </Suspense>
+      <Link
+        href="/find-car"
+        className="glass-shade mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-attention/40 p-5 transition hover:border-attention"
+      >
+        <span>
+          <span className="block text-lg font-bold text-foreground">{t('findCarTitle')}</span>
+          <span className="mt-1 block text-sm text-foreground/65">{t('findCarDesc')}</span>
+        </span>
+        <span className="rounded-xl bg-attention px-4 py-2 text-sm font-bold text-white">
+          {nav('findCar')}
+        </span>
+      </Link>
       <div className="mt-10 text-center">
         <Link href="/sold" className="text-sm font-semibold text-foreground/70 hover:text-accent">
           {nav('sold')}

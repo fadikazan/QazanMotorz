@@ -219,6 +219,7 @@ export function createLead(body: {
   source?: string;
   interestLevel?: string;
   interestNote?: string;
+  expectedValue?: number;
   nextFollowupAt?: string;
 }) {
   return apiFetch('/leads', { method: 'POST', body: JSON.stringify(body) });

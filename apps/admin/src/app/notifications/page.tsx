@@ -42,6 +42,13 @@ export default function NotificationsPage() {
             <span>{n.eventType as string}</span>
             <span className="mx-2 text-slate-400">·</span>
             <span className={n.status === 'sent' ? 'text-green-600' : 'text-amber-600'}>{n.status as string}</span>
+            <span className="mx-2 text-slate-400">·</span>
+            <span className="text-slate-500">
+              {new Date(n.createdAt as string).toLocaleString('ar-JO', { dateStyle: 'medium', timeStyle: 'short' })}
+            </span>
+            {typeof (n.payload as { message?: unknown })?.message === 'string' && (
+              <p className="mt-1 text-slate-700">{(n.payload as { message: string }).message}</p>
+            )}
           </div>
         ))}
       </div>

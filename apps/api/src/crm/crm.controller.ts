@@ -59,6 +59,13 @@ export class CrmController {
     );
   }
 
+  @Get('leads/new-count')
+  @ApiBearerAuth()
+  @RequirePermissions('leads:read')
+  newCount() {
+    return this.crm.newLeadsCount();
+  }
+
   @Get('leads/kanban')
   @ApiBearerAuth()
   @RequirePermissions('leads:read')

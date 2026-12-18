@@ -107,7 +107,7 @@ export class CrmService {
       (dto.source === 'whatsapp'
         ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
         : undefined);
-    return this.prisma.lead.create({
+    const lead = await this.prisma.lead.create({
       data: {
         tenantId,
         customerId: dto.customerId,
@@ -124,6 +124,35 @@ export class CrmService {
         car: { include: { make: true, model: true } },
       },
     });
+    // تنبيه داخلي لكل الموظفين (userId فارغ) — يظهر في الإشعارات وعدّاد العملاء
+    await this.prisma.notification
+      .create({
+        data: {
+          tenantId,
+          channel: 'inapp',
+          templateKey: 'new_lead',
+          eventType: 'new_lead',
+          status: 'sent',
+          sentAt: new Date(),
+          customerId: lead.customerId,
+          payload: {
+            leadId: lead.id,
+            message: [lead.customer.fullName, lead.customer.phone, dto.interestNote]
+              .filter(Boolean)
+              .join(' — '),
+          },
+        },
+      })
+      .catch(() => undefined);
+    return lead;
+  }
+
+  async newLeadsCount() {
+    const tenantId = await getTenantId(this.prisma);
+    const count = await this.prisma.lead.count({
+      where: { tenantId, stage: 'new', deletedAt: null },
+    });
+    return { count };
   }
 
   async updateLeadStage(id: string, dto: UpdateLeadStageDto) {

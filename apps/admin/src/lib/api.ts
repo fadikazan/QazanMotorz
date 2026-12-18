@@ -801,6 +801,10 @@ export function updateAppointmentStatus(id: string, status: string) {
   });
 }
 
+export function getNewLeadsCount() {
+  return adminFetch<{ count: number }>('/leads/new-count');
+}
+
 export function getNotifications() {
   return adminFetch<{ data: unknown[] }>('/notifications');
 }

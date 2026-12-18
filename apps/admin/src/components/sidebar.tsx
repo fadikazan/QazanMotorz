@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
@@ -21,7 +21,7 @@ import {
   Hash,
   ToggleLeft,
 } from 'lucide-react';
-import { logout } from '@/lib/api';
+import { getNewLeadsCount, logout } from '@/lib/api';
 
 type NavItem = { href: string; icon: typeof Car; label: string };
 type NavGroup = { title: string; items: NavItem[] };
@@ -62,8 +62,34 @@ const navGroups: NavGroup[] = [
   },
 ];
 
+const NEW_LEADS_POLL_MS = 60_000;
+
+/** عدد طلبات العملاء الجديدة (مرحلة «جديد») — يحدَّث كل دقيقة ويظهر في عنوان التبويب */
+function useNewLeadsCount() {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      getNewLeadsCount()
+        .then((r) => alive && setCount(r.count))
+        .catch(() => undefined);
+    load();
+    const timer = setInterval(load, NEW_LEADS_POLL_MS);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, []);
+  useEffect(() => {
+    const base = document.title.replace(/^\(\d+\)\s*/, '');
+    document.title = count > 0 ? `(${count}) ${base}` : base;
+  }, [count]);
+  return count;
+}
+
 export function Sidebar() {
   const pathname = usePathname();
+  const newLeads = useNewLeadsCount();
 
   return (
     <aside className="fixed inset-y-0 right-0 z-30 flex w-64 flex-col bg-sidebar text-white">
@@ -95,6 +121,11 @@ export function Sidebar() {
                   >
                     <item.icon className="h-5 w-5 shrink-0" />
                     {item.label}
+                    {item.href === '/crm' && newLeads > 0 && (
+                      <span className="ms-auto rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-bold text-white">
+                        {newLeads}
+                      </span>
+                    )}
                   </Link>
                 );
               })}

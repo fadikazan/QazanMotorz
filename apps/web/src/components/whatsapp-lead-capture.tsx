@@ -22,7 +22,7 @@ const DISMISS_KEY = 'qazan_wa_lead_dismissed_v1';
 /** صفحات فيها نموذج طويل — لا تُقاطَع بنافذة تلقائية */
 /** الصفحات التي فيها نموذج أو حاسبة (ومنها صفحة السيارة) لا تفتح النافذة تلقائياً */
 const NO_AUTO_OPEN =
-  /^(\/en)?\/(financing|booking|pay|contact|valuation|sell|wholesale|account|inventory\/[^/]+|cars\/[^/]+)(\/|$)/;
+  /^(\/en)?\/(financing|booking|pay|contact|valuation|sell|find-car|wholesale|account|inventory\/[^/]+|cars\/[^/]+)(\/|$)/;
 
 type SavedLead = {
   fullName: string;

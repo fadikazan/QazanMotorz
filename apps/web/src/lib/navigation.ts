@@ -42,6 +42,7 @@ export const mainNav: Array<NavLink | NavGroup> = [
       { href: '/services', labelKey: 'services' },
       { href: '/valuation', labelKey: 'valuation' },
       { href: '/sell', labelKey: 'sell' },
+      { href: '/find-car', labelKey: 'findCar' },
     ],
   },
   {
@@ -68,6 +69,7 @@ export const footerNav = {
     { href: '/financing', labelKey: 'financing' },
     { href: '/valuation', labelKey: 'valuation' },
     { href: '/sell', labelKey: 'sell' },
+    { href: '/find-car', labelKey: 'findCar' },
     { href: '/charging', labelKey: 'charging' },
     { href: '/wholesale', labelKey: 'wholesale' },
   ],

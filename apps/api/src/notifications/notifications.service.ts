@@ -46,7 +46,7 @@ export class NotificationsService {
   async list(userId?: string, page = 1) {
     const tenantId = await getTenantId(this.prisma);
     const data = await this.prisma.notification.findMany({
-      where: { tenantId, ...(userId && { userId }) },
+      where: { tenantId, ...(userId && { OR: [{ userId }, { userId: null }] }) },
       orderBy: { createdAt: 'desc' },
       take: 50,
       skip: (page - 1) * 50,
