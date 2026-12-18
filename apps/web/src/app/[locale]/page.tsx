@@ -23,18 +23,19 @@ async function loadChosenHero(loaded: HeroCar[]): Promise<HeroCar | null> {
   const id = await getHomeHeroCarId();
   if (!id) return null;
   const hit = loaded.find((c) => c.id === id);
-  if (hit) return hit.cover ? hit : null;
+  if (hit) return hit.cover && hit.cashPrice > 0 ? hit : null;
   try {
     const car = await getCar(id);
     if (car.status === 'sold') return null;
     const images = (car.images as Array<{ url: string; isCover?: boolean }> | undefined) ?? [];
     const cover = images.find((i) => i.isCover)?.url ?? images[0]?.url ?? null;
-    if (!cover) return null;
+    const cashPrice = Number(car.cashPrice ?? 0);
+    if (!cover || !(cashPrice > 0)) return null;
     return {
       id,
       title: String(car.title ?? ''),
       cover,
-      cashPrice: Number(car.cashPrice ?? 0),
+      cashPrice,
       currency: String(car.currency ?? 'JOD'),
     };
   } catch {
@@ -300,15 +301,10 @@ export default async function HomePage({
           {heroCar && (
             <Link
               href={`/inventory/${heroCar.id}`}
-              className="mt-4 inline-flex items-center gap-2 self-start rounded-xl bg-black/45 px-3 py-2 text-sm text-white backdrop-blur-sm transition hover:bg-black/60"
+              className="mt-4 inline-flex flex-col items-start gap-0.5 self-start rounded-xl bg-black/45 px-3.5 py-2 text-white backdrop-blur-sm transition hover:bg-black/60"
             >
-              <span dir="ltr" className="font-semibold">{heroCar.title}</span>
-              {heroCar.cashPrice > 0 && (
-                <>
-                  <span className="text-white/40">·</span>
-                  <Money amount={heroCar.cashPrice} baseCurrency={heroCar.currency} className="font-bold text-attention" />
-                </>
-              )}
+              <span dir="ltr" className="text-sm font-semibold">{heroCar.title}</span>
+              <Money amount={heroCar.cashPrice} baseCurrency={heroCar.currency} className="text-base font-bold text-attention" />
             </Link>
           )}
         </div>

@@ -167,6 +167,13 @@ function labelMap(map: Record<string, { ar: string; en: string }>, key: string, 
   return key || '—';
 }
 
+/** عنوان فرعي كلماته كلها موجودة في العنوان = تكرار */
+function repeatsTitle(headline: string, title: string) {
+  const words = (text: string) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const inTitle = new Set(words(title));
+  return words(headline).every((w) => inTitle.has(w));
+}
+
 function SpecRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-accent/10 py-2.5 text-sm last:border-b-0">
@@ -462,6 +469,70 @@ export function InventoryCarDetail({
       })
     : null;
 
+  const renderAbout = (compact: boolean) => {
+    const wide = compact ? '' : 'lg:grid-cols-3';
+    return (
+      <>
+    {/* الوصف — نص مختصر إن وُجد، وإلا نقاط مشتقة */}
+    {(car.summary || descriptionLines.length > 0) && (
+      <section className={compact ? 'mt-7' : 'mt-10'}>
+        <h2 className="mb-4 text-xl font-bold text-foreground">
+          {isEn ? 'Description' : 'الوصف'}
+        </h2>
+        {car.summary ? (
+          <CurrencyAwareText
+            text={car.summary}
+            baseCurrency={car.currency}
+            className="text-base leading-relaxed text-foreground/80"
+          />
+        ) : (
+          <ul className="space-y-2 text-base leading-relaxed text-foreground/80">
+            {descriptionLines.map((line) => (
+              <li key={line}>
+                <CurrencyAwareText text={line} baseCurrency={car.currency} as="span" />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    )}
+
+    {/* المواصفات / التجهيزات — شبكة بعلامات صح */}
+    {featureChecks.length > 0 && !car.highlights?.length && (
+      <section className={compact ? 'mt-7' : 'mt-10'}>
+        <h2 className="mb-4 text-xl font-bold text-foreground">
+          {isEn ? 'Specifications' : 'المواصفات'}
+        </h2>
+        <div className={`grid grid-cols-2 gap-x-4 gap-y-2.5 sm:gap-3 ${wide}`}>
+          {featureChecks.map((item) => (
+            <div key={item} className="flex min-w-0 items-start gap-1.5 text-[13px] leading-snug text-foreground/85 sm:gap-2 sm:text-sm">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+              <span>{item}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {!!car.highlights?.length && (
+      <section className={compact ? 'mt-7' : 'mt-10'}>
+        <h2 className="mb-4 text-xl font-bold text-foreground">
+          {isEn ? 'Highlights' : 'أبرز المميزات'}
+        </h2>
+        <div className={`grid grid-cols-2 gap-x-4 gap-y-2.5 sm:gap-3 ${wide}`}>
+          {car.highlights.map((item) => (
+            <div key={item} className="flex min-w-0 items-start gap-1.5 text-[13px] leading-snug text-foreground/85 sm:gap-2 sm:text-sm">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+              <span>{item}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+      </>
+    );
+  };
+
   return (
     <div className="bg-transparent pb-16">
       <div className="glass-panel border-b border-accent/20">
@@ -517,6 +588,7 @@ export function InventoryCarDetail({
                     <ReservedBadge />
                   </div>
                 )}
+                <div className="hidden px-6 pb-7 lg:block">{renderAbout(true)}</div>
               </div>
 
               {/* بطاقة المواصفات والأزرار — مثل 4jayed */}
@@ -569,7 +641,7 @@ export function InventoryCarDetail({
                     );
                   })()
                 )}
-                {car.headline && (
+                {car.headline && !repeatsTitle(car.headline, car.title) && (
                   <CurrencyAwareText
                     text={car.headline}
                     baseCurrency={car.currency}
@@ -906,62 +978,7 @@ export function InventoryCarDetail({
           </section>
         )}
 
-        {/* الوصف — نص مختصر إن وُجد، وإلا نقاط مشتقة */}
-        {(car.summary || descriptionLines.length > 0) && (
-          <section className="mt-10">
-            <h2 className="mb-4 text-xl font-bold text-foreground">
-              {isEn ? 'Description' : 'الوصف'}
-            </h2>
-            {car.summary ? (
-              <CurrencyAwareText
-                text={car.summary}
-                baseCurrency={car.currency}
-                className="text-base leading-relaxed text-foreground/80"
-              />
-            ) : (
-              <ul className="space-y-2 text-base leading-relaxed text-foreground/80">
-                {descriptionLines.map((line) => (
-                  <li key={line}>
-                    <CurrencyAwareText text={line} baseCurrency={car.currency} as="span" />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        )}
-
-        {/* المواصفات / التجهيزات — شبكة بعلامات صح */}
-        {featureChecks.length > 0 && !car.highlights?.length && (
-          <section className="mt-10">
-            <h2 className="mb-4 text-xl font-bold text-foreground">
-              {isEn ? 'Specifications' : 'المواصفات'}
-            </h2>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:gap-3 lg:grid-cols-3">
-              {featureChecks.map((item) => (
-                <div key={item} className="flex min-w-0 items-start gap-1.5 text-[13px] leading-snug text-foreground/85 sm:gap-2 sm:text-sm">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {!!car.highlights?.length && (
-          <section className="mt-10">
-            <h2 className="mb-4 text-xl font-bold text-foreground">
-              {isEn ? 'Highlights' : 'أبرز المميزات'}
-            </h2>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:gap-3 lg:grid-cols-3">
-              {car.highlights.map((item) => (
-                <div key={item} className="flex min-w-0 items-start gap-1.5 text-[13px] leading-snug text-foreground/85 sm:gap-2 sm:text-sm">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+        <div className="lg:hidden">{renderAbout(false)}</div>
 
         <FeatureChecklist features={extras?.features ?? []} isEn={isEn} />
         <ImportantDetails items={extras?.importantDetails ?? []} isEn={isEn} />

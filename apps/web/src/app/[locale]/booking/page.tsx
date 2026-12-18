@@ -11,8 +11,8 @@ import { SITE } from '@/lib/navigation';
 
 type ViewingPlace = { branchId?: string; name: string; address?: string | null; mapUrl: string };
 
-/** أوقات المعاينة: 09:00 – 21:00 (قيمة داخلية 24 ساعة) */
-const VIEWING_SLOTS = Array.from({ length: 13 }, (_, i) => {
+/** آخر موعد 20:00 لأن المعرض يغلق 21:00 (قيمة داخلية 24 ساعة) */
+const VIEWING_SLOTS = Array.from({ length: 12 }, (_, i) => {
   const h = 9 + i;
   return `${String(h).padStart(2, '0')}:00`;
 });
@@ -353,8 +353,8 @@ function BookingForm() {
     if (!VIEWING_SLOTS.includes(form.time)) {
       setError(
         isEn
-          ? 'Choose a viewing time between 09:00 AM and 09:00 PM.'
-          : 'اختر وقت معاينة بين 09:00 صباحاً و 09:00 مساءً.',
+          ? 'Choose a viewing time between 09:00 AM and 08:00 PM.'
+          : 'اختر وقت معاينة بين 09:00 صباحاً و 08:00 مساءً.',
       );
       return;
     }
@@ -507,8 +507,8 @@ function BookingForm() {
         </p>
         <p className="mt-3 rounded-xl border border-accent/20 bg-accent/5 px-3 py-2 text-xs leading-relaxed text-foreground/75">
           {isEn
-            ? 'Available every day except Friday · 09:00 AM – 09:00 PM'
-            : 'متاح كل أيام الأسبوع ما عدا الجمعة · من 09:00 صباحاً حتى 09:00 مساءً'}
+            ? 'Every day except Friday · 09:00 AM – 08:00 PM (last booking)'
+            : 'كل الأيام ما عدا الجمعة · من 09:00 صباحاً، وآخر موعد 08:00 مساءً'}
         </p>
       </div>
 

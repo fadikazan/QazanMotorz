@@ -6,9 +6,9 @@ import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
 import { Heart, Menu, MessageCircle, Phone, X } from 'lucide-react';
 import { useSavedCars } from '@/lib/shortlist';
-import { primaryNav, SITE, type NavLink, type NavGroup } from '@/lib/navigation';
+import { desktopNav, primaryNav, SITE, type NavLink, type NavGroup } from '@/lib/navigation';
 import { LocaleCurrencySwitcher } from '@/components/locale-currency-switcher';
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import { OPEN_WA_EVENT } from '@/components/whatsapp-lead-capture';
 import { getWaLeadCopy } from '@/lib/wa-lead-copy';
 import {
@@ -67,6 +67,7 @@ export function Header() {
   const t = useTranslations('nav');
   const tf = useTranslations('footer');
   const waLabel = getWaLeadCopy(useLocale()).fabLabel;
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [catalog, setCatalog] = useState<CatalogVisibility>(DEFAULT_CATALOG_VISIBILITY);
 
@@ -117,6 +118,24 @@ export function Header() {
           <SavedLink />
         </div>
 
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={tf('menu')}>
+          {desktopNav
+            .filter((item) => item.href !== '/inventory' || catalog.cars)
+            .map((item) => {
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`rounded-full px-4 py-2 text-[15px] font-semibold transition ${
+                    active ? 'bg-accent/10 text-accent' : 'text-foreground/85 hover:bg-foreground/5 hover:text-foreground'
+                  }`}
+                >
+                  {t(item.labelKey)}
+                </Link>
+              );
+            })}
+        </nav>
 
         <Link
           href="/"

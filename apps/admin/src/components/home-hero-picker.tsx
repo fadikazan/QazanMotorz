@@ -21,7 +21,7 @@ export function HomeHeroPicker() {
   useEffect(() => {
     void Promise.all([getCarsAdmin({ limit: '100', status: 'available' }), getHomeHeroAdmin()])
       .then(([list, hero]) => {
-        setCars(list.data.filter((c) => c.cover));
+        setCars(list.data.filter((c) => c.cover && c.cashPrice > 0));
         setCarId(hero.carId);
       })
       .catch(() => setMessage('تعذّر تحميل السيارات'));
@@ -61,7 +61,7 @@ export function HomeHeroPicker() {
             {cars.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.title}
-                {c.cashPrice > 0 ? ` — ${c.cashPrice.toLocaleString('en-US')} ${c.currency}` : ' — بدون سعر'}
+                {` — ${c.cashPrice.toLocaleString('en-US')} ${c.currency}`}
               </option>
             ))}
           </select>

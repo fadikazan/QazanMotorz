@@ -5,6 +5,7 @@ type RelatableCar = {
   title: string;
   year: number;
   mileage: number;
+  zeroKm?: boolean;
   cashPrice: number;
   currency: string;
   monthlyInstallment: number | null;
@@ -51,6 +52,7 @@ export function pickRelatedCars(
     title: car.title,
     year: car.year,
     mileage: car.mileage,
+    zeroKm: car.zeroKm,
     cashPrice: car.cashPrice,
     currency: car.currency,
     monthlyInstallment: car.monthlyInstallment,

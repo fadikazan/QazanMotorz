@@ -30,6 +30,14 @@ export const primaryNav: Array<NavLink | NavGroup> = [
   { href: '/about', labelKey: 'about' },
 ];
 
+/** روابط ظاهرة بجانب الشعار على الكمبيوتر */
+export const desktopNav: NavLink[] = [
+  { href: '/inventory', labelKey: 'cars' },
+  { href: '/financing', labelKey: 'financing' },
+  { href: '/sell', labelKey: 'sellCar' },
+  { href: '/about', labelKey: 'about' },
+];
+
 /** القائمة الكاملة (للتوافق مع المكوّنات القديمة) */
 export const mainNav: Array<NavLink | NavGroup> = [
   { href: '/', labelKey: 'home' },
