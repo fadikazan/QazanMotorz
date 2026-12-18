@@ -84,6 +84,9 @@ const EXTRA_KEYS = [
   'rangeKm',
   'features',
   'importantDetails',
+  'priceIncludesTax',
+  'priceIncludesTransfer',
+  'insuranceType',
 ] as const;
 const DECIMAL_EXTRAS = new Set(['transferFee', 'licenseFee', 'batteryKwh']);
 
@@ -363,6 +366,21 @@ export class CarsService {
     if (filters.transmission) where.transmission = filters.transmission;
     if (filters.bodyType) where.bodyType = filters.bodyType;
     if (filters.origin) where.origin = filters.origin;
+    if (filters.customs) where.customsStatus = filters.customs;
+    if (filters.insurance) where.insuranceType = filters.insurance;
+    const and: Prisma.CarWhereInput[] = [];
+    if (filters.licensed) {
+      const now = new Date();
+      const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      and.push(
+        filters.licensed === 'yes'
+          ? { licensedUntil: { gte: month } }
+          : { OR: [{ licensedUntil: null }, { licensedUntil: { lt: month } }] },
+      );
+    }
+    // التمويل البنكي متاح لكل سيارة بسعر نقدي حقيقي
+    if (filters.payment === 'finance') and.push({ cashPrice: { gt: 0 } });
+    if (and.length) where.AND = and;
     if (filters.mileageMin != null || filters.mileageMax != null) {
       where.mileage = {
         ...(filters.mileageMin != null && { gte: filters.mileageMin }),
@@ -495,6 +513,68 @@ export class CarsService {
     if (opts?.forAdmin) return detail;
     const [publicDetail] = await this.withValidBundles(car.tenantId, [detail]);
     return { ...publicDetail, internalNotes: null };
+  }
+
+  async subscribePriceAlert(carId: string, phone: string, name?: string) {
+    const car = await this.prisma.car.findFirst({
+      where: { id: carId, deletedAt: null, status: { in: ['available', 'reserved'] } },
+      select: { id: true, tenantId: true, cashPrice: true },
+    });
+    if (!car) throw new NotFoundException('Car not found');
+    await this.prisma.carPriceAlert.upsert({
+      where: { carId_phone: { carId, phone } },
+      create: {
+        tenantId: car.tenantId,
+        carId,
+        phone,
+        name: name?.trim() || null,
+        priceAtSubscribe: car.cashPrice,
+      },
+      update: { name: name?.trim() || undefined, priceAtSubscribe: car.cashPrice, notifiedAt: null },
+    });
+    return { ok: true };
+  }
+
+  /** إشعار داخلي بأرقام المشتركين الذين ينتظرون نزول السعر — الإدارة تبلغهم يدوياً */
+  private async notifyPriceDrop(
+    car: {
+      id: string;
+      tenantId: string;
+      year: number;
+      cashPrice: Prisma.Decimal;
+      make: { name: string };
+      model: { name: string };
+    },
+    oldPrice: number,
+  ) {
+    const newPrice = car.cashPrice;
+    const alerts = await this.prisma.carPriceAlert.findMany({
+      where: { carId: car.id, priceAtSubscribe: { gt: newPrice } },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (!alerts.length) return;
+    const title = `${car.make.name} ${car.model.name} ${car.year}`;
+    const people = alerts.map((a) => (a.name ? `${a.name} ${a.phone}` : a.phone)).join('، ');
+    await this.prisma.$transaction([
+      this.prisma.notification.create({
+        data: {
+          tenantId: car.tenantId,
+          channel: 'inapp',
+          templateKey: 'price_drop',
+          eventType: 'price_drop',
+          status: 'sent',
+          sentAt: new Date(),
+          payload: {
+            carId: car.id,
+            message: `نزل سعر ${title} من ${oldPrice} إلى ${Number(newPrice)} — أبلغ ${alerts.length}: ${people}`,
+          },
+        },
+      }),
+      this.prisma.carPriceAlert.updateMany({
+        where: { id: { in: alerts.map((a) => a.id) } },
+        data: { notifiedAt: new Date(), priceAtSubscribe: newPrice },
+      }),
+    ]);
   }
 
   private async resolveTrimId(modelId: string, trimId?: string, trimName?: string) {
@@ -770,6 +850,13 @@ export class CarsService {
 
     if (car.status === 'available') {
       await this.syncSearch(car, car.tenantId);
+    }
+
+    const newPrice = Number(car.cashPrice);
+    if (newPrice > 0 && newPrice < Number(existing.cashPrice)) {
+      await this.notifyPriceDrop(car, Number(existing.cashPrice)).catch((err) =>
+        this.logger.warn(`تنبيه نزول السعر فشل: ${(err as Error).message}`),
+      );
     }
 
     if (

@@ -16,6 +16,8 @@ import {
 import { SITE } from '@/lib/navigation';
 import { pickRelatedCars } from '@/lib/related-cars';
 import { parseCarExtras } from '@/lib/car-extras';
+import { localizeCarTitle } from '@/lib/car-brands';
+import { formatMileage } from '@/lib/utils';
 
 /** دائماً اجلب أحدث بيانات السيارة والفرع */
 export const dynamic = 'force-dynamic';
@@ -30,11 +32,47 @@ function nameOf(v: unknown): string {
   return '';
 }
 
+/** صورة مشاركة خفيفة (JPEG عبر مُحسّن Next) — واتساب يتجاهل الصور الثقيلة */
+function shareImage(url: string) {
+  return `/_next/image?url=${encodeURIComponent(url)}&w=1200&q=75`;
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const isEn = (await getLocale()) === 'en';
   try {
     const car = await getCar(id);
-    return { title: `${car.title as string} — Qazan Motors` };
+    const title = `${localizeCarTitle(String(car.title ?? ''), isEn)} — ${isEn ? 'Qazan Motors' : 'قازان موتورز'}`;
+    const price = Number(car.cashPrice ?? 0);
+    const sold = car.status === 'sold';
+    const description = [
+      isEn ? `Year ${car.year}` : `موديل ${car.year}`,
+      formatMileage(Number(car.mileage ?? 0), isEn),
+      sold
+        ? isEn ? 'Sold' : 'مباعة'
+        : price > 0
+          ? `${price.toLocaleString('en-US')} ${isEn ? 'JOD' : 'دينار'}`
+          : isEn ? 'Price on request' : 'السعر عند الاستفسار',
+      isEn ? 'Photos, specs & viewing booking' : 'الصور والمواصفات وحجز معاينة',
+    ].join(' · ');
+    const images = (car.images as Array<{ url: string; isCover?: boolean }> | undefined) ?? [];
+    const cover = (images.find((i) => i.isCover) ?? images[0])?.url;
+    const path = `${isEn ? '/en' : ''}/inventory/${id}`;
+    return {
+      title,
+      description,
+      alternates: { canonical: path },
+      openGraph: {
+        type: 'website',
+        siteName: isEn ? 'Qazan Motors' : 'قازان موتورز',
+        locale: isEn ? 'en_US' : 'ar_JO',
+        url: path,
+        title,
+        description,
+        ...(cover && { images: [{ url: shareImage(cover), width: 1200, alt: title }] }),
+      },
+      twitter: { card: 'summary_large_image', title, description },
+    };
   } catch {
     return { title: 'Car — Qazan Motors' };
   }

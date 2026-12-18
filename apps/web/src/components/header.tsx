@@ -4,7 +4,8 @@ import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, Menu, Phone, User, X } from 'lucide-react';
+import { ChevronDown, Heart, Menu, Phone, User, X } from 'lucide-react';
+import { useSavedCars } from '@/lib/shortlist';
 import { primaryNav, SITE, type NavGroup, type NavLink } from '@/lib/navigation';
 import { LocaleCurrencySwitcher } from '@/components/locale-currency-switcher';
 import { Link } from '@/i18n/navigation';
@@ -143,6 +144,7 @@ export function Header() {
             <User className="h-4 w-4" />
             {t('login')}
           </Link>
+          <SavedLink />
           <button
             type="button"
             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-foreground/30 text-foreground lg:hidden"
@@ -243,5 +245,24 @@ export function Header() {
         document.body,
       )}
     </header>
+  );
+}
+
+/** قلب المحفوظات — يظهر فقط عند وجود سيارات محفوظة */
+function SavedLink() {
+  const count = Object.keys(useSavedCars()).length;
+  const t = useTranslations('nav');
+  if (!count) return null;
+  return (
+    <Link
+      href="/saved"
+      aria-label={t('saved')}
+      className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-attention/50 text-attention"
+    >
+      <Heart className="h-5 w-5 fill-current" />
+      <span className="absolute -end-1 -top-1 min-w-5 rounded-full bg-attention px-1 text-center text-[11px] font-bold leading-5 text-white">
+        {count}
+      </span>
+    </Link>
   );
 }

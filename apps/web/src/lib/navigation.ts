@@ -70,6 +70,8 @@ export const footerNav = {
     { href: '/valuation', labelKey: 'valuation' },
     { href: '/sell', labelKey: 'sell' },
     { href: '/find-car', labelKey: 'findCar' },
+    { href: '/compare', labelKey: 'compare' },
+    { href: '/saved', labelKey: 'saved' },
     { href: '/charging', labelKey: 'charging' },
     { href: '/wholesale', labelKey: 'wholesale' },
   ],

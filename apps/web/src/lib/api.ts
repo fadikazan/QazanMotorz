@@ -158,6 +158,13 @@ export function searchCars(q: string) {
   return apiFetch<Array<Record<string, unknown>>>(`/cars/search?q=${encodeURIComponent(q)}`);
 }
 
+export function subscribePriceAlert(carId: string, body: { phone: string; name?: string }) {
+  return apiFetch<{ ok: boolean }>(`/cars/${carId}/price-alerts`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+}
+
 export function getCar(id: string) {
   return apiFetch<Record<string, unknown>>(`/cars/${id}`);
 }

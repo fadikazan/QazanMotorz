@@ -6,7 +6,39 @@ import { useLocale } from 'next-intl';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { loadInventoryFacets, type InventoryFacets } from '@/lib/inventory-facets';
-import { ORIGIN_LABELS } from '@/lib/car-extras';
+import { INSURANCE_LABELS, ORIGIN_LABELS } from '@/lib/car-extras';
+
+type ChoiceKey = 'licensed' | 'customs' | 'insurance' | 'payment';
+type Choice = { key: ChoiceKey; label: [string, string]; options: Array<[string, string, string]> };
+
+const CHOICES: Choice[] = [
+  {
+    key: 'licensed',
+    label: ['الترخيص', 'License'],
+    options: [
+      ['yes', 'مرخّصة', 'Licensed'],
+      ['no', 'غير مرخّصة', 'Not licensed'],
+    ],
+  },
+  {
+    key: 'customs',
+    label: ['الجمرك', 'Customs'],
+    options: [
+      ['cleared', 'مجمركة', 'Cleared'],
+      ['free', 'حرة', 'Free zone'],
+    ],
+  },
+  {
+    key: 'insurance',
+    label: ['التأمين', 'Insurance'],
+    options: Object.entries(INSURANCE_LABELS).map(([k, l]) => [k, l.ar, l.en]),
+  },
+  {
+    key: 'payment',
+    label: ['طريقة الدفع', 'Payment'],
+    options: [['finance', 'تمويل بنكي متاح', 'Bank financing available']],
+  },
+];
 
 /** مفاتيح الفلتر في الرابط — تقرأها InventoryGrid */
 export const FILTER_KEYS = [
@@ -20,6 +52,10 @@ export const FILTER_KEYS = [
   'fuel',
   'body',
   'origin',
+  'licensed',
+  'customs',
+  'insurance',
+  'payment',
 ] as const;
 type FilterKey = (typeof FILTER_KEYS)[number];
 type FilterState = Record<FilterKey, string>;
@@ -201,6 +237,19 @@ export function InventoryFilters() {
               ))}
             </select>
           </label>
+          {CHOICES.map((c) => (
+            <label key={c.key}>
+              {label(c.label[0], c.label[1])}
+              <select className={field} value={state[c.key]} onChange={(e) => set({ [c.key]: e.target.value })}>
+                <option value="">{c.key === 'payment' ? (isEn ? 'Cash or financing' : 'كاش أو تمويل') : isEn ? 'All' : 'الكل'}</option>
+                {c.options.map(([v, ar, en]) => (
+                  <option key={v} value={v}>
+                    {isEn ? en : ar}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
           <div className="flex items-end gap-2 sm:col-span-2">
             <button
               type="submit"

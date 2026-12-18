@@ -7,6 +7,7 @@ import {
   IsObject,
   IsOptional,
   IsString,
+  IsIn,
   IsUUID,
   Matches,
   Max,
@@ -17,6 +18,9 @@ import {
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { CarStatus, FuelType, TransmissionType, BodyType, CustomsStatus } from '@qazan/db';
+import { IsPhone } from '../../common/phone';
+
+export const INSURANCE_TYPES = ['comprehensive', 'compulsory', 'none'];
 
 export class CarInsurancePriceInputDto {
   @IsUUID()
@@ -128,6 +132,26 @@ export class CarFiltersDto {
   @IsOptional()
   @IsString()
   origin?: string;
+
+  @ApiPropertyOptional({ enum: ['yes', 'no'] })
+  @IsOptional()
+  @IsIn(['yes', 'no'])
+  licensed?: 'yes' | 'no';
+
+  @ApiPropertyOptional({ enum: CustomsStatus })
+  @IsOptional()
+  @IsEnum(CustomsStatus)
+  customs?: CustomsStatus;
+
+  @ApiPropertyOptional({ enum: INSURANCE_TYPES })
+  @IsOptional()
+  @IsIn(INSURANCE_TYPES)
+  insurance?: string;
+
+  @ApiPropertyOptional({ enum: ['finance'] })
+  @IsOptional()
+  @IsIn(['finance'])
+  payment?: 'finance';
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -277,6 +301,28 @@ export class CarExtrasDto {
   @ValidateNested({ each: true })
   @Type(() => CarImportantDetailDto)
   importantDetails?: CarImportantDetailDto[];
+
+  @IsOptional()
+  @IsBoolean()
+  priceIncludesTax?: boolean | null;
+
+  @IsOptional()
+  @IsBoolean()
+  priceIncludesTransfer?: boolean | null;
+
+  @IsOptional()
+  @IsIn(INSURANCE_TYPES)
+  insuranceType?: string | null;
+}
+
+export class CreatePriceAlertDto {
+  @IsPhone()
+  phone!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  name?: string;
 }
 
 export class CarImportantDetailDto {

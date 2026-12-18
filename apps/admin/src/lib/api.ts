@@ -220,6 +220,9 @@ export type CarExtras = {
   rangeKm?: number | null;
   features?: string[];
   importantDetails?: Array<{ url: string; caption?: string }>;
+  priceIncludesTax?: boolean | null;
+  priceIncludesTransfer?: boolean | null;
+  insuranceType?: string | null;
 };
 
 export type CarDetail = CarExtras & {

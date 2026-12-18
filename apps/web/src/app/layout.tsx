@@ -4,6 +4,7 @@ import { getLocale } from 'next-intl/server';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { WhatsAppButton } from '@/components/whatsapp-button';
+import { CompareBar } from '@/components/shortlist-buttons';
 import { SiteBackdrop } from '@/components/site-backdrop';
 import { AppProviders } from '@/components/app-providers';
 import { FormValidationMessages } from '@/components/form-validation-messages';
@@ -24,8 +25,15 @@ export const viewport: Viewport = {
 };
 
 export const metadata = {
+  metadataBase: new URL('https://qazanmotors.com'),
   title: 'Qazan Motors — سيارات',
   description: 'معرض سيارات متكامل — كاش وتقسيط وتجربة فاخرة',
+  openGraph: {
+    type: 'website',
+    siteName: 'قازان موتورز',
+    locale: 'ar_JO',
+    images: [{ url: '/brand/qazan-logo-black.png', alt: 'Qazan Motors' }],
+  },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -51,6 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Footer />
             </div>
             <WhatsAppButton />
+            <CompareBar />
           </div>
           <FormValidationMessages />
         </AppProviders>

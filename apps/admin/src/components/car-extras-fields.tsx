@@ -55,7 +55,21 @@ const NUMERIC = [
 ] as const;
 type NumericKey = (typeof NUMERIC)[number];
 
+const INSURANCE_AR: Record<string, string> = {
+  comprehensive: 'تأمين شامل',
+  compulsory: 'تأمين إلزامي',
+  none: 'غير مؤمّنة',
+};
+
+/** '' = لا يُعرض، 'yes' / 'no' */
+type TriState = '' | 'yes' | 'no';
+const fromBool = (v: boolean | null | undefined): TriState => (v == null ? '' : v ? 'yes' : 'no');
+const toBool = (v: TriState) => (v === '' ? null : v === 'yes');
+
 export type CarExtrasForm = Record<NumericKey, string> & {
+  priceIncludesTax: TriState;
+  priceIncludesTransfer: TriState;
+  insuranceType: string;
   carseerReportUrl: string;
   licensedUntil: string;
   origin: string;
@@ -71,6 +85,9 @@ export function extrasFromCar(d: CarExtras): CarExtrasForm {
       NumericKey,
       string
     >),
+    priceIncludesTax: fromBool(d.priceIncludesTax),
+    priceIncludesTransfer: fromBool(d.priceIncludesTransfer),
+    insuranceType: d.insuranceType ?? '',
     carseerReportUrl: d.carseerReportUrl ?? '',
     licensedUntil: d.licensedUntil ?? '',
     origin: d.origin ?? '',
@@ -84,6 +101,9 @@ export function extrasPayload(f: CarExtrasForm): CarExtras {
   const num = (v: string) => (v.trim() === '' ? null : Number(v));
   return {
     ...(Object.fromEntries(NUMERIC.map((k) => [k, num(f[k])])) as Record<NumericKey, number | null>),
+    priceIncludesTax: toBool(f.priceIncludesTax),
+    priceIncludesTransfer: toBool(f.priceIncludesTransfer),
+    insuranceType: f.insuranceType || null,
     carseerReportUrl: f.carseerReportUrl.trim() || null,
     licensedUntil: f.licensedUntil || null,
     origin: f.origin || null,
@@ -159,8 +179,45 @@ export function CarExtrasFields({ value, fuelType, onChange }: Props) {
     }
   }
 
+  const triSelect = (key: 'priceIncludesTax' | 'priceIncludesTransfer', label: string) => (
+    <label className="block text-sm">
+      <span className="mb-1 block text-xs font-medium text-slate-500">{label}</span>
+      <select
+        className={input}
+        value={value[key]}
+        onChange={(e) => set({ [key]: e.target.value as TriState })}
+      >
+        <option value="">— لا يُعرض</option>
+        <option value="yes">شامل</option>
+        <option value="no">غير شامل</option>
+      </select>
+    </label>
+  );
+
   return (
     <div className="grid gap-4 sm:col-span-2">
+      <section className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+        <h3 className="mb-3 text-sm font-bold text-slate-800">توضيح السعر والتأمين</h3>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {triSelect('priceIncludesTax', 'السعر والضريبة')}
+          {triSelect('priceIncludesTransfer', 'السعر ونقل الملكية')}
+          <label className="block text-sm">
+            <span className="mb-1 block text-xs font-medium text-slate-500">التأمين</span>
+            <select
+              className={input}
+              value={value.insuranceType}
+              onChange={(e) => set({ insuranceType: e.target.value })}
+            >
+              <option value="">—</option>
+              {Object.entries(INSURANCE_AR).map(([k, label]) => (
+                <option key={k} value={k}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </section>
       <section className="rounded-xl border border-orange-200 bg-orange-50/40 p-4">
         <h3 className="text-sm font-bold text-slate-800">تقرير Carseer</h3>
         <p className="mb-3 text-xs text-slate-500">

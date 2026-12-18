@@ -14,10 +14,32 @@ export type CarExtras = {
   rangeKm: number | null;
   features: string[];
   importantDetails: Array<{ url: string; caption: string }>;
+  priceIncludesTax: boolean | null;
+  priceIncludesTransfer: boolean | null;
+  insuranceType: string | null;
   publishedAt: string | null;
 };
 
 type Label = { ar: string; en: string };
+
+export const INSURANCE_LABELS: Record<string, Label> = {
+  comprehensive: { ar: 'تأمين شامل', en: 'Comprehensive insurance' },
+  compulsory: { ar: 'تأمين إلزامي', en: 'Compulsory insurance' },
+  none: { ar: 'غير مؤمّنة', en: 'Not insured' },
+};
+
+/** «السعر شامل الضريبة · غير شامل نقل الملكية» — null إن لم تُحدَّد */
+export function priceClarity(extras: CarExtras | undefined, isEn: boolean) {
+  if (!extras) return null;
+  const part = (v: boolean | null, ar: string, en: string) =>
+    v == null ? null : isEn ? `${v ? 'Includes' : 'Excludes'} ${en}` : `${v ? 'شامل' : 'غير شامل'} ${ar}`;
+  const parts = [
+    part(extras.priceIncludesTax, 'الضريبة', 'tax'),
+    part(extras.priceIncludesTransfer, 'نقل الملكية', 'ownership transfer'),
+  ].filter(Boolean);
+  if (!parts.length) return null;
+  return `${isEn ? 'Price: ' : 'السعر '}${parts.join(' · ')}`;
+}
 
 export const ORIGIN_LABELS: Record<string, Label> = {
   gcc: { ar: 'خليجي', en: 'GCC' },
@@ -100,6 +122,10 @@ export function parseCarExtras(raw: Record<string, unknown>): CarExtras {
           .filter((d) => typeof d?.url === 'string' && d.url)
           .map((d) => ({ url: d.url as string, caption: str(d.caption) ?? '' }))
       : [],
+    priceIncludesTax: typeof raw.priceIncludesTax === 'boolean' ? raw.priceIncludesTax : null,
+    priceIncludesTransfer:
+      typeof raw.priceIncludesTransfer === 'boolean' ? raw.priceIncludesTransfer : null,
+    insuranceType: str(raw.insuranceType),
     publishedAt: str(raw.publishedAt),
   };
 }

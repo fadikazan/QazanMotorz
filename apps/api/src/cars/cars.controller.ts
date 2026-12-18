@@ -27,6 +27,7 @@ import {
   CarFiltersDto,
   CreateCarDto,
   CreateMakeDto,
+  CreatePriceAlertDto,
   UpdateCarDto,
   UpdateCarStatusDto,
   UpdateMakeDto,
@@ -274,6 +275,13 @@ export class CarsController {
   @ApiOperation({ summary: 'Replace car gallery images' })
   replaceImages(@Param('id') id: string, @Body() dto: ReplaceCarImagesDto) {
     return this.carsService.replaceImages(id, dto.images ?? []);
+  }
+
+  @Public()
+  @Post(':id/price-alerts')
+  @ApiOperation({ summary: 'Subscribe to a price drop alert (staff notify manually)' })
+  subscribePriceAlert(@Param('id') id: string, @Body() dto: CreatePriceAlertDto) {
+    return this.carsService.subscribePriceAlert(id, dto.phone, dto.name);
   }
 
   @Patch(':id')

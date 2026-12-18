@@ -22,7 +22,9 @@ import { SITE } from '@/lib/navigation';
 import { payHref } from '@/lib/demo-payments';
 import { PayLink } from '@/components/pay-link';
 import { formatMileage } from '@/lib/utils';
-import { originLabel, type CarExtras } from '@/lib/car-extras';
+import { INSURANCE_LABELS, originLabel, priceClarity, type CarExtras } from '@/lib/car-extras';
+import { ShortlistButtons } from '@/components/shortlist-buttons';
+import { PriceAlertPrompt, PurchaseRequestButton } from '@/components/car-lead-actions';
 import {
   CarHistoryCard,
   CarseerButton,
@@ -222,6 +224,7 @@ export function InventoryCarDetail({
   const sold = car.status === 'sold';
   const reserved = car.status === 'reserved';
   const [highlightActive, setHighlightActive] = useState(0);
+  const [priceAlertOpen, setPriceAlertOpen] = useState(false);
 
   const colorOptions = useMemo(() => {
     const fromVariants = (car.colorVariants ?? [])
@@ -451,6 +454,8 @@ export function InventoryCarDetail({
     const origin = originLabel(extras.origin, isEn);
     const km = isEn ? 'km' : 'كم';
     if (origin) extraSpecs.push([isEn ? 'Origin' : 'المنشأ', origin]);
+    const insurance = extras.insuranceType ? INSURANCE_LABELS[extras.insuranceType] : null;
+    if (insurance) extraSpecs.push([isEn ? 'Insurance' : 'التأمين', isEn ? insurance.en : insurance.ar]);
     if (extras.engineCc) extraSpecs.push([isEn ? 'Engine capacity' : 'سعة المحرك', `\u2066${extras.engineCc.toLocaleString('en-US')} cc\u2069`]);
     if (extras.cylinders) extraSpecs.push([isEn ? 'Cylinders' : 'السلندرات', String(extras.cylinders)]);
     if (extras.horsepower) extraSpecs.push([isEn ? 'Power' : 'القوة', `${extras.horsepower} ${isEn ? 'hp' : 'حصان'}`]);
@@ -592,6 +597,11 @@ export function InventoryCarDetail({
                         isEn ? 'Price on request' : 'السعر عند الاستفسار'
                       )}
                     </p>
+                    {!sold && hasPrice && priceClarity(extras, isEn) && (
+                      <p className="mt-1.5 text-xs font-semibold text-foreground/70">
+                        {priceClarity(extras, isEn)}
+                      </p>
+                    )}
                     {showFinance && car.cashPrice > 0 && (
                       <p className="mt-2 text-[11px] text-foreground/45">
                         {isEn
@@ -600,6 +610,23 @@ export function InventoryCarDetail({
                       </p>
                     )}
                   </div>
+                  {!sold && (
+                    <>
+                      <PurchaseRequestButton
+                        carId={car.id}
+                        carTitle={localizeCarTitle(car.title, isEn)}
+                        isEn={isEn}
+                        financeAvailable={showFinance}
+                      />
+                      <ShortlistButtons
+                        id={car.id}
+                        variant="full"
+                        car={{ price: car.cashPrice, title: car.title, cover: car.cover || null }}
+                        onSaved={() => hasPrice && setPriceAlertOpen(true)}
+                      />
+                      {priceAlertOpen && <PriceAlertPrompt carId={car.id} isEn={isEn} />}
+                    </>
+                  )}
                 </div>
 
                 <div className="glass-shade rounded-2xl px-4 py-1">

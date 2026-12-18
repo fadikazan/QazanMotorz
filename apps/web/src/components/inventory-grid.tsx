@@ -22,6 +22,10 @@ const API_PARAM: Record<(typeof FILTER_KEYS)[number], string> = {
   fuel: 'fuel',
   body: 'bodyType',
   origin: 'origin',
+  licensed: 'licensed',
+  customs: 'customs',
+  insurance: 'insurance',
+  payment: 'payment',
 };
 
 type Car = CarListResponse['data'][number];
