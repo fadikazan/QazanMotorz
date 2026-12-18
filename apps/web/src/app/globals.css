@@ -49,6 +49,18 @@ body {
   }
 }
 
+/* صورة الواجهة تذوب في الخلفية بدل حدّ واضح */
+.hero-fade {
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent, #000 14%, #000 82%, transparent),
+    linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 14%, #000 82%, transparent),
+    linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect;
+}
+
 /* تباعد الحروف يقطّع الحروف العربية المتصلة */
 [dir="rtl"] [class*="tracking-"] {
   letter-spacing: 0 !important;

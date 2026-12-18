@@ -264,19 +264,21 @@ export default async function HomePage({
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-black">
-        {heroCar?.cover && (
-          <Image
-            src={heroCar.cover}
-            alt={heroCar.title}
-            fill
-            priority
-            quality={90}
-            sizes="100vw"
-            className="-z-10 object-cover object-center"
-          />
-        )}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/35 via-45% to-transparent" />
+      <section className="relative isolate overflow-hidden">
+        <div className="hero-fade absolute inset-0 -z-10 bg-black">
+          {heroCar?.cover && (
+            <Image
+              src={heroCar.cover}
+              alt={heroCar.title}
+              fill
+              priority
+              quality={90}
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 via-45% to-transparent" />
+        </div>
         <div className="mx-auto flex min-h-[300px] max-w-7xl flex-col justify-end px-4 pb-6 pt-16 md:min-h-[420px] md:pb-10">
           <h1 className="font-display max-w-2xl text-3xl font-bold leading-[1.25] text-white drop-shadow md:text-5xl">
             {isEn ? 'Your next car — a clear price and a viewing on your time' : 'سيارتك الجاية، بسعر واضح ومعاينة على موعدك'}
