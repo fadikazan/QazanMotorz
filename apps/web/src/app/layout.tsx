@@ -32,9 +32,11 @@ export const metadata = {
   appleWebApp: { capable: true, title: 'Qazan Motors', statusBarStyle: 'black' },
   openGraph: {
     type: 'website',
-    siteName: 'قازان موتورز',
+    siteName: 'Qazan Motors',
     locale: 'ar_JO',
-    images: [{ url: '/brand/qazan-logo-black.png', alt: 'Qazan Motors' }],
+    title: 'قازان موتورز | سيارتك الجاية بسعر واضح',
+    description: 'عروض سيارات موثوقة من المعارض والمالكين — كاش وتقسيط، واحجز معاينتك على موعدك.',
+    images: [{ url: '/brand/og-share.jpg', width: 1200, height: 630, alt: 'Qazan Motors' }],
   },
 };
 
