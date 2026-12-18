@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Car, CreditCard, ClipboardList, Users, CalendarCheck } from 'lucide-react';
+import { Car, CreditCard, ClipboardList, Users, CalendarCheck, Inbox } from 'lucide-react';
 import { AdminShell } from '@/components/sidebar';
 import { APPT_STATUS_AR, getDashboardStats, type DashboardStats } from '@/lib/api';
 
 const QUICK = [
+  { href: '/requests', icon: Inbox, label: 'صندوق الطلبات', desc: 'كل طلبات الموقع بنوعها ومرحلتها' },
   { href: '/inventory', icon: Car, label: 'السيارات', desc: 'إدارة السيارات والصور والمواصفات' },
   { href: '/partners', icon: CreditCard, label: 'المعارض والشركاء', desc: 'معارض · بنوك · تأمين · فحص · كفالة' },
   { href: '/financing', icon: CreditCard, label: 'طلبات التمويل', desc: 'مراجعة وموافقة الطلبات' },
@@ -29,7 +30,7 @@ export default function DashboardPage() {
         { label: 'السيارات المتاحة', value: stats.availableCars },
         { label: 'مواعيد معاينة جديدة', value: stats.pendingAppointments ?? 0 },
         { label: 'عملاء جدد (الشهر)', value: stats.newCustomers },
-        { label: 'Leads جديدة', value: stats.newLeads },
+        { label: 'طلبات جديدة', value: stats.newLeads },
         { label: 'طلبات تمويل', value: stats.financingRequests },
         { label: 'أقساط متأخرة', value: stats.overdueInstallments },
         { label: 'إيرادات الشهر', value: `${stats.revenueThisMonth.toLocaleString('en-US')} JOD` },

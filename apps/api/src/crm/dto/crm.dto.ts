@@ -2,6 +2,7 @@ import {
   IsDateString,
   IsEmail,
   IsEnum,
+  IsIn,
   IsNumber,
   IsOptional,
   IsString,
@@ -12,6 +13,7 @@ import {
 import { Transform, Type } from 'class-transformer';
 import { CustomerSource, InterestLevel, LeadStage } from '@prisma/client';
 import { IsPhone } from '../../common/phone';
+import { LEAD_REQUEST_TYPES } from '../request-types';
 
 export class CreateCustomerDto {
   @IsString()
@@ -53,6 +55,10 @@ export class CreateLeadDto {
   @IsOptional()
   @IsEnum(CustomerSource)
   source?: CustomerSource;
+
+  @IsOptional()
+  @IsIn(Object.keys(LEAD_REQUEST_TYPES))
+  requestType?: string;
 
   @IsOptional()
   @IsEnum(InterestLevel)
@@ -133,4 +139,23 @@ export class CreateInteractionDto {
 export class AssignLeadDto {
   @IsUUID()
   userId!: string;
+}
+
+export class LeadInboxQueryDto {
+  @IsOptional()
+  @IsIn(Object.keys(LEAD_REQUEST_TYPES))
+  type?: string;
+
+  @IsOptional()
+  @IsIn(['new', 'active', 'closed', 'all'])
+  status?: 'new' | 'active' | 'closed' | 'all';
+
+  @IsOptional()
+  @IsString()
+  q?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  page?: number;
 }

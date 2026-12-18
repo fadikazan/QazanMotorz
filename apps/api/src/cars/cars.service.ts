@@ -7,6 +7,7 @@ import { SiteFeaturesService } from '../site-features/site-features.service';
 import { TranslateService } from '../common/translate.service';
 import { PlatesService } from '../plates/plates.service';
 import { CarFiltersDto, CreateCarDto, UpdateCarDto } from './dto/car.dto';
+import { notifyNewLead } from '../crm/request-types';
 
 type ImageInput = {
   url: string;
@@ -537,9 +538,20 @@ export class CarsService {
   async subscribePriceAlert(carId: string, phone: string, name?: string) {
     const car = await this.prisma.car.findFirst({
       where: { id: carId, deletedAt: null, status: { in: ['available', 'reserved'] } },
-      select: { id: true, tenantId: true, cashPrice: true },
+      select: {
+        id: true,
+        tenantId: true,
+        cashPrice: true,
+        year: true,
+        make: { select: { name: true } },
+        model: { select: { name: true } },
+      },
     });
     if (!car) throw new NotFoundException('Car not found');
+    const existing = await this.prisma.carPriceAlert.findUnique({
+      where: { carId_phone: { carId, phone } },
+      select: { id: true },
+    });
     await this.prisma.carPriceAlert.upsert({
       where: { carId_phone: { carId, phone } },
       create: {
@@ -551,6 +563,25 @@ export class CarsService {
       },
       update: { name: name?.trim() || undefined, priceAtSubscribe: car.cashPrice, notifiedAt: null },
     });
+    if (!existing) {
+      const customer = await this.prisma.customer.create({
+        data: { tenantId: car.tenantId, fullName: name?.trim() || phone, phone, source: 'website', status: 'lead' },
+      });
+      const note = `تنبيه نزول السعر: ${car.make.name} ${car.model.name} ${car.year} (السعر الحالي ${Number(car.cashPrice)})`;
+      const lead = await this.prisma.lead.create({
+        data: {
+          tenantId: car.tenantId,
+          customerId: customer.id,
+          carId,
+          source: 'website',
+          requestType: 'price_alert',
+          interestLevel: 'warm',
+          interestNote: note,
+          stage: 'new',
+        },
+      });
+      await notifyNewLead(this.prisma, lead, [customer.fullName, phone, note]);
+    }
     return { ok: true };
   }
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { AdminShell } from '@/components/sidebar';
 import { getNotifications, sendNotification } from '@/lib/api';
 
@@ -48,6 +49,11 @@ export default function NotificationsPage() {
             </span>
             {typeof (n.payload as { message?: unknown })?.message === 'string' && (
               <p className="mt-1 text-slate-700">{(n.payload as { message: string }).message}</p>
+            )}
+            {n.eventType === 'new_lead' && (
+              <Link href="/requests" className="mt-1 inline-block text-xs font-semibold text-primary hover:underline">
+                فتح في صندوق الطلبات
+              </Link>
             )}
           </div>
         ))}

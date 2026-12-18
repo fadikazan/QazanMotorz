@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, OnModuleInit } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { getTenantId, paginate, paginatedMeta } from '../common/helpers';
 import {
@@ -8,11 +9,80 @@ import {
   UpdateLeadStageDto,
   UpdateLeadDto,
   AssignLeadDto,
+  LeadInboxQueryDto,
 } from './dto/crm.dto';
+import { LEAD_REQUEST_TYPES, LEAD_STATUS_STAGES, notifyNewLead } from './request-types';
+
+const INBOX_PAGE_SIZE = 30;
+
+/** تصنيف الطلبات القديمة (قبل حقل النوع) من نص الاهتمام الذي يكتبه الموقع */
+const LEGACY_NOTE_PREFIXES: Array<[string, string]> = [
+  ['طلب معاينة', 'booking'],
+  ['حجز معاينة', 'booking'],
+  ['طلب شراء', 'purchase'],
+  ['عرض سيارة للبيع', 'sell'],
+  ['ندوّر لك', 'find_car'],
+  ['طلب تمويل', 'financing'],
+  ['مهتم بـ', 'whatsapp'],
+  ['تواصل عبر واتساب', 'whatsapp'],
+];
+const CONTACT_NOTE_PREFIX = 'رسالة من صفحة اتصل بنا';
 
 @Injectable()
-export class CrmService {
+export class CrmService implements OnModuleInit {
+  private readonly logger = new Logger(CrmService.name);
+
   constructor(private prisma: PrismaService) {}
+
+  onModuleInit() {
+    void this.classifyLegacyRequests().catch((e) => this.logger.warn(`legacy requests: ${e}`));
+  }
+
+  /** يُصنّف الطلبات بلا نوع، ويحوّل رسائل «اتصل بنا» القديمة (زبون بلا طلب) إلى طلبات — يمس السجلات الناقصة فقط */
+  private async classifyLegacyRequests() {
+    for (const [prefix, requestType] of LEGACY_NOTE_PREFIXES) {
+      await this.prisma.lead.updateMany({
+        where: { requestType: null, interestNote: { startsWith: prefix } },
+        data: { requestType },
+      });
+    }
+    await this.prisma.lead.updateMany({
+      where: { requestType: null, source: 'whatsapp' },
+      data: { requestType: 'whatsapp' },
+    });
+    const untyped = new Set(
+      (await this.prisma.lead.findMany({ where: { requestType: null }, select: { id: true } })).map((l) => l.id),
+    );
+    const valuationLeads = (
+      await this.prisma.valuationRequest.findMany({
+        where: { leadId: { not: null } },
+        select: { leadId: true, makeName: true, modelName: true, year: true },
+      })
+    ).filter((v) => untyped.has(v.leadId!));
+    for (const v of valuationLeads) {
+      await this.prisma.lead.update({
+        where: { id: v.leadId! },
+        data: { requestType: 'valuation', interestNote: `تقييم: ${v.makeName} ${v.modelName} ${v.year}` },
+      });
+    }
+    const orphanContacts = await this.prisma.customer.findMany({
+      where: { deletedAt: null, notes: { startsWith: CONTACT_NOTE_PREFIX }, leads: { none: {} } },
+      select: { id: true, tenantId: true, notes: true, createdAt: true },
+    });
+    for (const c of orphanContacts) {
+      await this.prisma.lead.create({
+        data: {
+          tenantId: c.tenantId,
+          customerId: c.id,
+          source: 'website',
+          requestType: 'contact',
+          interestNote: c.notes,
+          stage: 'new',
+          createdAt: c.createdAt,
+        },
+      });
+    }
+  }
 
   async listCustomers(page = 1, limit = 20, search?: string) {
     const tenantId = await getTenantId(this.prisma);
@@ -113,6 +183,7 @@ export class CrmService {
         customerId: dto.customerId,
         carId: dto.carId,
         source: dto.source ?? 'website',
+        requestType: dto.requestType ?? (dto.source === 'whatsapp' ? 'whatsapp' : null),
         interestLevel: dto.interestLevel ?? (dto.source === 'whatsapp' ? 'warm' : 'unknown'),
         interestNote: dto.interestNote,
         expectedValue: dto.expectedValue,
@@ -124,27 +195,83 @@ export class CrmService {
         car: { include: { make: true, model: true } },
       },
     });
-    // تنبيه داخلي لكل الموظفين (userId فارغ) — يظهر في الإشعارات وعدّاد العملاء
-    await this.prisma.notification
-      .create({
-        data: {
-          tenantId,
-          channel: 'inapp',
-          templateKey: 'new_lead',
-          eventType: 'new_lead',
-          status: 'sent',
-          sentAt: new Date(),
-          customerId: lead.customerId,
-          payload: {
-            leadId: lead.id,
-            message: [lead.customer.fullName, lead.customer.phone, dto.interestNote]
-              .filter(Boolean)
-              .join(' — '),
+    await notifyNewLead(this.prisma, lead, [lead.customer.fullName, lead.customer.phone, dto.interestNote]);
+    return lead;
+  }
+
+  /** صندوق الطلبات: كل طلبات الموقع بنوعها ومرحلتها، مع عدّادات الجديد لكل نوع */
+  async inbox(query: LeadInboxQueryDto) {
+    const tenantId = await getTenantId(this.prisma);
+    const status = query.status ?? 'new';
+    const page = Math.max(1, Number(query.page) || 1);
+    const q = query.q?.trim();
+    const base: Prisma.LeadWhereInput = {
+      tenantId,
+      deletedAt: null,
+      ...(q && {
+        customer: {
+          OR: [
+            { fullName: { contains: q, mode: 'insensitive' } },
+            { phone: { contains: q.replace(/\D/g, '') || q } },
+          ],
+        },
+      }),
+    };
+    const stageWhere = (s: keyof typeof LEAD_STATUS_STAGES | 'all'): Prisma.LeadWhereInput =>
+      s === 'all' ? {} : { stage: { in: [...LEAD_STATUS_STAGES[s]] } };
+    const where: Prisma.LeadWhereInput = {
+      ...base,
+      ...stageWhere(status),
+      ...(query.type && { requestType: query.type }),
+    };
+    const [data, total, byTypeRows, byStatus] = await Promise.all([
+      this.prisma.lead.findMany({
+        where,
+        skip: (page - 1) * INBOX_PAGE_SIZE,
+        take: INBOX_PAGE_SIZE,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          customer: { select: { id: true, fullName: true, phone: true, email: true, notes: true } },
+          car: {
+            select: {
+              id: true,
+              year: true,
+              make: { select: { name: true } },
+              model: { select: { name: true } },
+              images: { where: { isCover: true }, take: 1, select: { url: true } },
+            },
+          },
+          assignee: { select: { id: true, fullName: true } },
+          interactions: {
+            orderBy: { occurredAt: 'desc' },
+            take: 10,
+            select: { id: true, type: true, summary: true, occurredAt: true },
           },
         },
-      })
-      .catch(() => undefined);
-    return lead;
+      }),
+      this.prisma.lead.count({ where }),
+      this.prisma.lead.groupBy({
+        by: ['requestType'],
+        where: { ...base, ...stageWhere(status) },
+        _count: { _all: true },
+      }),
+      Promise.all(
+        (['new', 'active', 'closed', 'all'] as const).map((s) =>
+          this.prisma.lead.count({
+            where: { ...base, ...stageWhere(s), ...(query.type && { requestType: query.type }) },
+          }),
+        ),
+      ),
+    ]);
+    return {
+      data,
+      meta: paginatedMeta(total, page, INBOX_PAGE_SIZE),
+      types: LEAD_REQUEST_TYPES,
+      counts: {
+        byType: Object.fromEntries(byTypeRows.map((r) => [r.requestType ?? 'other', r._count._all])),
+        byStatus: { new: byStatus[0], active: byStatus[1], closed: byStatus[2], all: byStatus[3] },
+      },
+    };
   }
 
   async newLeadsCount() {

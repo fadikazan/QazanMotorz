@@ -152,6 +152,7 @@ export function WhatsAppLeadCapture() {
           .join(' · '),
       });
       await createLead({
+        requestType: 'whatsapp',
         customerId: customer.id,
         source: 'whatsapp',
         carId: interestedCarId,

@@ -390,6 +390,7 @@ function BookingForm() {
       });
       try {
         await createLead({
+          requestType: 'booking',
           customerId: customer.id,
           carId,
           source: 'website',

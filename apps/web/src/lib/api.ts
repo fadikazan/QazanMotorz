@@ -224,6 +224,14 @@ export function createLead(body: {
   customerId: string;
   carId?: string;
   source?: string;
+  requestType?:
+    | 'booking'
+    | 'purchase'
+    | 'whatsapp'
+    | 'sell'
+    | 'find_car'
+    | 'financing'
+    | 'contact';
   interestLevel?: string;
   interestNote?: string;
   expectedValue?: number;

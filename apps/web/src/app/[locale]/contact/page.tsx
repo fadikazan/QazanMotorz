@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { createCustomer, getBranches, type PublicBranch } from '@/lib/api';
+import { createCustomer, createLead, getBranches, type PublicBranch } from '@/lib/api';
 import { SITE } from '@/lib/navigation';
 import { Phone, Mail, MapPin, Clock, Instagram, ExternalLink, Store } from 'lucide-react';
 import { localizePlaceCopy, localizeWorkingHours, localizeCarCopy } from '@/lib/localize-car-copy';
@@ -31,12 +31,19 @@ export default function ContactPage() {
     setSending(true);
     setError(false);
     try {
-      await createCustomer({
+      const notes = `رسالة من صفحة اتصل بنا:\n${form.message.trim()}`;
+      const customer = await createCustomer({
         fullName: form.fullName.trim(),
         phone: form.phone.trim(),
         email: form.email.trim() || undefined,
         source: 'website',
-        notes: `رسالة من صفحة اتصل بنا:\n${form.message.trim()}`,
+        notes,
+      });
+      await createLead({
+        customerId: customer.id,
+        source: 'website',
+        requestType: 'contact',
+        interestNote: notes,
       });
       setSent(true);
     } catch {

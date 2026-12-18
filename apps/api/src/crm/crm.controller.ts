@@ -6,6 +6,7 @@ import {
   CreateCustomerDto,
   CreateInteractionDto,
   CreateLeadDto,
+  LeadInboxQueryDto,
   UpdateLeadDto,
   UpdateLeadStageDto,
 } from './dto/crm.dto';
@@ -57,6 +58,14 @@ export class CrmController {
       source,
       prospects === '1' || prospects === 'true',
     );
+  }
+
+  @Get('leads/inbox')
+  @ApiBearerAuth()
+  @RequirePermissions('leads:read')
+  @ApiOperation({ summary: 'Website requests inbox' })
+  inbox(@Query() query: LeadInboxQueryDto) {
+    return this.crm.inbox(query);
   }
 
   @Get('leads/new-count')

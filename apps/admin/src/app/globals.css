@@ -7,6 +7,17 @@
     sans-serif;
 }
 
+/* Tailwind v4 جعل لون الحد الافتراضي currentColor (أسود)؛ نعيده رمادياً فاتحاً كما في v3 */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-slate-200, currentColor);
+  }
+}
+
 html {
   direction: rtl;
   unicode-bidi: embed;

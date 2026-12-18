@@ -174,6 +174,7 @@ function ApplyForm() {
         ref = request.id;
       }
       await createLead({
+        requestType: 'financing',
         customerId: customer.id,
         carId: apiCarId,
         source: 'website',

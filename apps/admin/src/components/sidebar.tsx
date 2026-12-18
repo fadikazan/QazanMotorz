@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
@@ -20,6 +20,9 @@ import {
   Handshake,
   Hash,
   ToggleLeft,
+  Inbox,
+  Menu,
+  X,
 } from 'lucide-react';
 import { getNewLeadsCount, logout } from '@/lib/api';
 
@@ -29,7 +32,10 @@ type NavGroup = { title: string; items: NavItem[] };
 const navGroups: NavGroup[] = [
   {
     title: 'الرئيسية',
-    items: [{ href: '/', icon: LayoutDashboard, label: 'لوحة التحكم' }],
+    items: [
+      { href: '/', icon: LayoutDashboard, label: 'لوحة التحكم' },
+      { href: '/requests', icon: Inbox, label: 'صندوق الطلبات' },
+    ],
   },
   {
     title: 'المعرض',
@@ -64,7 +70,7 @@ const navGroups: NavGroup[] = [
 
 const NEW_LEADS_POLL_MS = 60_000;
 
-/** عدد طلبات العملاء الجديدة (مرحلة «جديد») — يحدَّث كل دقيقة ويظهر في عنوان التبويب */
+/** عدد طلبات الموقع الجديدة (مرحلة «جديد») — يحدَّث كل دقيقة ويظهر في عنوان التبويب */
 function useNewLeadsCount() {
   const [count, setCount] = useState(0);
   useEffect(() => {
@@ -87,15 +93,30 @@ function useNewLeadsCount() {
   return count;
 }
 
-export function Sidebar() {
+export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const pathname = usePathname();
   const newLeads = useNewLeadsCount();
 
+  useEffect(() => {
+    onClose();
+  }, [pathname, onClose]);
+
   return (
-    <aside className="fixed inset-y-0 right-0 z-30 flex w-64 flex-col bg-sidebar text-white">
-      <div className="border-b border-white/10 p-6">
-        <h1 className="text-lg font-bold">Qazan Motors</h1>
-        <p className="text-xs text-white/60">لوحة التحكم — إدارة المعرض</p>
+    <>
+      {open && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={onClose} aria-hidden />}
+    <aside
+      className={`fixed inset-y-0 right-0 z-40 flex w-64 flex-col bg-sidebar text-white transition-transform lg:translate-x-0 ${
+        open ? 'translate-x-0' : 'translate-x-full'
+      }`}
+    >
+      <div className="flex items-start justify-between border-b border-white/10 p-6">
+        <div>
+          <h1 className="text-lg font-bold">Qazan Motors</h1>
+          <p className="text-xs text-white/60">لوحة التحكم — إدارة المعرض</p>
+        </div>
+        <button type="button" onClick={onClose} className="text-white/60 lg:hidden" aria-label="إغلاق القائمة">
+          <X className="h-5 w-5" />
+        </button>
       </div>
       <nav className="flex-1 space-y-5 overflow-y-auto p-4">
         {navGroups.map((group) => (
@@ -121,7 +142,7 @@ export function Sidebar() {
                   >
                     <item.icon className="h-5 w-5 shrink-0" />
                     {item.label}
-                    {item.href === '/crm' && newLeads > 0 && (
+                    {item.href === '/requests' && newLeads > 0 && (
                       <span className="ms-auto rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-bold text-white">
                         {newLeads}
                       </span>
@@ -144,6 +165,7 @@ export function Sidebar() {
         </button>
       </div>
     </aside>
+    </>
   );
 }
 
@@ -157,6 +179,8 @@ export function AdminShell({
   actions?: React.ReactNode;
 }) {
   const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   useEffect(() => {
     if (!localStorage.getItem('qazan_token')) {
@@ -166,10 +190,18 @@ export function AdminShell({
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <Sidebar />
-      <div className="mr-64">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/95 px-6 py-4 backdrop-blur">
-          <div>
+      <Sidebar open={menuOpen} onClose={closeMenu} />
+      <div className="lg:mr-64">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6 sm:py-4">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            className="rounded-lg border p-2 text-slate-700 lg:hidden"
+            aria-label="فتح القائمة"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <div className="me-auto">
             {title ? (
               <h1 className="text-lg font-bold text-slate-900">{title}</h1>
             ) : (
@@ -178,7 +210,7 @@ export function AdminShell({
           </div>
           {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
         </header>
-        <main className="p-6">{children}</main>
+        <main className="p-4 sm:p-6">{children}</main>
       </div>
     </div>
   );

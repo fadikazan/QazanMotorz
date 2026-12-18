@@ -45,6 +45,7 @@ export default function SellPage() {
         notes: summary,
       });
       await createLead({
+        requestType: 'sell',
         customerId: customer.id,
         source: 'website',
         interestLevel: 'hot',

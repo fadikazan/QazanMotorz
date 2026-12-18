@@ -895,6 +895,8 @@ model Lead {
   assignedTo     String?        @map("assigned_to") @db.Uuid
   stage          LeadStage      @default(new)
   source         CustomerSource @default(website)
+  /// نوع الطلب من الموقع: booking | purchase | whatsapp | sell | find_car | valuation | financing | contact | price_alert
+  requestType    String?        @map("request_type")
   /// مستوى الاهتمام (حار / دافئ / بارد)
   interestLevel  InterestLevel  @default(unknown) @map("interest_level")
   /// ملاحظة قصيرة عن الاهتمام
@@ -914,6 +916,7 @@ model Lead {
 
   @@index([tenantId, assignedTo, stage])
   @@index([tenantId, source, nextFollowupAt])
+  @@index([tenantId, requestType, stage])
   @@map("leads")
 }
 

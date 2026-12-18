@@ -9,6 +9,7 @@ import {
   UpdateValuationGuideDto,
   UpdateValuationRequestDto,
 } from './dto/valuation.dto';
+import { notifyNewLead } from '../crm/request-types';
 
 function isHttpUrl(url: string) {
   return /^https?:\/\//i.test(url) || url.startsWith('/uploads/');
@@ -107,10 +108,13 @@ export class ValuationService {
         customerId: customer.id,
         carId: dto.tradeInCarId,
         source: 'website',
+        requestType: 'valuation',
+        interestNote: detailNote,
         stage: 'new',
         expectedValue: estimate.estimateMid,
       },
     });
+    await notifyNewLead(this.prisma, lead, [dto.fullName, dto.phone, detailNote]);
 
     const request = await this.prisma.valuationRequest.create({
       data: {

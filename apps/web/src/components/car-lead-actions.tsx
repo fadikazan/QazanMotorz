@@ -53,6 +53,7 @@ export function PurchaseRequestButton({
         notes: note,
       });
       await createLead({
+        requestType: 'purchase',
         customerId: customer.id,
         carId,
         source: 'website',

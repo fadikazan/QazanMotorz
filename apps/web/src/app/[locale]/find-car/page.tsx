@@ -43,6 +43,7 @@ export default function FindCarPage() {
         notes: summary,
       });
       await createLead({
+        requestType: 'find_car',
         customerId: customer.id,
         source: 'website',
         interestLevel: 'hot',

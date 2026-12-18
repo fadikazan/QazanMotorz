@@ -1126,3 +1126,40 @@ export function updateSiteActionFeaturesAdmin(
     body: JSON.stringify(body),
   });
 }
+
+export type InboxLead = {
+  id: string;
+  stage: string;
+  requestType: string | null;
+  source: string;
+  interestNote: string | null;
+  expectedValue: string | number | null;
+  nextFollowupAt: string | null;
+  createdAt: string;
+  customer: { id: string; fullName: string; phone: string | null; email: string | null; notes: string | null };
+  car: {
+    id: string;
+    year: number;
+    make: { name: string };
+    model: { name: string };
+    images: Array<{ url: string }>;
+  } | null;
+  assignee: { id: string; fullName: string } | null;
+  interactions: Array<{ id: string; type: string; summary: string; occurredAt: string }>;
+};
+
+export type InboxStatus = 'new' | 'active' | 'closed' | 'all';
+
+export type LeadsInbox = {
+  data: InboxLead[];
+  meta: { total: number; page: number; totalPages: number };
+  types: Record<string, string>;
+  counts: { byType: Record<string, number>; byStatus: Record<InboxStatus, number> };
+};
+
+export function getLeadsInbox(params: { type?: string; status?: InboxStatus; q?: string; page?: number }) {
+  const qs = new URLSearchParams(
+    Object.entries(params).filter(([, v]) => v !== undefined && v !== '') as Array<[string, string]>,
+  );
+  return adminFetch<LeadsInbox>(`/leads/inbox?${qs}`);
+}
