@@ -5,6 +5,7 @@ import { getTranslations, getLocale } from 'next-intl/server';
 import { getCar, getCars, getCatalogVisibility, getCatalogPlates, getHomeContent, getHomeHeroCarId } from '@/lib/api';
 import { HeroSearch } from '@/components/hero-search';
 import { CarCard } from '@/components/car-card';
+import { MemoryTile } from '@/components/inventory-grid';
 import { ViewingLocationNote, commonViewingLocation } from '@/components/viewing-location';
 import { FeaturedCarAd } from '@/components/featured-car-ad';
 import { CarsHighlight } from '@/components/cars-highlight';
@@ -93,6 +94,15 @@ export default async function HomePage({
       apiCars = res.data;
     } catch {
       apiCars = [];
+    }
+  }
+
+  let soldApiCars: typeof apiCars = [];
+  if (catalog.cars && !hasCarFilter && !platesMode) {
+    try {
+      soldApiCars = (await getCars({ limit: '100', status: 'sold' })).data.filter((c) => c.status === 'sold');
+    } catch {
+      soldApiCars = [];
     }
   }
 
@@ -254,6 +264,26 @@ export default async function HomePage({
       .slice(0, 8)
       .map((x) => x.c);
   })();
+
+  /** «من ذاكرة قازان» على الرئيسية: أفخم المباعة (الماركات الفاخرة ثم الأغلى) */
+  const memoryCars = [
+    ...soldApiCars.map((c) => ({ id: c.id, title: c.title, year: c.year, cover: c.cover, make: c.make, price: c.cashPrice })),
+    ...(catalog.cars && !hasCarFilter ? activeTempCarAds().filter((c) => c.sold) : []).map((c) => ({
+      id: c.id,
+      title: `${c.makeEn} ${c.modelEn} ${c.year}`,
+      year: c.year,
+      cover: c.cover,
+      make: c.makeEn,
+      price: c.cashPrice,
+    })),
+  ]
+    .filter((c) => c.cover)
+    .sort(
+      (a, b) =>
+        Number(LUXURY_MAKES.has(b.make.toLowerCase())) - Number(LUXURY_MAKES.has(a.make.toLowerCase())) ||
+        (b.price || 0) - (a.price || 0),
+    )
+    .slice(0, 8);
 
   const viewingLocation = commonViewingLocation([...newArrivals, ...shownCars], isEn);
 
@@ -430,15 +460,25 @@ export default async function HomePage({
                         </div>
                       </div>
                     )}
-                    {!hasCarFilter && (
-                      <div className="mt-8 text-center">
-                        <Link
-                          href="/sold"
-                          className="inline-flex items-center gap-1 text-sm font-semibold text-foreground/70 hover:text-accent"
-                        >
+                    {!hasCarFilter && memoryCars.length > 0 && (
+                      <div className="mt-14">
+                        <h3 className="mb-6 font-display text-2xl font-bold text-foreground">
                           {isEn ? "Cars from Qazan's memory" : 'سيارات من ذاكرة قازان'}
-                          <ArrowLeft className="h-4 w-4" />
-                        </Link>
+                        </h3>
+                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                          {memoryCars.map((c) => (
+                            <MemoryTile key={c.id} title={c.title} year={c.year} cover={c.cover} />
+                          ))}
+                        </div>
+                        <div className="mt-8 text-center">
+                          <Link
+                            href="/sold"
+                            className="inline-flex items-center gap-1 text-sm font-semibold text-foreground/70 hover:text-accent"
+                          >
+                            {isEn ? "See more from Qazan's memory" : 'شاهد المزيد من ذاكرة قازان'}
+                            <ArrowLeft className="h-4 w-4" />
+                          </Link>
+                        </div>
                       </div>
                     )}
                   </div>

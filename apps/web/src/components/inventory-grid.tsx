@@ -31,12 +31,12 @@ const API_PARAM: Record<(typeof FILTER_KEYS)[number], string> = {
 type Car = CarListResponse['data'][number];
 
 /** «من ذاكرة قازان»: صورة + الموديل + السنة فقط — بلا سعر ولا بيانات مشتري */
-function MemoryTile({ title, year, cover }: { title: string; year: number; cover: string | null }) {
+export function MemoryTile({ title, year, cover }: { title: string; year: number; cover: string | null }) {
   const name = title.replace(new RegExp(`\\s*${year}\\s*$`), '').trim() || title;
   return (
     <figure className="glass-card overflow-hidden">
       <div className="relative aspect-[4/3] bg-black/40">
-        {cover && <Image src={cover} alt={name} fill className="object-cover" sizes="(max-width:768px) 50vw, 25vw" />}
+        {cover && <Image src={cover} alt={name} fill className="object-cover grayscale" sizes="(max-width:768px) 50vw, 25vw" />}
       </div>
       <figcaption className="px-3 py-2.5">
         <p className="line-clamp-1 text-sm font-bold text-foreground">{name}</p>
