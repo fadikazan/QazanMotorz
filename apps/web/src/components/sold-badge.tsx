@@ -43,7 +43,7 @@ export function ReservedBadge({ className = '' }: { className?: string }) {
       role="status"
       aria-label={isEn ? 'Reserved' : 'محجوزة'}
     >
-      <span className="select-none rounded-full border-2 border-amber-300 bg-amber-500/90 px-4 py-2 text-sm font-black uppercase tracking-wider text-white shadow-lg sm:text-base">
+      <span className="select-none rounded-full border-2 border-[#f0a183] bg-attention/95 px-4 py-2 text-sm font-black uppercase tracking-wider text-white shadow-lg sm:text-base">
         {isEn ? 'Reserved' : 'محجوزة'}
       </span>
     </span>

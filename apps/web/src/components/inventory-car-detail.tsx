@@ -452,7 +452,7 @@ export function InventoryCarDetail({
               {isEn ? 'Sold' : 'مباع'}
             </span>
           ) : reserved ? (
-            <span className="rounded-full border border-amber-400/50 bg-amber-400/15 px-3 py-1 text-xs font-black uppercase tracking-wider text-amber-200">
+            <span className="rounded-full border border-attention/50 bg-attention/15 px-3 py-1 text-xs font-black uppercase tracking-wider text-attention">
               {isEn ? 'Reserved' : 'محجوزة'}
             </span>
           ) : null}
@@ -495,7 +495,7 @@ export function InventoryCarDetail({
                 {(car.badge || sold || reserved || car.customsStatus === 'free') && (
                   <div className="mb-3 flex flex-wrap items-center gap-2">
                     {car.badge && !sold && (
-                      <span className="inline-flex w-fit items-center rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
+                      <span className="inline-flex w-fit items-center rounded-full border border-attention/50 bg-attention/15 px-3 py-1 text-xs font-semibold text-attention">
                         {car.badge}
                       </span>
                     )}

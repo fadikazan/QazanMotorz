@@ -203,7 +203,7 @@ export function WhatsAppLeadCapture() {
         aria-label={t.fabLabel}
       >
         <MessageCircle className="h-7 w-7" />
-        <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-black text-black">
+        <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-attention px-1 text-[10px] font-black text-white">
           24/7
         </span>
       </button>

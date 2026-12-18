@@ -117,7 +117,7 @@ export function CarCard({ car, href, showBookCta = true }: CarCardProps) {
                     )}
                   </p>
                 </div>
-                <span className="rounded-lg border border-amber-400/60 bg-amber-400/15 px-2.5 py-1.5 text-xs font-bold text-amber-200">
+                <span className="rounded-lg border border-attention/60 bg-attention/15 px-2.5 py-1.5 text-xs font-bold text-attention">
                   {isEn ? 'Reserved' : 'محجوزة'}
                 </span>
               </div>

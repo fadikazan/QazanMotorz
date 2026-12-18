@@ -16,6 +16,8 @@
   --color-success: #3dd9b0;
   --color-warning: #3de7ff;
   --color-danger: #ff7b84;
+  /* برتقالي للفت الانتباه فقط: شارات العروض والحالات — ليس للأزرار ولا للأخطاء */
+  --color-attention: #d97757;
   --font-sans: "Cairo", "Segoe UI", sans-serif;
   --font-display: "Cairo", "Segoe UI", sans-serif;
 }

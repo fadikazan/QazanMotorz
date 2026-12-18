@@ -258,7 +258,7 @@ export function CarMediaViewer({
               />
               <div className="absolute start-3 top-3 z-[1] flex flex-wrap gap-2">
                 {badge && !sold && (
-                  <span className="rounded-full border border-accent/40 bg-surface/70 px-3 py-1 text-xs font-bold text-accent backdrop-blur">
+                  <span className="rounded-full border border-[#f0a183]/70 bg-attention/90 px-3 py-1 text-xs font-bold text-white backdrop-blur">
                     {badge}
                   </span>
                 )}
