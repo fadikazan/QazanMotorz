@@ -8,6 +8,9 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
+  Max,
+  MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -124,6 +127,11 @@ export class CarFiltersDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  origin?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
   status?: string;
 
   /** قائمة الأدمن — تتخطى إخفاء القسم ككل على الموقع */
@@ -184,7 +192,104 @@ export class CarImageInputDto {
   colorName?: string | null;
 }
 
-export class CreateCarDto {
+/** تقرير Carseer + الترخيص + مواصفات إضافية — null يمسح الحقل */
+export class CarExtrasDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  carseerReportUrl?: string | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  carseerOwners?: number | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  carseerAccidents?: number | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  transferFee?: number | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  licenseFee?: number | null;
+
+  @IsOptional()
+  @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, { message: 'مرخّصة لغاية بصيغة سنة-شهر (YYYY-MM)' })
+  licensedUntil?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  origin?: string | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(20000)
+  engineCc?: number | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(16)
+  cylinders?: number | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(3000)
+  horsepower?: number | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @Max(500)
+  batteryKwh?: number | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(3000)
+  rangeKm?: number | null;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  features?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CarImportantDetailDto)
+  importantDetails?: CarImportantDetailDto[];
+}
+
+export class CarImportantDetailDto {
+  @IsString()
+  url!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  caption?: string;
+}
+
+export class CreateCarDto extends CarExtrasDto {
   @IsUUID()
   branchId!: string;
 
@@ -394,7 +499,7 @@ export class UpdateCarStatusDto {
   status!: CarStatus;
 }
 
-export class UpdateCarDto {
+export class UpdateCarDto extends CarExtrasDto {
   @IsOptional()
   @IsUUID()
   branchId?: string;

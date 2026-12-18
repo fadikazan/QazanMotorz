@@ -69,6 +69,51 @@ function assertPublishable(cashPrice: number | undefined) {
   }
 }
 
+const EXTRA_KEYS = [
+  'carseerReportUrl',
+  'carseerOwners',
+  'carseerAccidents',
+  'transferFee',
+  'licenseFee',
+  'licensedUntil',
+  'origin',
+  'engineCc',
+  'cylinders',
+  'horsepower',
+  'batteryKwh',
+  'rangeKm',
+  'features',
+  'importantDetails',
+] as const;
+const DECIMAL_EXTRAS = new Set(['transferFee', 'licenseFee', 'batteryKwh']);
+
+/** حقول الـ DTO الإضافية المرسلة فقط (null يمسح) — للإنشاء والتعديل */
+function pickExtras(dto: Partial<Record<(typeof EXTRA_KEYS)[number], unknown>>) {
+  const data: Record<string, unknown> = {};
+  for (const key of EXTRA_KEYS) {
+    const value = dto[key];
+    if (value === undefined) continue;
+    data[key] = typeof value === 'string' ? value.trim() || null : value;
+  }
+  if (Array.isArray(data.features)) {
+    data.features = (data.features as string[]).map((f) => f.trim()).filter(Boolean);
+  }
+  return data as Pick<Prisma.CarUncheckedCreateInput, (typeof EXTRA_KEYS)[number]>;
+}
+
+/** الحقول الإضافية بصيغة الـ API (Decimal → number) */
+function serializeExtras(car: Record<string, unknown>) {
+  const out: Record<string, unknown> = {};
+  for (const key of EXTRA_KEYS) {
+    const value = car[key];
+    out[key] =
+      value == null ? (key === 'features' || key === 'importantDetails' ? [] : null)
+      : DECIMAL_EXTRAS.has(key) ? Number(value)
+      : value;
+  }
+  return out;
+}
+
 @Injectable()
 export class CarsService {
   private readonly logger = new Logger(CarsService.name);
@@ -317,6 +362,7 @@ export class CarsService {
     if (filters.fuel) where.fuelType = filters.fuel;
     if (filters.transmission) where.transmission = filters.transmission;
     if (filters.bodyType) where.bodyType = filters.bodyType;
+    if (filters.origin) where.origin = filters.origin;
     if (filters.mileageMin != null || filters.mileageMax != null) {
       where.mileage = {
         ...(filters.mileageMin != null && { gte: filters.mileageMin }),
@@ -547,6 +593,7 @@ export class CarsService {
             bundlePlatePrice: i === 0 ? dto.bundlePlatePrice : null,
             bundlePrice: i === 0 ? dto.bundlePrice : null,
             customsStatus,
+            ...pickExtras(dto),
             publishedAt: dto.publish ? new Date() : undefined,
             images: colorImages.length
               ? {
@@ -676,6 +723,7 @@ export class CarsService {
           ...(dto.bundlePlatePrice !== undefined && { bundlePlatePrice: dto.bundlePlatePrice }),
           ...(dto.bundlePrice !== undefined && { bundlePrice: dto.bundlePrice }),
           ...(dto.customsStatus !== undefined && { customsStatus: dto.customsStatus }),
+          ...pickExtras(dto),
           ...(nextStatus && {
             status: nextStatus,
             publishedAt:
@@ -953,6 +1001,7 @@ export class CarsService {
       status: car.status,
       badge: car.badge ?? null,
       listedAt: car.publishedAt ?? car.createdAt ?? null,
+      hasCarseer: Boolean((car as { carseerReportUrl?: string | null }).carseerReportUrl),
       fuelType: car.fuelType,
       transmission: car.transmission,
       bundleActive,
@@ -1271,6 +1320,8 @@ export class CarsService {
       highlightsEn: c.highlightsEn ?? [],
       publicNotesEn: c.publicNotesEn ?? null,
       specs: Array.isArray(c.specs) ? c.specs : [],
+      ...serializeExtras(car),
+      publishedAt: (car.publishedAt as Date | null) ?? null,
       seats: c.seats,
       videoUrl: c.videoUrl,
       publicNotes: c.publicNotes,

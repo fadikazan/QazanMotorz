@@ -22,6 +22,13 @@ import { SITE } from '@/lib/navigation';
 import { payHref } from '@/lib/demo-payments';
 import { PayLink } from '@/components/pay-link';
 import { formatMileage } from '@/lib/utils';
+import { originLabel, type CarExtras } from '@/lib/car-extras';
+import {
+  CarHistoryCard,
+  CarseerButton,
+  FeatureChecklist,
+  ImportantDetails,
+} from '@/components/car-extras-sections';
 import { localizeCarCopy } from '@/lib/localize-car-copy';
 import { localizeCarTitle, localizeMakeName } from '@/lib/car-brands';
 import {
@@ -123,6 +130,7 @@ export type InventoryCarView = {
   video360?: string;
   spin360?: string[];
   notes?: string[];
+  extras?: CarExtras;
   /** موقع تواجد السيارة (فرع المعرض) */
   location?: {
     name: string;
@@ -437,6 +445,26 @@ export function InventoryCarDetail({
               },
             ];
 
+  const extras = car.extras;
+  const extraSpecs: Array<[string, string]> = [];
+  if (extras) {
+    const origin = originLabel(extras.origin, isEn);
+    const km = isEn ? 'km' : 'كم';
+    if (origin) extraSpecs.push([isEn ? 'Origin' : 'المنشأ', origin]);
+    if (extras.engineCc) extraSpecs.push([isEn ? 'Engine capacity' : 'سعة المحرك', `\u2066${extras.engineCc.toLocaleString('en-US')} cc\u2069`]);
+    if (extras.cylinders) extraSpecs.push([isEn ? 'Cylinders' : 'السلندرات', String(extras.cylinders)]);
+    if (extras.horsepower) extraSpecs.push([isEn ? 'Power' : 'القوة', `${extras.horsepower} ${isEn ? 'hp' : 'حصان'}`]);
+    if (extras.batteryKwh) extraSpecs.push([isEn ? 'Battery' : 'سعة البطارية', `\u2066${extras.batteryKwh} kWh\u2069`]);
+    if (extras.rangeKm) extraSpecs.push([isEn ? 'Range' : 'المدى', `${extras.rangeKm.toLocaleString('en-US')} ${km}`]);
+  }
+  const listedDate = extras?.publishedAt
+    ? new Date(extras.publishedAt).toLocaleDateString(isEn ? 'en-GB' : 'ar-JO', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+    : null;
+
   return (
     <div className="bg-transparent pb-16">
       <div className="glass-panel border-b border-accent/20">
@@ -466,6 +494,9 @@ export function InventoryCarDetail({
             <div className="grid min-w-0 lg:grid-cols-2">
               {/* المعرض — يسار/أول */}
               <div className="relative min-w-0 border-b border-accent/15 lg:border-b-0 lg:border-e">
+                {extras?.carseerReportUrl && !sold && (
+                  <CarseerButton url={extras.carseerReportUrl} isEn={isEn} />
+                )}
                 <CarMediaViewer
                   title={car.title}
                   cover={activeCover}
@@ -584,6 +615,9 @@ export function InventoryCarDetail({
                   {car.engine && (
                     <SpecRow label={isEn ? 'Engine' : 'المحرك'} value={car.engine} />
                   )}
+                  {extraSpecs.map(([label, value]) => (
+                    <SpecRow key={label} label={label} value={value} />
+                  ))}
                   {car.wheelSize && (
                     <SpecRow label={isEn ? 'Wheel size' : 'قياس الجنط'} value={car.wheelSize} />
                   )}
@@ -607,10 +641,15 @@ export function InventoryCarDetail({
                   {car.warranty && (
                     <SpecRow label={isEn ? 'Warranty' : 'الضمان'} value={car.warranty} />
                   )}
+                  {listedDate && (
+                    <SpecRow label={isEn ? 'Listed on' : 'تاريخ النشر'} value={listedDate} />
+                  )}
                   {car.internalCode && (
                     <SpecRow label={isEn ? 'Stock code' : 'رمز المخزون'} value={car.internalCode} />
                   )}
                 </div>
+
+                {extras && <CarHistoryCard extras={extras} currency={car.currency} isEn={isEn} />}
 
                 <AvailableColors
                   colors={colorOptions}
@@ -888,6 +927,9 @@ export function InventoryCarDetail({
             </div>
           </section>
         )}
+
+        <FeatureChecklist features={extras?.features ?? []} isEn={isEn} />
+        <ImportantDetails items={extras?.importantDetails ?? []} isEn={isEn} />
 
         {/* ملاحظات */}
         {noteLines.length > 0 && (

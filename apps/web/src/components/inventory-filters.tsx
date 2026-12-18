@@ -6,6 +6,7 @@ import { useLocale } from 'next-intl';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { loadInventoryFacets, type InventoryFacets } from '@/lib/inventory-facets';
+import { ORIGIN_LABELS } from '@/lib/car-extras';
 
 /** مفاتيح الفلتر في الرابط — تقرأها InventoryGrid */
 export const FILTER_KEYS = [
@@ -18,6 +19,7 @@ export const FILTER_KEYS = [
   'kmMax',
   'fuel',
   'body',
+  'origin',
 ] as const;
 type FilterKey = (typeof FILTER_KEYS)[number];
 type FilterState = Record<FilterKey, string>;
@@ -184,6 +186,17 @@ export function InventoryFilters() {
               {BODIES.map(([v, ar, en]) => (
                 <option key={v} value={v}>
                   {isEn ? en : ar}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {label('المنشأ', 'Origin')}
+            <select className={field} value={state.origin} onChange={(e) => set({ origin: e.target.value })}>
+              <option value="">{isEn ? 'All' : 'الكل'}</option>
+              {Object.entries(ORIGIN_LABELS).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {isEn ? l.en : l.ar}
                 </option>
               ))}
             </select>

@@ -120,6 +120,7 @@ export interface CarListResponse {
     status: string;
     badge?: string | null;
     listedAt?: string | null;
+    hasCarseer?: boolean;
     fuelType: string;
     transmission: string;
     bundleActive?: boolean;

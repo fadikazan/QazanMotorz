@@ -581,6 +581,26 @@ model Car {
   bundlePrice         Decimal?         @map("bundle_price") @db.Decimal(14, 2)
   /// حرة أو مجمركة — شركات التأمين تظهر للحرة فقط
   customsStatus       CustomsStatus    @default(cleared) @map("customs_status")
+  /// تقرير Carseer يدوي — رابط التقرير أو ملف PDF مرفوع
+  carseerReportUrl    String?          @map("carseer_report_url")
+  carseerOwners       Int?             @map("carseer_owners")
+  carseerAccidents    Int?             @map("carseer_accidents")
+  transferFee         Decimal?         @map("transfer_fee") @db.Decimal(14, 2)
+  /// رسوم الترخيص السنوية
+  licenseFee          Decimal?         @map("license_fee") @db.Decimal(14, 2)
+  /// مرخّصة لغاية — YYYY-MM
+  licensedUntil       String?          @map("licensed_until")
+  /// المنشأ: gcc | us | eu | korea | china | japan | agency | other
+  origin              String?
+  engineCc            Int?             @map("engine_cc")
+  cylinders           Int?
+  horsepower          Int?
+  batteryKwh          Decimal?         @map("battery_kwh") @db.Decimal(6, 1)
+  rangeKm             Int?             @map("range_km")
+  /// الإضافات المتوفرة (قائمة صح)
+  features            String[]         @default([])
+  /// تفاصيل مهمة: [{url, caption}] — العداد، المفاتيح، العيوب
+  importantDetails    Json             @default("[]") @map("important_details")
   publishedAt         DateTime?        @map("published_at")
   createdAt           DateTime         @default(now()) @map("created_at")
   updatedAt           DateTime         @updatedAt @map("updated_at")

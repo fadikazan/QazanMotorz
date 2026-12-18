@@ -28,6 +28,7 @@ import { linesToList, linesToSpecs, listToLines, specsToLines } from '@/lib/car-
 import { AiAssistButton, suggestionToFormPatch } from '@/components/ai-assist-button';
 import { ColorGalleriesFields } from '@/components/color-galleries-fields';
 import { BundleFields } from '@/components/bundle-fields';
+import { CarExtrasFields, extrasFromCar, extrasPayload } from '@/components/car-extras-fields';
 import { InsuranceFields, insurancePricesPayload } from '@/components/insurance-fields';
 import { InspectionFields, inspectionPricesPayload } from '@/components/inspection-fields';
 import { WarrantyFields, warrantyPricesPayload } from '@/components/warranty-fields';
@@ -112,6 +113,7 @@ export default function CarFilePage() {
     urlsByColor: { [DEFAULT_GALLERY_KEY]: [] } as Record<string, string[]>,
     coverUrl: '',
     publish: true,
+    extras: extrasFromCar({}),
   });
 
   const models = useMemo(
@@ -193,6 +195,7 @@ export default function CarFilePage() {
         urlsByColor: grouped.urlsByColor,
         coverUrl: grouped.coverUrl,
         publish: d.status === 'available',
+        extras: extrasFromCar(d),
       }));
     } catch {
       setCar(null);
@@ -407,6 +410,7 @@ export default function CarFilePage() {
         publicNotes: form.publicNotes || undefined,
         internalNotes: form.internalNotes || undefined,
         publish: form.publish,
+        ...extrasPayload(form.extras),
         images: (() => {
           const flat = flattenColorGalleries(
             form.urlsByColor,
@@ -1057,6 +1061,11 @@ export default function CarFilePage() {
                 warrantyPriceByCompany: form.warrantyPriceByCompany,
               }}
               onChange={(patch) => setForm({ ...form, ...patch })}
+            />
+            <CarExtrasFields
+              value={form.extras}
+              fuelType={form.fuelType}
+              onChange={(extras) => setForm({ ...form, extras })}
             />
             <Field label="رقم اللوحة">
               <input

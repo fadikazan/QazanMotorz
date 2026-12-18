@@ -204,7 +204,25 @@ export type CarListItem = {
   customsStatus?: 'free' | 'cleared';
 };
 
-export type CarDetail = {
+/** Carseer + الترخيص + مواصفات إضافية — null يمسح */
+export type CarExtras = {
+  carseerReportUrl?: string | null;
+  carseerOwners?: number | null;
+  carseerAccidents?: number | null;
+  transferFee?: number | null;
+  licenseFee?: number | null;
+  licensedUntil?: string | null;
+  origin?: string | null;
+  engineCc?: number | null;
+  cylinders?: number | null;
+  horsepower?: number | null;
+  batteryKwh?: number | null;
+  rangeKm?: number | null;
+  features?: string[];
+  importantDetails?: Array<{ url: string; caption?: string }>;
+};
+
+export type CarDetail = CarExtras & {
   id: string;
   internalCode: string;
   title: string;
@@ -330,7 +348,7 @@ export function deleteBranch(id: string) {
   });
 }
 
-export type CreateCarPayload = {
+export type CreateCarPayload = CarExtras & {
   branchId: string;
   makeId: string;
   modelId: string;
@@ -465,9 +483,13 @@ async function uploadPartnerLogo(path: string, file: File) {
   });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
-    throw new Error(`فشل رفع اللوقو${text ? `: ${text}` : ''}`);
+    throw new Error(`فشل رفع الملف${text ? `: ${text}` : ''}`);
   }
   return res.json() as Promise<{ url: string }>;
+}
+
+export function uploadCarReport(file: File) {
+  return uploadPartnerLogo('/cars/upload-report', file);
 }
 
 export function uploadBankLogo(file: File) {

@@ -15,6 +15,7 @@ import {
 } from '@/lib/localize-car-copy';
 import { SITE } from '@/lib/navigation';
 import { pickRelatedCars } from '@/lib/related-cars';
+import { parseCarExtras } from '@/lib/car-extras';
 
 /** دائماً اجلب أحدث بيانات السيارة والفرع */
 export const dynamic = 'force-dynamic';
@@ -288,6 +289,7 @@ export default async function CarDetailPage({ params }: { params: Promise<{ id: 
         }))
       : [],
     warranty: localizeCarCopy((raw.warranty as string) ?? null, isEn) || null,
+    extras: parseCarExtras(raw),
     status: String(raw.status ?? 'available'),
     vin: (raw.vin as string) ?? null,
     plateNumber: (raw.plateNumber as string) ?? null,

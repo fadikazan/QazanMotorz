@@ -131,6 +131,7 @@ export default async function HomePage({
     status?: string;
     badge?: string | null;
     listedAt?: string | null;
+    hasCarseer?: boolean;
     branch?: { name?: string; address?: string | null } | null;
     make: string;
     hay: string;
@@ -148,6 +149,7 @@ export default async function HomePage({
     status: car.status,
     badge: car.badge ?? null,
     listedAt: car.listedAt ?? null,
+    hasCarseer: car.hasCarseer ?? false,
     branch: car.branch ?? null,
     make: car.make,
     hay: `${car.make} ${car.model} ${car.title}`.toLowerCase(),

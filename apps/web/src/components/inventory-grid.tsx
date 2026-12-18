@@ -21,6 +21,7 @@ const API_PARAM: Record<(typeof FILTER_KEYS)[number], string> = {
   kmMax: 'mileageMax',
   fuel: 'fuel',
   body: 'bodyType',
+  origin: 'origin',
 };
 
 type Car = CarListResponse['data'][number];

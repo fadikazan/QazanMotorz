@@ -3,7 +3,7 @@
 import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
-import { CalendarCheck, Gauge, MapPin } from 'lucide-react';
+import { CalendarCheck, FileText, Gauge, MapPin } from 'lucide-react';
 import { formatMileage } from '@/lib/utils';
 import { Money } from '@/components/money';
 import { ReservedBadge, SoldBadge, SoldUiShell } from '@/components/sold-badge';
@@ -25,6 +25,7 @@ interface CarCardProps {
     status?: string;
     badge?: string | null;
     listedAt?: string | null;
+    hasCarseer?: boolean;
     branch?: {
       name?: string;
       address?: string | null;
@@ -88,6 +89,12 @@ export function CarCard({ car, href, showBookCta = true, showListedDate = false 
             {car.year > 0 && (
               <span className="absolute start-3 top-3 z-20 rounded-lg border border-accent/40 bg-black/55 px-2.5 py-1 text-xs font-bold text-accent">
                 {car.year}
+              </span>
+            )}
+            {car.hasCarseer && !sold && (
+              <span className="absolute end-3 top-3 z-20 inline-flex items-center gap-1 rounded-lg border border-attention/60 bg-black/60 px-2 py-1 text-[11px] font-bold text-attention">
+                <FileText className="h-3.5 w-3.5" />
+                {isEn ? 'Carseer report' : 'تقرير Carseer متوفر'}
               </span>
             )}
             {(isNew || badge) && (

@@ -213,6 +213,38 @@ export class CarsController {
     };
   }
 
+  @Post('upload-report')
+  @ApiBearerAuth()
+  @RequirePermissions('cars:create')
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Upload a Carseer report PDF' })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: (_req, _file, cb) => {
+          ensureUploadDir();
+          cb(null, UPLOAD_DIR);
+        },
+        filename: (_req, _file, cb) => cb(null, `report-${randomUUID()}.pdf`),
+      }),
+      limits: { fileSize: 20 * 1024 * 1024 },
+      fileFilter: (_req, file, cb) => {
+        const pdf =
+          (file.mimetype || '').toLowerCase() === 'application/pdf' ||
+          /\.pdf$/i.test(file.originalname || '');
+        if (!pdf) {
+          cb(new BadRequestException('التقرير يجب أن يكون PDF') as never, false);
+          return;
+        }
+        cb(null, true);
+      },
+    }),
+  )
+  uploadReport(@UploadedFile() file: Express.Multer.File, @Req() req: Request) {
+    if (!file) throw new BadRequestException('لم يتم رفع ملف');
+    return { url: `${publicBase(req)}/uploads/cars/${file.filename}` };
+  }
+
   @Get('admin/:id')
   @ApiBearerAuth()
   @RequirePermissions('cars:update')
