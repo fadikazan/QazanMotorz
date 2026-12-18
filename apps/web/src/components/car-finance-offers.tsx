@@ -14,6 +14,7 @@ import {
 } from '@/lib/finance-banks';
 import { getFinancingPartners } from '@/lib/api';
 import { Money } from '@/components/money';
+import { QUOTE_COMMISSION } from '@/lib/quote-commission';
 
 type Props = {
   carId: string;
@@ -137,8 +138,8 @@ export function CarFinanceOffers({ carId, carSlug, carTitle, carPrice, currency 
                   ? 'Our partner Islamic banks — inquire for terms. Price is on request for this vehicle.'
                   : 'شركاؤنا من البنوك الإسلامية — للاستفسار عن الشروط. سعر هذه السيارة عند الاستفسار.'
                 : isEn
-                  ? 'Compare Islamic bank estimates, apply for financing, or issue an official quotation (commission).'
-                  : 'قارن تقديرات البنوك الإسلامية، قدّم طلب تمويل، أو أصدر عرض سعر رسمي (بعمولة).'}
+                  ? `Compare Islamic bank estimates, apply for financing, or request an official bank quotation (${QUOTE_COMMISSION.amount} JOD commission, paid by the customer before issue).`
+                  : `قارن تقديرات البنوك الإسلامية، قدّم طلب تمويل، أو اطلب عرض سعر رسمي من البنك (عمولة ${QUOTE_COMMISSION.amount} د.ا يدفعها العميل قبل الإصدار).`}
             </p>
           </div>
         </div>
@@ -149,7 +150,9 @@ export function CarFinanceOffers({ carId, carSlug, carTitle, carPrice, currency 
             className="inline-flex items-center gap-1.5 rounded-xl border border-accent/40 bg-accent/10 px-4 py-2.5 text-sm font-bold text-accent hover:bg-accent/20"
           >
             <FileText className="h-4 w-4" />
-            {isEn ? 'Official quotation' : 'عرض سعر رسمي'}
+            {isEn
+              ? `Official quotation · ${QUOTE_COMMISSION.amount} JOD`
+              : `عرض سعر رسمي · ${QUOTE_COMMISSION.amount} د.ا`}
           </Link>
         )}
       </div>

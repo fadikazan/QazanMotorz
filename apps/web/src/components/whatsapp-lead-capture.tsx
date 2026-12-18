@@ -15,11 +15,14 @@ import {
 } from '@/lib/country-codes';
 import { getWaLeadCopy } from '@/lib/wa-lead-copy';
 import { SITE } from '@/lib/navigation';
+import { isValidPhone } from '@/lib/phone';
 
 const STORAGE_KEY = 'qazan_wa_lead_v1';
 const DISMISS_KEY = 'qazan_wa_lead_dismissed_v1';
 /** صفحات فيها نموذج طويل — لا تُقاطَع بنافذة تلقائية */
-const NO_AUTO_OPEN = /^(\/en)?\/(financing|booking|pay)(\/|$)/;
+/** الصفحات التي فيها نموذج أو حاسبة (ومنها صفحة السيارة) لا تفتح النافذة تلقائياً */
+const NO_AUTO_OPEN =
+  /^(\/en)?\/(financing|booking|pay|contact|valuation|sell|wholesale|account|inventory\/[^/]+|cars\/[^/]+)(\/|$)/;
 
 type SavedLead = {
   fullName: string;
@@ -113,7 +116,7 @@ export function WhatsAppLeadCapture() {
       setError(t.errorName);
       return;
     }
-    if (local.length < 7 || local.length > 12) {
+    if (!isValidPhone(buildE164(dial, local))) {
       setError(t.errorPhone);
       return;
     }

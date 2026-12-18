@@ -116,32 +116,3 @@ export function featuredPlates(limit = 8): PlateListing[] {
 export function getPlateById(id: string): PlateListing | undefined {
   return samplePlates.find((p) => p.id === id);
 }
-
-/** تحويل كتالوج الموقع لخيارات الباقة (احتياطي إذا فشل الـ API) */
-export function samplePlatesAsBundleOffers(carPrice = 0) {
-  return samplePlates
-    .filter((p) => !p.sold)
-    .map((p, i) => {
-      const discountType = p.discountType ?? 'percent';
-      const discountValue = p.discountValue ?? 8;
-      const discountAmount =
-        discountType === 'fixed'
-          ? Math.min(Math.round(discountValue), p.price)
-          : Math.min(Math.round(p.price * (discountValue / 100)), p.price);
-      return {
-        id: p.id,
-        number: p.number,
-        code: p.code,
-        digits: p.digits,
-        price: p.price,
-        currency: p.currency,
-        discountType,
-        discountValue,
-        discountAmount,
-        bundlePrice: Math.max(0, Math.round(carPrice) + p.price - discountAmount),
-        isActive: true,
-        isSold: Boolean(p.sold),
-        sortOrder: i,
-      };
-    });
-}

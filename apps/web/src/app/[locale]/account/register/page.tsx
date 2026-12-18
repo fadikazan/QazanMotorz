@@ -32,7 +32,7 @@ export default function AccountRegisterPage() {
       <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border bg-surface-soft p-6 shadow-sm">
         <input required placeholder={t('fullName')} value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} className="w-full rounded-lg border px-3 py-2.5" />
         <input required type="email" placeholder={t('email')} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full rounded-lg border px-3 py-2.5" />
-        <input placeholder="الهاتف" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full rounded-lg border px-3 py-2.5" />
+        <input type="tel" dir="ltr" placeholder="الهاتف (07XXXXXXXX)" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full rounded-lg border px-3 py-2.5" />
         <input required type="password" minLength={8} placeholder={t('password')} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="w-full rounded-lg border px-3 py-2.5" />
         <button type="submit" className="w-full rounded-lg border-2 border-ink bg-surface-soft py-3 font-medium text-ink">{t('register')}</button>
       </form>

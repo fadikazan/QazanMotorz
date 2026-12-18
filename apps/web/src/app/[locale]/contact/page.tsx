@@ -70,7 +70,11 @@ export default function ContactPage() {
           />
           <input
             required
-            placeholder={t('phone')}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            dir="ltr"
+            placeholder={`${t('phone')} (07XXXXXXXX)`}
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
             className="w-full rounded-lg border px-3 py-2.5"
@@ -116,7 +120,7 @@ export default function ContactPage() {
             {branches.length > 0 ? (
               <div className="space-y-5">
                 {branches.map((b) => (
-                  <div key={b.id} className="rounded-lg border border-primary/10 bg-white/60 p-4">
+                  <div key={b.id} className="rounded-lg border border-accent/25 bg-[#0b1620]/90 p-4">
                     <div className="mb-2 flex items-center gap-3">
                       {b.logoUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -130,26 +134,26 @@ export default function ContactPage() {
                           <Store className="h-5 w-5" />
                         </div>
                       )}
-                      <h3 className="font-bold text-primary">{localizePlaceCopy(b.name, isEn)}</h3>
+                      <h3 className="font-bold text-foreground">{localizePlaceCopy(b.name, isEn)}</h3>
                     </div>
                     {(b.city || b.locationLabel) && (
-                      <p className="mt-1 text-sm text-primary/70">
+                      <p className="mt-1 text-sm text-foreground/80">
                         {[b.city, b.locationLabel]
                           .filter(Boolean)
                           .map((x) => localizePlaceCopy(x as string, isEn))
                           .join(' · ')}
                       </p>
                     )}
-                    <div className="mt-3 space-y-2 text-sm text-primary/70">
+                    <div className="mt-3 space-y-2 text-sm text-foreground/85">
                       {b.address && (
                         <p className="flex items-start gap-2">
-                          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                           {localizePlaceCopy(b.address, isEn)}
                         </p>
                       )}
                       {b.phone && (
                         <p className="flex items-center gap-2">
-                          <Phone className="h-4 w-4 text-primary" />
+                          <Phone className="h-4 w-4 text-accent" />
                           <a href={`tel:${b.phone}`} className="hover:text-accent">
                             {b.phone}
                           </a>
@@ -157,12 +161,12 @@ export default function ContactPage() {
                       )}
                       {b.workingHours && (
                         <p className="flex items-center gap-2">
-                          <Clock className="h-4 w-4 text-primary" />
+                          <Clock className="h-4 w-4 text-accent" />
                           {localizeWorkingHours(b.workingHours, isEn)}
                         </p>
                       )}
                       {b.description && (
-                        <p className="text-primary/60">{localizeCarCopy(b.description, isEn)}</p>
+                        <p className="text-foreground/70">{localizeCarCopy(b.description, isEn)}</p>
                       )}
                       {b.mapUrl && (
                         <a
@@ -185,10 +189,10 @@ export default function ContactPage() {
                   <MapPin className="h-4 w-4 text-primary" /> {site('address')}
                 </p>
                 <p className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 text-primary" /> {SITE.phone}
+                  <Phone className="h-4 w-4 text-accent" /> {SITE.phone}
                 </p>
                 <p className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-primary" /> {site('hours')}
+                  <Clock className="h-4 w-4 text-accent" /> {site('hours')}
                 </p>
               </div>
             )}

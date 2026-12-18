@@ -9,6 +9,12 @@ import {
 } from '@/lib/currency';
 import { formatNumber } from '@/lib/utils';
 import { isLightColorHex, resolveColorHex } from '@/lib/car-colors';
+import { getFinancingPartners } from '@/lib/api';
+import {
+  FINANCE_YEARS_MAX,
+  computeBankOffers,
+  mapPartnerToFinanceBank,
+} from '@/lib/finance-banks';
 
 export type CarPdfSource = TempCarAd | InventoryCarView;
 
@@ -185,10 +191,25 @@ type CatalogBundle = {
   features: string[];
   colors: string[];
   price: number;
+  sold: boolean;
   currency: string;
-  monthlyFrom: number;
   images: string[];
 };
+
+/** أقل قسط من حاسبة البنوك الظاهرة (نفس منطق صفحة السيارة) — 0 إن تعذّر */
+async function lowestMonthlyFromCalculator(price: number): Promise<number> {
+  if (!(price > 0)) return 0;
+  try {
+    const partners = await getFinancingPartners();
+    const monthlies = (Array.isArray(partners) ? partners : [])
+      .flatMap((p) => computeBankOffers(mapPartnerToFinanceBank(p), price, FINANCE_YEARS_MAX))
+      .map((o) => o.monthly)
+      .filter((m) => m > 0);
+    return monthlies.length ? Math.min(...monthlies) : 0;
+  } catch {
+    return 0;
+  }
+}
 
 function catalogFromTemp(car: TempCarAd, isEn: boolean): CatalogBundle {
   const details = getCarCatalogDetails(car, isEn);
@@ -202,8 +223,8 @@ function catalogFromTemp(car: TempCarAd, isEn: boolean): CatalogBundle {
     features: details.features,
     colors: details.colors,
     price: details.price,
+    sold: Boolean(car.sold),
     currency: details.currency || 'JOD',
-    monthlyFrom: details.monthlyFrom,
     images: getCatalogImages(car, 30),
   };
 }
@@ -345,8 +366,8 @@ function catalogFromInventory(car: InventoryCarView, isEn: boolean): CatalogBund
     features,
     colors,
     price: car.cashPrice,
+    sold: car.status === 'sold',
     currency: car.currency || 'JOD',
-    monthlyFrom: car.monthlyInstallment ?? 0,
     images,
   };
 }
@@ -357,6 +378,7 @@ function resolveCatalog(car: CarPdfSource, isEn: boolean): CatalogBundle {
 
 function rowHtml(rows: Row[]): string {
   return rows
+    .filter((row) => row.value.trim() && row.value.trim() !== '—')
     .map(
       (row, i) => `
       <tr>
@@ -512,14 +534,25 @@ export async function downloadCarCatalogPdf(
   const issueDate = formatIssueDate();
   const displayCurrency = opts?.displayCurrency ?? 'JOD';
   const baseCurrency = details.currency || 'JOD';
-  const priceLabel = formatDisplayMoney(
-    convertAmount(details.price, baseCurrency, displayCurrency),
-    displayCurrency,
-  );
-  const monthlyLabel = formatDisplayMoney(
-    convertAmount(details.monthlyFrom, baseCurrency, displayCurrency),
-    displayCurrency,
-  );
+  const hasPrice = !details.sold && details.price > 0;
+  const priceLabel = details.sold
+    ? isEn
+      ? 'Sold'
+      : 'مباع'
+    : hasPrice
+      ? formatDisplayMoney(convertAmount(details.price, baseCurrency, displayCurrency), displayCurrency)
+      : isEn
+        ? 'Price on request'
+        : 'السعر عند الاستفسار';
+  const monthlyFrom = hasPrice ? await lowestMonthlyFromCalculator(details.price) : 0;
+  const monthlyHtml =
+    monthlyFrom > 0
+      ? `<div style="font-size:12px;color:${C.muted};margin-top:4px;">
+                ${isEn ? 'From' : 'قسط من'} ${esc(
+                  formatDisplayMoney(convertAmount(monthlyFrom, baseCurrency, displayCurrency), displayCurrency),
+                )} / ${isEn ? 'month' : 'شهر'} · ${FINANCE_YEARS_MAX} ${isEn ? 'yrs' : 'سنوات'}
+              </div>`
+      : '';
 
   const [logoSrc, markSrc, carImages] = await Promise.all([
     urlToDataUrl('/brand/qazan-logo-black.png').then((u) => u ?? absUrl('/brand/qazan-logo-black.png')),
@@ -614,10 +647,8 @@ export async function downloadCarCatalogPdf(
 
             <div style="border:1px solid ${C.line};background:${C.soft};padding:14px;">
               <div style="font-size:10px;font-weight:700;color:${C.muted};">${isEn ? 'Price' : 'السعر'}</div>
-              <div style="font-size:24px;font-weight:800;color:${C.ink};margin-top:2px;">${esc(priceLabel)}</div>
-              <div style="font-size:12px;color:${C.muted};margin-top:4px;">
-                ${isEn ? 'From' : 'قسط من'} ${esc(monthlyLabel)} / ${isEn ? 'month' : 'شهر'}
-              </div>
+              <div style="font-size:${hasPrice ? 24 : 18}px;font-weight:800;color:${C.ink};margin-top:2px;">${esc(priceLabel)}</div>
+              ${monthlyHtml}
               <div style="margin-top:10px;font-size:11px;font-weight:700;color:${C.accent};">
                 ${isEn ? 'Catalog issue date' : 'تاريخ إصدار الكتالوج'}
               </div>

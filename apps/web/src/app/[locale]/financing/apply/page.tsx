@@ -10,6 +10,7 @@ import {
   createCustomer,
   createFinancingRequest,
   createLead,
+  getCar,
   getFinancingPartners,
   type FinancingPartnerPublic,
 } from '@/lib/api';
@@ -45,7 +46,17 @@ function ApplyForm() {
 
   const carId = params.get('carId') ?? '';
   const carSlug = params.get('carSlug') ?? '';
-  const carTitle = params.get('carTitle') ?? '';
+  const [carTitle, setCarTitle] = useState(params.get('carTitle') ?? '');
+
+  useEffect(() => {
+    if (carTitle || !UUID.test(carId)) return;
+    getCar(carId)
+      .then((car) => {
+        const title = typeof car.title === 'string' ? car.title : '';
+        if (title) setCarTitle(title);
+      })
+      .catch(() => undefined);
+  }, [carId, carTitle]);
   const carValueParam = Number(params.get('carValue')) || 0;
   const preferredBankId = params.get('preferredBank') ?? '';
   const banksParam = params.get('banks') ?? '';
@@ -227,7 +238,11 @@ function ApplyForm() {
 
       <section className="space-y-3 rounded-2xl border border-accent/20 bg-surface-soft p-5">
         <h2 className="text-lg font-bold text-foreground">{isEn ? 'Car' : 'السيارة'}</h2>
-        {carTitle && <p className="font-semibold text-foreground">{carTitle}</p>}
+        {carTitle && (
+          <p className="rounded-xl border border-accent/25 bg-accent/10 px-3 py-2 font-bold text-foreground">
+            {carTitle}
+          </p>
+        )}
         <Field label={isEn ? 'Car value (JOD)' : 'قيمة السيارة (دينار)'} required>
           <input
             required
@@ -249,7 +264,7 @@ function ApplyForm() {
             <input required className={field} autoComplete="name" value={form.fullName} onChange={(e) => set({ fullName: e.target.value })} />
           </Field>
           <Field label={isEn ? 'Phone' : 'رقم الهاتف'} required>
-            <input required type="tel" dir="ltr" className={field} autoComplete="tel" value={form.phone} onChange={(e) => set({ phone: e.target.value })} />
+            <input required type="tel" dir="ltr" className={field} autoComplete="tel" placeholder="07XXXXXXXX" value={form.phone} onChange={(e) => set({ phone: e.target.value })} />
           </Field>
           <Field label={isEn ? 'Email (optional)' : 'البريد الإلكتروني (اختياري)'}>
             <input type="email" dir="ltr" className={field} autoComplete="email" value={form.email} onChange={(e) => set({ email: e.target.value })} />

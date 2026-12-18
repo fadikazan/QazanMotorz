@@ -276,6 +276,7 @@ function PayCheckout() {
             <label className="mb-1 block text-sm font-semibold">{t('phone')}</label>
             <input
               required
+              type="tel"
               inputMode="tel"
               className={field}
               dir="ltr"

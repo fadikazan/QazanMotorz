@@ -14,6 +14,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
+import { IsPhone } from '../../common/phone';
 import { Transform, Type } from 'class-transformer';
 import { ValuationCondition, ValuationRequestStatus } from '@prisma/client';
 
@@ -46,8 +47,7 @@ export class CreateValuationRequestDto extends EstimateValuationDto {
   @MinLength(2)
   fullName!: string;
 
-  @IsString()
-  @MinLength(7)
+  @IsPhone()
   phone!: string;
 
   @IsOptional()

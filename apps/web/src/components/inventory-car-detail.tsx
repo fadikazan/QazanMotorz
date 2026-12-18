@@ -386,8 +386,9 @@ export function InventoryCarDetail({
     return notes;
   }, [car.notes, car.warranty, reserved, sold, isEn]);
 
-  /** يظهر قسم البنوك عند تفعيل التمويل من الأدمن — حتى لو السعر عند الاستفسار */
-  const showFinance = !sold && actions.financing;
+  const hasPrice = car.cashPrice > 0;
+  /** الحاسبة وعرض السعر الرسمي والـ PDF فقط لسيارة متاحة بسعر حقيقي */
+  const showFinance = !sold && actions.financing && hasPrice;
   const financeSlug = car.slug || car.id;
 
   const highlightPhotos = activeGallery.filter(Boolean);
@@ -567,13 +568,6 @@ export function InventoryCarDetail({
                           : 'القسط الشهري يُحسب أدناه عبر البنوك الإسلامية.'}
                       </p>
                     )}
-                    {!sold && car.cashPrice <= 0 && car.monthlyInstallment != null && car.monthlyInstallment > 0 && (
-                      <p className="mt-2 text-sm text-foreground/70">
-                        {isEn
-                          ? `Finance from ${car.downPayment ? `${car.downPayment.toLocaleString()} down / ` : ''}${car.monthlyInstallment.toLocaleString()} /mo`
-                          : `تمويل${car.downPayment ? ` بدفعة ${car.downPayment.toLocaleString()} ` : ' '}وقسط ${car.monthlyInstallment.toLocaleString()} شهرياً`}
-                      </p>
-                    )}
                   </div>
                 </div>
 
@@ -634,7 +628,7 @@ export function InventoryCarDetail({
                   fallbackPreview={car.cover || car.gallery[0]}
                 />
 
-                {!sold && car.cashPrice > 0 && (car.bundlePlates?.length ?? 0) > 0 && (
+                {car.status === 'available' && hasPrice && (car.bundlePlates?.length ?? 0) > 0 && (
                   <CarPlateBundleCard
                     isEn={isEn}
                     bundle={{
@@ -789,12 +783,16 @@ export function InventoryCarDetail({
                             {isEn ? 'Pay deposit' : 'ادفع عربوناً'}
                           </PayLink>
                         )}
-                        {actions.catalogPdf && (
+                        {actions.catalogPdf && hasPrice && (
                           <CarCatalogPdfButton car={car} className="w-full sm:w-auto" />
                         )}
                         {actions.financing && (
                           <Link
-                            href={`/financing/apply?carId=${car.id}&carValue=${car.cashPrice}`}
+                            href={`/financing/apply?${new URLSearchParams({
+                              carId: car.id,
+                              carTitle: car.title,
+                              ...(hasPrice && { carValue: String(car.cashPrice) }),
+                            }).toString()}`}
                             className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-accent/40 px-4 py-2.5 text-sm font-semibold text-foreground transition hover:border-accent hover:text-accent"
                           >
                             {isEn ? 'Financing request' : 'طلب تمويل'}

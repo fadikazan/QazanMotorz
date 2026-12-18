@@ -6,6 +6,7 @@ import { Footer } from '@/components/footer';
 import { WhatsAppButton } from '@/components/whatsapp-button';
 import { SiteBackdrop } from '@/components/site-backdrop';
 import { AppProviders } from '@/components/app-providers';
+import { FormValidationMessages } from '@/components/form-validation-messages';
 import type { Locale } from '@/i18n/config';
 import './globals.css';
 
@@ -51,6 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
             <WhatsAppButton />
           </div>
+          <FormValidationMessages />
         </AppProviders>
       </body>
     </html>

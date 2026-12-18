@@ -4,9 +4,10 @@ import { CarsService } from './cars.service';
 import { CarAiService } from './car-ai.service';
 import { SearchModule } from '../search/search.module';
 import { SiteFeaturesModule } from '../site-features/site-features.module';
+import { PlatesModule } from '../plates/plates.module';
 
 @Module({
-  imports: [SearchModule, SiteFeaturesModule],
+  imports: [SearchModule, SiteFeaturesModule, PlatesModule],
   controllers: [CarsController],
   providers: [CarsService, CarAiService],
   exports: [CarsService],

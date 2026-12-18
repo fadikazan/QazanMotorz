@@ -55,18 +55,17 @@ export async function getCatalogVisibility(): Promise<CatalogVisibility> {
   }
 }
 
+/** أرقام الباقة من السيرفر فقط — بدون احتياطي محلي حتى لا تظهر باقة لرقم غير متاح */
 export async function getBundlePlates(carPrice: number): Promise<PremiumPlateOffer[]> {
+  if (!(carPrice > 0)) return [];
   try {
     const list = await apiFetch<PremiumPlateOffer[]>(
       `/plates?carPrice=${encodeURIComponent(String(carPrice))}`,
     );
-    // مصفوفة فارغة = إخفاء جماعي أو لا أرقام — لا نستخدم الاحتياطي المحلي
-    if (Array.isArray(list)) return list;
+    return Array.isArray(list) ? list.filter((p) => Number(p.price) > 0) : [];
   } catch {
-    /* احتياطي محلي عند فشل الشبكة فقط */
+    return [];
   }
-  const { samplePlatesAsBundleOffers } = await import('@/lib/plates');
-  return samplePlatesAsBundleOffers(carPrice);
 }
 
 /** كتالوج الأرقام للبيع من الـ API (مع احتياطي محلي عند فشل الشبكة فقط) */
@@ -245,7 +244,7 @@ export function createAppointment(body: {
   scheduledAt: string;
   notes?: string;
 }) {
-  return apiFetch('/appointments', {
+  return apiFetch<{ id: string }>('/appointments', {
     method: 'POST',
     body: JSON.stringify(body),
   });

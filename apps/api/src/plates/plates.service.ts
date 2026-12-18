@@ -16,6 +16,10 @@ import { SiteFeaturesService } from '../site-features/site-features.service';
 
 const SETTING_KEY = 'premium_plates';
 
+function isPlateSellable(p: PremiumPlateRecord) {
+  return p.isActive && !p.isSold && Number(p.price) > 0;
+}
+
 @Injectable()
 export class PlatesService {
   constructor(
@@ -84,7 +88,7 @@ export class PlatesService {
       ...plate,
       discountAmount,
       bundlePrice:
-        carPrice != null && Number.isFinite(carPrice)
+        carPrice != null && Number.isFinite(carPrice) && carPrice > 0
           ? computeBundlePrice(carPrice, plate)
           : null,
     };
@@ -96,13 +100,17 @@ export class PlatesService {
     if (!catalog.plates) return [];
 
     const all = await this.loadAll(tenantId);
-    const list = opts?.all
-      ? all
-      : all.filter((p) => p.isActive && !p.isSold);
+    const list = opts?.all ? all : all.filter(isPlateSellable);
     return list
       .slice()
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map((p) => this.withComputed(p, opts?.carPrice));
+  }
+
+  /** أرقام صالحة للبيع/الباقة: مفعّلة، غير مباعة، وسعرها أكبر من صفر */
+  async sellablePlateIds(tenantId: string): Promise<Set<string>> {
+    const all = await this.loadAll(tenantId);
+    return new Set(all.filter(isPlateSellable).map((p) => p.id));
   }
 
   async listAdmin() {

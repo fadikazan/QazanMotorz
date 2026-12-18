@@ -24,6 +24,7 @@ import {
   saveQuotePayment,
 } from '@/lib/quote-commission';
 import { ONLINE_PAYMENTS_ENABLED } from '@/lib/demo-payments';
+import { isValidPhone, phoneErrorMessage } from '@/lib/phone';
 
 function nextInvoiceNo() {
   if (typeof window === 'undefined') return '0001';
@@ -165,8 +166,8 @@ function VehicleQuoteContent() {
       setError(isEn ? 'Enter full name in 4 parts.' : 'أدخل الاسم من أربعة مقاطع.');
       return;
     }
-    if (!phone.trim() || phone.trim().replace(/\D/g, '').length < 8) {
-      setError(isEn ? 'Enter a valid phone number.' : 'أدخل رقم هاتف صالحاً.');
+    if (!isValidPhone(phone)) {
+      setError(phoneErrorMessage(isEn));
       return;
     }
     if (!bankId) {
@@ -306,6 +307,9 @@ function VehicleQuoteContent() {
               </label>
               <input
                 required
+                type="tel"
+                inputMode="tel"
+                dir="ltr"
                 className={field}
                 placeholder="07xxxxxxxx"
                 value={phone}

@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { SearchService } from '../search/search.service';
 import { SiteFeaturesService } from '../site-features/site-features.service';
 import { TranslateService } from '../common/translate.service';
+import { PlatesService } from '../plates/plates.service';
 import { CarFiltersDto, CreateCarDto, UpdateCarDto } from './dto/car.dto';
 
 type ImageInput = {
@@ -70,7 +71,37 @@ export class CarsService {
     private searchService: SearchService,
     private siteFeatures: SiteFeaturesService,
     private translate: TranslateService,
+    private plates: PlatesService,
   ) {}
+
+  /** الباقة تظهر فقط لسيارة متاحة بسعر > 0 ورقم متاح بسعر > 0 — غير ذلك تُصفَّر */
+  private async withValidBundles<
+    T extends {
+      status: CarStatus | string;
+      cashPrice: number;
+      bundleActive?: boolean;
+      bundlePlateId?: string | null;
+    },
+  >(tenantId: string, items: T[]): Promise<T[]> {
+    if (!items.some((i) => i.bundleActive)) return items;
+    const sellable = await this.plates.sellablePlateIds(tenantId);
+    return items.map((item) =>
+      !item.bundleActive ||
+      (item.status === 'available' &&
+        item.cashPrice > 0 &&
+        item.bundlePlateId != null &&
+        sellable.has(item.bundlePlateId))
+        ? item
+        : {
+            ...item,
+            bundleActive: false,
+            bundlePlateId: null,
+            bundlePlateNumber: null,
+            bundlePlatePrice: null,
+            bundlePrice: null,
+          },
+    );
+  }
 
   /** يترجم نصوص العرض للإنجليزية ويخزّنها؛ ما لم يُترجم يبقى فارغاً ليستخدم الموقع القاموس المحلي */
   async refreshEnglishCopy(id: string) {
@@ -313,7 +344,10 @@ export class CarsService {
         });
         const ordered = ids.map((id) => cars.find((c) => c.id === id)).filter(Boolean) as typeof cars;
         return {
-          data: ordered.map((car) => this.toListItem(car)),
+          data: await this.withValidBundles(
+            tenant.id,
+            ordered.map((car) => this.toListItem(car)),
+          ),
           meta: { page, limit, total: ordered.length, totalPages: 1 },
         };
       }
@@ -340,8 +374,12 @@ export class CarsService {
       this.prisma.car.count({ where }),
     ]);
 
+    const items = await this.withValidBundles(
+      tenant.id,
+      cars.map((car) => this.toListItem(car)),
+    );
     return {
-      data: cars.map((car) => this.toListItem(car)),
+      data: filters.bundleActive === true ? items.filter((i) => i.bundleActive) : items,
       meta: {
         page,
         limit,
@@ -394,7 +432,9 @@ export class CarsService {
         : [];
 
     const detail = this.toDetail(car, siblings);
-    return opts?.forAdmin ? detail : { ...detail, internalNotes: null };
+    if (opts?.forAdmin) return detail;
+    const [publicDetail] = await this.withValidBundles(car.tenantId, [detail]);
+    return { ...publicDetail, internalNotes: null };
   }
 
   private async resolveTrimId(modelId: string, trimId?: string, trimName?: string) {
@@ -1051,7 +1091,9 @@ export class CarsService {
       videos: Array<{ id: string; url: string }>;
     };
 
-    const trimPart = c.trim?.name ? ` ${c.trim.name}` : '';
+    const trimName = c.trim?.name?.trim();
+    const trimPart =
+      trimName && trimName.toLowerCase() !== c.model.name.trim().toLowerCase() ? ` ${trimName}` : '';
     const customsStatus = c.customsStatus ?? 'cleared';
     const insurancePrices = (c.insurancePrices ?? [])
       .filter((p) => p.isActive && p.company?.isActive && p.company?.isIslamic)

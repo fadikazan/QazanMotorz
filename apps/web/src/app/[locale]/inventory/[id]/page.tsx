@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { isInstallmentClaim, stripInstallmentClaims } from '@/lib/strip-installment-claims';
 import { getLocale } from 'next-intl/server';
 import { getBundlePlates, getCar, getCars, getSiteActionFeatures } from '@/lib/api';
 import {
@@ -292,16 +293,19 @@ export default async function CarDetailPage({ params }: { params: Promise<{ id: 
     plateNumber: (raw.plateNumber as string) ?? null,
     make: nameOf(raw.make),
     model: nameOf(raw.model),
-    trim: nameOf(raw.trim) || null,
+    trim:
+      nameOf(raw.trim) && nameOf(raw.trim).toLowerCase() !== nameOf(raw.model).toLowerCase()
+        ? nameOf(raw.trim)
+        : null,
     cover,
     gallery,
     badge: localizeCarCopy((raw.badge as string) || undefined, isEn) || undefined,
-    headline: copy(raw.headlineEn, raw.headline),
-    summary: copy(raw.summaryEn, raw.summary),
+    headline: stripInstallmentClaims(copy(raw.headlineEn, raw.headline)),
+    summary: stripInstallmentClaims(copy(raw.summaryEn, raw.summary)),
     highlights: Array.isArray(raw.highlights)
       ? (raw.highlights as string[])
           .map((h, i) => copy((raw.highlightsEn as string[] | undefined)?.[i], h))
-          .filter((h): h is string => Boolean(h))
+          .filter((h): h is string => Boolean(h) && !isInstallmentClaim(h as string))
       : undefined,
     specTable: Array.isArray(raw.specs)
       ? (raw.specs as Array<{ label: string; value: string; labelEn?: string; valueEn?: string }>).map(
@@ -316,7 +320,7 @@ export default async function CarDetailPage({ params }: { params: Promise<{ id: 
       ? (isEn && raw.publicNotesEn ? String(raw.publicNotesEn) : String(raw.publicNotes))
           .split('\n')
           .map((l) => l.trim())
-          .filter((l) => l && !/معرض الحدائق|0772267028|hada[ei]?q/i.test(l))
+          .filter((l) => l && !/معرض الحدائق|0772267028|hada[ei]?q/i.test(l) && !isInstallmentClaim(l))
           .map((l) => localizeCarCopy(l, isEn))
           .filter(Boolean)
       : undefined,

@@ -563,7 +563,7 @@ export function ValuationWizard() {
                       </p>
                       <p className="mt-0.5 text-sm font-semibold text-accent">
                         {isEn ? 'You pay approx.' : 'تدفع تقريباً'}{' '}
-                        <Money amount={car.difference} baseCurrency={car.currency} />
+                        <Money amount={car.difference} baseCurrency={car.currency} allowZero />
                       </p>
                     </button>
                   );
@@ -625,6 +625,10 @@ export function ValuationWizard() {
               <Field label={isEn ? 'Phone *' : 'الهاتف *'}>
                 <input
                   required
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="07XXXXXXXX"
                   className={inputCls}
                   dir="ltr"
                   value={contact.phone}

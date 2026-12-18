@@ -273,7 +273,7 @@ function BookingForm() {
     date: nextOpenDate(),
     time: '09:00',
   });
-  const [sent, setSent] = useState(false);
+  const [reference, setReference] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -283,7 +283,7 @@ function BookingForm() {
       const storedId = sessionStorage.getItem('qazan_interest_car_id') ?? '';
       const storedTitle = sessionStorage.getItem('qazan_interest_car_title') ?? '';
       if (!carIdParam && storedId) setCarId(storedId);
-      if (storedTitle) setCarTitle(storedTitle);
+      if (storedTitle && (!carIdParam || carIdParam === storedId)) setCarTitle(storedTitle);
     } catch {
       /* ignore */
     }
@@ -303,6 +303,7 @@ function BookingForm() {
     getCar(carId)
       .then((car) => {
         if (cancelled) return;
+        if (typeof car.title === 'string' && car.title) setCarTitle(car.title);
         const b = car.branch as
           | { id?: string; name?: string; address?: string | null; mapUrl?: string | null }
           | null
@@ -378,7 +379,7 @@ function BookingForm() {
           : 'حجز معاينة من الموقع',
       });
       const whenLabel = `${form.date} ${form.time}${place ? ` — ${place.name}` : ''}`;
-      await createAppointment({
+      const appointment = await createAppointment({
         carId,
         customerId: customer.id,
         branchId,
@@ -401,7 +402,7 @@ function BookingForm() {
       } catch {
         /* الموعد يكفي حتى لو فشل إنشاء الـ lead */
       }
-      setSent(true);
+      setReference((appointment?.id || customer.id).slice(0, 8).toUpperCase());
     } catch (err) {
       const msg = err instanceof Error ? err.message : '';
       setError(
@@ -414,7 +415,21 @@ function BookingForm() {
     }
   }
 
-  if (sent) {
+  if (reference) {
+    const rows: Array<[string, string]> = [
+      [isEn ? 'Car' : 'السيارة', carTitle || '—'],
+      [
+        isEn ? 'Date' : 'التاريخ',
+        new Date(`${form.date}T12:00:00`).toLocaleDateString(isEn ? 'en-GB' : 'ar-JO', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        }),
+      ],
+      [isEn ? 'Time' : 'الوقت', formatSlotLabel(form.time, isEn)],
+      [isEn ? 'Booking no.' : 'رقم الحجز', reference],
+    ];
     return (
       <div className="glass-shade mx-auto max-w-md rounded-3xl border border-accent/25 p-8 text-center">
         <CheckCircle2 className="mx-auto h-12 w-12 text-accent" />
@@ -422,10 +437,35 @@ function BookingForm() {
           {isEn ? 'Appointment booked' : 'تم حجز الموعد'}
         </h1>
         <p className="mt-2 text-sm text-foreground/70">
-          {isEn
-            ? `We’ll contact you soon to confirm the viewing${carTitle ? ` for ${carTitle}` : ''}.`
-            : `سنتواصل معك قريباً لتأكيد المعاينة${carTitle ? ` لسيارة ${carTitle}` : ''}.`}
+          {isEn ? 'We’ll contact you soon to confirm the viewing.' : 'سنتواصل معك قريباً لتأكيد المعاينة.'}
         </p>
+        <dl className="mt-5 space-y-2 text-start text-sm">
+          {rows.map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-3 border-b border-accent/10 pb-2">
+              <dt className="text-foreground/55">{label}</dt>
+              <dd className="font-bold text-foreground" dir="auto">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {place && (
+          <a
+            href={place.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 flex items-start gap-2 rounded-xl border border-accent/25 bg-accent/5 px-3 py-2.5 text-start text-sm transition hover:border-accent/50"
+          >
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+            <span className="min-w-0">
+              <span className="block text-[11px] text-foreground/55">
+                {isEn ? 'Viewing location · open map' : 'مكان المعاينة · افتح الخريطة'}
+              </span>
+              <span className="block font-semibold text-foreground">{place.name}</span>
+              {place.address && <span className="block text-xs text-foreground/65">{place.address}</span>}
+            </span>
+          </a>
+        )}
         <Link
           href="/inventory"
           className="mt-6 inline-flex items-center justify-center rounded-xl border border-accent bg-accent px-5 py-2.5 text-sm font-bold text-black"
@@ -507,7 +547,10 @@ function BookingForm() {
       />
       <input
         required
-        placeholder={isEn ? 'Phone number' : 'رقم الهاتف'}
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel"
+        placeholder={isEn ? 'Phone (07XXXXXXXX)' : 'رقم الهاتف (07XXXXXXXX)'}
         value={form.phone}
         onChange={(e) => setForm({ ...form, phone: e.target.value })}
         className={fieldClass}

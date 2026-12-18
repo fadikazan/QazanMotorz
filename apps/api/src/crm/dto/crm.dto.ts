@@ -11,6 +11,7 @@ import {
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { CustomerSource, InterestLevel, LeadStage } from '@prisma/client';
+import { IsPhone } from '../../common/phone';
 
 export class CreateCustomerDto {
   @IsString()
@@ -21,7 +22,7 @@ export class CreateCustomerDto {
   nationalId?: string;
 
   @IsOptional()
-  @IsString()
+  @IsPhone()
   phone?: string;
 
   @IsOptional()
