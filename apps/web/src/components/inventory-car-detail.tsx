@@ -551,7 +551,7 @@ export function InventoryCarDetail({
                 <div className="mb-5 mt-6">
                   <div className="glass-shade rounded-2xl p-4">
                     <p className="text-xs text-foreground/55">{isEn ? 'Price' : 'السعر'}</p>
-                    <p className="mt-1 text-xl font-bold text-foreground">
+                    <p className={`mt-1 text-xl font-bold ${sold ? 'text-foreground' : 'text-attention'}`}>
                       {sold ? (
                         isEn ? 'Sold' : 'مباع'
                       ) : car.cashPrice > 0 ? (
@@ -750,7 +750,7 @@ export function InventoryCarDetail({
                       {actions.booking && (
                         <Link
                           href={`/booking?carId=${encodeURIComponent(car.id)}`}
-                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-accent bg-accent px-4 py-3.5 text-base font-bold text-black shadow-[0_0_28px_-8px_rgba(61,231,255,0.65)] transition hover:opacity-90"
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-attention bg-attention px-4 py-3.5 text-base font-bold text-white shadow-[0_0_28px_-8px_rgba(217,119,87,0.75)] transition hover:opacity-90"
                         >
                           <CalendarCheck className="h-5 w-5" />
                           {isEn ? 'Book a viewing' : 'احجز معاينة'}

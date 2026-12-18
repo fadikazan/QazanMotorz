@@ -10,6 +10,8 @@ import { ReservedBadge, SoldBadge, SoldUiShell } from '@/components/sold-badge';
 import { localizePlaceCopy } from '@/lib/localize-car-copy';
 import { localizeCarTitle } from '@/lib/car-brands';
 
+const NEW_LISTING_MS = 14 * 24 * 60 * 60 * 1000;
+
 interface CarCardProps {
   car: {
     id: string;
@@ -21,6 +23,8 @@ interface CarCardProps {
     monthlyInstallment: number | null;
     cover: string | null;
     status?: string;
+    badge?: string | null;
+    listedAt?: string | null;
     branch?: {
       name?: string;
       address?: string | null;
@@ -40,6 +44,12 @@ export function CarCard({ car, href, showBookCta = true }: CarCardProps) {
   const sold = car.status === 'sold';
   const reserved = car.status === 'reserved';
   const link = href ?? `/inventory/${car.id}`;
+  const isNew =
+    !sold &&
+    !reserved &&
+    car.listedAt != null &&
+    Date.now() - new Date(car.listedAt).getTime() < NEW_LISTING_MS;
+  const badge = !sold && !reserved ? car.badge?.trim() : null;
   const locationLabel = car.branch?.name
     ? (() => {
         const name = localizePlaceCopy(car.branch.name, isEn);
@@ -78,6 +88,20 @@ export function CarCard({ car, href, showBookCta = true }: CarCardProps) {
                 {car.year}
               </span>
             )}
+            {(isNew || badge) && (
+              <div className="absolute bottom-3 start-3 z-20 flex flex-wrap gap-1.5">
+                {isNew && (
+                  <span className="rounded-full bg-attention px-2.5 py-1 text-[11px] font-black text-white shadow-[0_0_16px_-4px_rgba(217,119,87,0.9)]">
+                    {isEn ? 'New' : 'وصلت حديثاً'}
+                  </span>
+                )}
+                {badge && (
+                  <span className="rounded-full border border-[#f0a183]/70 bg-attention/90 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur">
+                    {badge}
+                  </span>
+                )}
+              </div>
+            )}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/55 to-transparent" />
           </div>
           <div className="glass-card-info flex flex-1 flex-col border-t border-accent/10 px-4 pb-3 pt-3.5">
@@ -109,7 +133,7 @@ export function CarCard({ car, href, showBookCta = true }: CarCardProps) {
               <div className="mt-auto flex items-end justify-between gap-2 border-t border-white/5 pt-3.5">
                 <div>
                   <p className="text-[11px] text-foreground/50">{t('cashPrice')}</p>
-                  <p className="text-lg font-bold text-accent">
+                  <p className="text-lg font-bold text-attention">
                     {car.cashPrice > 0 ? (
                       <Money amount={car.cashPrice} baseCurrency={car.currency} />
                     ) : (
@@ -125,7 +149,7 @@ export function CarCard({ car, href, showBookCta = true }: CarCardProps) {
               <div className="mt-auto flex items-end justify-between gap-2 border-t border-white/5 pt-3.5">
                 <div>
                   <p className="text-[11px] text-foreground/50">{t('cashPrice')}</p>
-                  <p className="text-lg font-bold text-accent">
+                  <p className="text-lg font-bold text-attention">
                     {car.cashPrice > 0 ? (
                       <Money amount={car.cashPrice} baseCurrency={car.currency} />
                     ) : (

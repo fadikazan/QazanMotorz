@@ -846,6 +846,9 @@ export class CarsService {
     bundlePlateNumber?: string | null;
     bundlePlatePrice?: Prisma.Decimal | null;
     bundlePrice?: Prisma.Decimal | null;
+    badge?: string | null;
+    publishedAt?: Date | null;
+    createdAt?: Date;
     make: { name: string };
     model: { name: string };
     branch?: {
@@ -880,6 +883,8 @@ export class CarsService {
       monthlyInstallment: car.monthlyInstallment ? Number(car.monthlyInstallment) : null,
       cover: car.images[0]?.url ?? null,
       status: car.status,
+      badge: car.badge ?? null,
+      listedAt: car.publishedAt ?? car.createdAt ?? null,
       fuelType: car.fuelType,
       transmission: car.transmission,
       bundleActive,
