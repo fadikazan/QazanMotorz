@@ -14,6 +14,7 @@ import { TrustStrip } from '@/components/trust-strip';
 import { QuickCategories } from '@/components/quick-categories';
 import { activeTempCarAds } from '@/lib/temp-car-ads';
 import Image from 'next/image';
+import { CarImage } from '@/components/car-image';
 import { ArrowLeft, Zap } from 'lucide-react';
 
 const LUXURY_MAKES = new Set(['mercedes-benz', 'bmw', 'porsche', 'lexus', 'audi', 'land rover', 'range rover', 'bentley', 'maserati', 'genesis']);
@@ -326,10 +327,10 @@ export default async function HomePage({
 
   return (
     <>
-      <section className="relative isolate overflow-hidden">
-        <div className="hero-fade absolute inset-0 -z-10 bg-black">
+      <section className="relative isolate overflow-hidden bg-[#09141f]">
+        <div className="absolute inset-x-0 top-0 -z-10 h-[min(67vw,360px)] md:h-full">
           {heroCar?.cover && (
-            <Image
+            <CarImage
               src={heroCar.cover}
               alt={heroCar.title}
               fill
@@ -339,9 +340,9 @@ export default async function HomePage({
               className="object-cover object-center"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 via-45% to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#09141f] via-[#09141f]/30 via-45% to-transparent md:from-black/85 md:via-black/45" />
         </div>
-        <div className="mx-auto flex min-h-[300px] max-w-7xl flex-col justify-end px-4 pb-6 pt-16 md:min-h-[420px] md:pb-10">
+        <div className={`mx-auto flex min-h-[300px] max-w-7xl flex-col justify-end px-4 pb-6 ${heroCar?.cover ? 'pt-[min(45vw,240px)]' : 'pt-16'} md:min-h-[max(420px,29vw)] md:pb-10 md:pt-16`}>
           <h1 className="font-display max-w-2xl text-3xl font-bold leading-[1.25] text-white drop-shadow md:text-5xl">
             {heroTitle}
           </h1>
@@ -564,7 +565,7 @@ function LuxuryEmptyHero() {
           width={320}
           height={320}
           priority
-          className="h-52 w-auto drop-shadow-[0_0_40px_rgba(61,231,255,0.25)] md:h-72"
+          className="day-logo h-52 w-auto drop-shadow-[0_0_40px_rgba(61,231,255,0.25)] md:h-72"
         />
         <Image
           src="/brand/qazan-logo.png"
@@ -572,7 +573,7 @@ function LuxuryEmptyHero() {
           width={360}
           height={117}
           priority
-          className="mt-6 h-14 w-auto md:h-20"
+          className="day-logo mt-6 h-14 w-auto md:h-20"
         />
         <div className="lux-gold-line mx-auto mt-8 w-24" />
       </div>

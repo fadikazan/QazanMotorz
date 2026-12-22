@@ -199,7 +199,7 @@ export function WhatsAppLeadCapture() {
           aria-modal="true"
           aria-labelledby="wa-lead-title"
         >
-          <div className="max-h-[min(92dvh,40rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-foreground/10 bg-[#07111d] shadow-2xl">
+          <div className="max-h-[min(92dvh,40rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-foreground/10 bg-panel shadow-2xl">
             <div className="flex items-start justify-between gap-3 border-b border-foreground/10 bg-accent/10 px-4 py-3">
               <div>
                 <p className="text-xs font-bold text-accent">{t.badge}</p>

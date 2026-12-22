@@ -126,7 +126,7 @@ export function MakeLogoSelect({
                 aria-label={
                   isArabic ? "اختيار ماركة السيارة" : "Choose a car make"
                 }
-                className="flex max-h-[82dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-accent/30 bg-[#04121a] shadow-2xl shadow-black/80 sm:max-w-2xl sm:rounded-3xl"
+                className="flex max-h-[82dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-accent/30 bg-panel shadow-2xl shadow-black/80 sm:max-w-2xl sm:rounded-3xl"
               >
                 <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5 sm:px-5">
                   <div>

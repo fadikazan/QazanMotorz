@@ -7,7 +7,7 @@ import { createCustomer, createLead, subscribePriceAlert } from '@/lib/api';
 import { isValidPhone, phoneErrorMessage } from '@/lib/phone';
 
 const field =
-  'w-full rounded-xl border border-accent/25 bg-[#07121a] px-3 py-2.5 text-sm text-foreground outline-none focus:border-accent';
+  'w-full rounded-xl border border-accent/25 bg-panel px-3 py-2.5 text-sm text-foreground outline-none focus:border-accent';
 
 /** «قدّم طلب شراء»: الاسم، الهاتف، كاش أو تمويل — يصل للإدارة كفرصة حارة مربوطة بالسيارة */
 export function PurchaseRequestButton({
@@ -88,7 +88,7 @@ export function PurchaseRequestButton({
             <div
               role="dialog"
               aria-modal="true"
-              className="w-full max-w-md rounded-t-3xl border border-accent/30 bg-[#07121a] p-6 sm:rounded-3xl"
+              className="w-full max-w-md rounded-t-3xl border border-accent/30 bg-panel p-6 sm:rounded-3xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="mb-4 flex items-start justify-between gap-3">

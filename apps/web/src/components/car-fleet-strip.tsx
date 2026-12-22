@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { CarImage } from '@/components/car-image';
 import { Link } from '@/i18n/navigation';
 import { useLocale } from 'next-intl';
 import { Money } from '@/components/money';
@@ -36,7 +36,7 @@ export function CarFleetStrip({ cars, activeSlug }: { cars: TempCarAd[]; activeS
                   </div>
                 ) : null}
                 <div className="relative aspect-[16/10] bg-muted">
-                  <Image
+                  <CarImage
                     src={c.cover}
                     alt={title}
                     fill
@@ -44,7 +44,7 @@ export function CarFleetStrip({ cars, activeSlug }: { cars: TempCarAd[]; activeS
                     sizes="148px"
                   />
                   {active && (
-                    <span className="absolute inset-x-0 bottom-0 bg-accent/90 py-0.5 text-center text-[10px] font-bold text-surface">
+                    <span className="absolute inset-x-0 bottom-0 bg-accent/90 py-0.5 text-center text-[10px] font-bold text-primary-foreground">
                       {isEn ? 'Selected' : 'المحددة'}
                     </span>
                   )}

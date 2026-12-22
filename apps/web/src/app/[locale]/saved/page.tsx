@@ -1,5 +1,7 @@
 'use client';
 
+import { CarImage } from '@/components/car-image';
+
 import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Heart, TrendingDown } from 'lucide-react';
@@ -66,8 +68,7 @@ export default function SavedCarsPage() {
             return (
               <div key={id} className="glass-shade flex gap-3 overflow-hidden rounded-2xl p-3">
                 {s.cover && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={s.cover} alt={s.title} className="h-24 w-32 shrink-0 rounded-xl object-cover" />
+                  <CarImage unoptimized width={400} height={300} src={s.cover} alt={s.title} className="h-24 w-32 shrink-0 rounded-xl object-cover" />
                 )}
                 <div className="min-w-0 flex-1">
                   <Link href={`/inventory/${id}`} className="font-bold text-foreground hover:text-accent">

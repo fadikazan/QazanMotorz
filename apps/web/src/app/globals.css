@@ -2,6 +2,7 @@
 
 @theme {
   /* لوحة فاخرة واضحة: أبيض نقي + فيروزي كهربائي */
+  --color-panel: #07121a;
   --color-surface: transparent;
   --color-surface-soft: transparent;
   --color-ink: #fafcfd;
@@ -47,18 +48,6 @@ body {
   textarea {
     font-size: 16px !important;
   }
-}
-
-/* صورة الواجهة تذوب في الخلفية بدل حدّ واضح */
-.hero-fade {
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent, #000 14%, #000 82%, transparent),
-    linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, transparent, #000 14%, #000 82%, transparent),
-    linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
-  mask-composite: intersect;
 }
 
 /* تباعد الحروف يقطّع الحروف العربية المتصلة */
@@ -136,12 +125,15 @@ html[data-theme="light"] {
   color-scheme: light;
   --color-surface: transparent;
   --color-surface-soft: transparent;
-  /* فاتح: أبيض كامل + نص أسود + لمسات رمادية داكنة */
+  --color-panel: #fff;
+  --color-attention: #a73f21;
+  --color-success: #00674b;
+  --color-danger: #b31e32;
   --color-ink: #000000;
   --color-foreground: #000000;
   --color-primary: #000000;
-  --color-accent: #1f1f1f;
-  --color-accent-soft: #4a4a4a;
+  --color-accent: #006980;
+  --color-accent-soft: #075c70;
   --color-champagne: #111111;
   --color-pearl: transparent;
   --color-muted: transparent;
@@ -156,22 +148,85 @@ html[data-theme="light"] {
   --glass-shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.12);
 }
 
-.theme-icon-light,
-.theme-label-light {
-  display: none;
+/* The thumb follows the physical sun/moon positions in either language. */
+.lighting-switch {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  cursor: pointer;
+  border-radius: 999px;
 }
 
-html[data-theme="light"] .theme-icon-light,
-html[data-theme="light"] .theme-label-light {
-  display: inline;
+.lighting-switch:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
-html[data-theme="light"] .theme-icon-dark,
-html[data-theme="light"] .theme-label-dark {
-  display: none;
+.lighting-switch > span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  width: 62px;
+  height: 32px;
+  border-radius: 999px;
+  background: #deedf2;
+  color: #365664;
+  box-shadow: inset 0 0 0 1px #7798a3;
 }
 
-/* اللوقو الأصلي بدون مربع خلفية */
+.lighting-switch > span::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffe291;
+  box-shadow: 0 1px 4px #07121a38;
+}
+
+.lighting-switch svg { position: relative; }
+.lighting-switch svg:first-child { color: #734000; }
+.lighting-switch[aria-checked="true"] > span {
+  background: #102e42;
+  box-shadow: inset 0 0 0 1px #3de7ff80;
+}
+.lighting-switch[aria-checked="true"] > span::before {
+  transform: translateX(30px);
+  background: #88edff;
+  box-shadow: 0 0 12px #3de7ff55;
+}
+.lighting-switch[aria-checked="true"] svg:first-child { color: #bfdae4; }
+.lighting-switch[aria-checked="true"] svg:last-child { color: #042335; fill: currentColor; }
+
+.header-brand .brand-lockup { min-width: 0; }
+.header-brand img { min-width: 0; }
+@media (max-width: 440px) {
+  .header-brand .brand-mark { display: none; }
+}
+
+.lit-car { overflow: hidden; isolation: isolate; }
+.car-beams {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+@media screen {
+  html[data-theme="dark"] .lit-car > img { filter: brightness(.72) saturate(.9); }
+  html[data-theme="dark"] .car-beams { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lighting-switch > span::before { transition: transform .25s ease, background .25s; }
+  .lit-car > img { transition: filter .35s ease; }
+  .car-beams { transition: opacity .32s ease-out; }
+}
 
 /* الفاتح: بلا صورة ولا وهج — أبيض صافٍ */
 html[data-theme="light"] .site-backdrop > * {
@@ -189,29 +244,18 @@ html[data-theme="light"] .bg-surface,
 html[data-theme="light"] .bg-surface-soft,
 html[data-theme="light"] .bg-muted,
 html[data-theme="light"] .bg-pearl,
-html[data-theme="light"] .bg-black\/10,
-html[data-theme="light"] .bg-black\/15,
-html[data-theme="light"] .bg-black\/20,
-html[data-theme="light"] .bg-black\/30,
-html[data-theme="light"] .bg-black\/35 {
-  background-color: #ffffff !important;
+html[data-theme="light"] :is(input, select, textarea):not([type=checkbox], [type=radio]) {
+  background-color: #fff !important;
 }
 
-html[data-theme="light"] .bg-black\/40,
-html[data-theme="light"] .bg-black\/55 {
-  background-color: rgba(0, 0, 0, 0.55) !important;
+html[data-theme="light"] .site-footer img[src*="qazan-logo"],
+html[data-theme="light"] .brand-lockup img,
+html[data-theme="light"] .day-logo {
+  filter: brightness(0);
 }
 
-/* هيدر الفاتح أسود متدرج ليظهر اللوقو الأصلي — والنص داخله أبيض */
-html[data-theme="light"] header.glass-panel {
-  --color-ink: #ffffff;
-  --color-foreground: #ffffff;
-  --color-primary: #ffffff;
-  color: #ffffff;
-}
-
-html[data-theme="light"] header.glass-panel > div .bg-black\/10 {
-  background-color: rgba(255, 255, 255, 0.08) !important;
+html[data-theme="light"] :is(.text-green-400, .text-emerald-400):not(:hover) {
+  color: #047452;
 }
 
 /* القائمة الجانبية والقوائم المنسدلة تبقى بيضاء بنص أسود */
@@ -226,9 +270,9 @@ html[data-theme="light"] header.glass-panel .glass-shade {
 html[data-theme="light"] header.glass-panel,
 html[data-theme="light"] .glass-panel.glass-flush {
   border-radius: 0 !important;
-  background: linear-gradient(180deg, #000000 0%, #141a1f 100%) !important;
+  background: #fff !important;
   border: none !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: 1px solid var(--glass-border) !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -366,11 +410,6 @@ html[data-theme="light"] .lux-gold-line {
 
 html[data-theme="light"] .lux-story-ring {
   background: linear-gradient(135deg, #555 0%, #111 100%);
-}
-
-/* الهيدر الأسود يبقى بلمسة النيون مع اللوقو */
-html[data-theme="light"] header.glass-panel > div {
-  --color-accent: #3de7ff;
 }
 
 /* زجاج فاخر حيّ — لون موحّد لكل البطاقات، دون نقاط */

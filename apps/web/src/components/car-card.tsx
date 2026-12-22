@@ -1,7 +1,7 @@
 'use client';
 
 import { Link } from '@/i18n/navigation';
-import Image from 'next/image';
+import { CarImage } from '@/components/car-image';
 import { useLocale, useTranslations } from 'next-intl';
 import { CalendarCheck, FileText, Gauge, MapPin, MessageCircle } from 'lucide-react';
 import { viewingLocationLabel, type Branch } from '@/components/viewing-location';
@@ -86,7 +86,7 @@ export function CarCard({
         <Link href={link} className="flex flex-1 flex-col outline-none">
           <div className="relative aspect-[4/3] overflow-hidden bg-black/40">
             {car.cover ? (
-              <Image
+              <CarImage
                 src={car.cover}
                 alt={car.title}
                 fill

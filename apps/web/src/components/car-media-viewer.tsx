@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { CarImage } from '@/components/car-image';
 import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -248,7 +249,7 @@ export function CarMediaViewer({
               className="group relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-surface text-start"
               aria-label={isEn ? 'Open photo fullscreen' : 'تكبير الصورة للمشاهدة'}
             >
-              <Image
+              <CarImage
                 src={currentPhoto}
                 alt={`${title} — ${safeActive + 1}/${count}`}
                 fill
@@ -282,42 +283,33 @@ export function CarMediaViewer({
               )}
             </button>
 
-            {count > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => go(isEn ? -1 : 1)}
-                  className="absolute start-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-accent/40 bg-surface/80 text-foreground backdrop-blur transition hover:border-accent hover:text-accent"
-                  aria-label={isEn ? 'Previous photo' : 'الصورة السابقة'}
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => go(isEn ? 1 : -1)}
-                  className="absolute end-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-accent/40 bg-surface/80 text-foreground backdrop-blur transition hover:border-accent hover:text-accent"
-                  aria-label={isEn ? 'Next photo' : 'الصورة التالية'}
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-              </>
-            )}
           </div>
 
           {count > 1 && (
             <>
               <div className="mt-2 flex items-center justify-between gap-2">
-                <p className="text-[11px] text-foreground/50">
-                  {isEn
-                    ? 'Click photo to enlarge · ← → to browse'
-                    : 'اضغط الصورة للتكبير · أسهم ← → للتنقّل'}
-                </p>
+                <button
+                  type="button"
+                  onClick={() => go(-1)}
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-accent/40 hover:text-accent"
+                  aria-label={isEn ? 'Previous photo' : 'الصورة السابقة'}
+                >
+                  <ChevronLeft className="h-5 w-5 rtl:rotate-180" />
+                </button>
                 <button
                   type="button"
                   onClick={() => setGridOpen(true)}
-                  className="shrink-0 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-bold text-accent hover:bg-accent/20"
+                  className="rounded-full border border-accent/40 bg-accent/10 px-4 py-2 text-xs font-bold text-accent hover:bg-accent/20"
                 >
                   {isEn ? `View all (${count})` : `عرض الكل (${count})`}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => go(1)}
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-accent/40 hover:text-accent"
+                  aria-label={isEn ? 'Next photo' : 'الصورة التالية'}
+                >
+                  <ChevronRight className="h-5 w-5 rtl:rotate-180" />
                 </button>
               </div>
               <div
@@ -344,7 +336,7 @@ export function CarMediaViewer({
                         : 'border-transparent opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <Image
+                    <CarImage
                       src={src}
                       alt=""
                       fill
@@ -517,8 +509,7 @@ export function CarMediaViewer({
                   }}
                   className="relative aspect-[4/3] overflow-hidden rounded-lg"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <CarImage unoptimized width={400} height={300} src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
@@ -557,30 +548,30 @@ export function CarMediaViewer({
               </button>
             </div>
 
-            <div className="relative flex min-h-0 flex-1 items-center justify-center pb-2 sm:px-16 sm:pb-3">
+            <div className="relative flex min-h-0 flex-1 items-center justify-center pb-14 sm:px-16 sm:pb-3">
               {count > 1 && (
                 <>
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      go(isEn ? -1 : 1);
+                      go(-1);
                     }}
-                    className="absolute start-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur transition hover:border-accent hover:text-accent sm:start-5"
+                    className="absolute start-3 bottom-1 sm:bottom-auto sm:top-1/2 z-20 flex h-12 w-12 sm:-translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur transition hover:border-accent hover:text-accent sm:start-5"
                     aria-label={isEn ? 'Previous photo' : 'الصورة السابقة'}
                   >
-                    <ChevronRight className="h-6 w-6" />
+                    <ChevronLeft className="h-6 w-6 rtl:rotate-180" />
                   </button>
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      go(isEn ? 1 : -1);
+                      go(1);
                     }}
-                    className="absolute end-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur transition hover:border-accent hover:text-accent sm:end-5"
+                    className="absolute end-3 bottom-1 sm:bottom-auto sm:top-1/2 z-20 flex h-12 w-12 sm:-translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur transition hover:border-accent hover:text-accent sm:end-5"
                     aria-label={isEn ? 'Next photo' : 'الصورة التالية'}
                   >
-                    <ChevronLeft className="h-6 w-6" />
+                    <ChevronRight className="h-6 w-6 rtl:rotate-180" />
                   </button>
                 </>
               )}
@@ -589,12 +580,10 @@ export function CarMediaViewer({
                 className="relative flex h-full w-full max-w-6xl items-center justify-center"
                 onClick={(e) => e.stopPropagation()}
               >
-                {/* img عادي بدل fill — يظهر كاملاً داخل الشاشة بدون قص أو تسريب */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <CarImage unoptimized width={400} height={300}
                   src={currentPhoto}
                   alt={`${title} — ${safeActive + 1}/${count}`}
-                  className={`h-full w-full object-contain select-none ${sold ? 'car-sold-desaturate' : ''}`}
+                  contain className={`h-full w-full object-contain select-none ${sold ? 'car-sold-desaturate' : ''}`}
                   draggable={false}
                 />
                 {sold && <SoldBadge />}
@@ -618,8 +607,7 @@ export function CarMediaViewer({
                           : 'border-white/20 opacity-70 hover:opacity-100'
                       }`}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={src} alt="" className="h-full w-full object-cover" draggable={false} />
+                      <CarImage unoptimized width={400} height={300} src={src} alt="" className="h-full w-full object-cover" draggable={false} />
                     </button>
                   ))}
                 </div>

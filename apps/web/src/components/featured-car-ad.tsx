@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { CarImage } from '@/components/car-image';
 import { Link } from '@/i18n/navigation';
 import { useMemo } from 'react';
 import { useLocale } from 'next-intl';
@@ -230,7 +230,7 @@ export function TempCarAdCards({ cars }: { cars: TempCarAd[] }) {
             <SoldUiShell sold={car.sold}>
               {car.notForJordanMarket && !car.sold && <MarketAlertTicker compact />}
               <div className="relative aspect-[4/3] bg-muted">
-                <Image
+                <CarImage
                   src={car.cover}
                   alt={title}
                   fill

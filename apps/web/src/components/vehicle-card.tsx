@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { CarImage } from '@/components/car-image';
 import { Link } from '@/i18n/navigation';
 import { useLocale } from 'next-intl';
 import { Money } from '@/components/money';
@@ -38,7 +38,7 @@ export function VehicleCard({ car }: { car: VehicleCardData }) {
       <SoldUiShell sold={car.sold}>
         {car.notForJordanMarket && !car.sold && <MarketAlertTicker compact />}
         <div className="relative aspect-[4/3] overflow-hidden bg-surface-soft">
-          <Image
+          <CarImage
             src={car.cover}
             alt={`${make} ${model} (${car.year})`}
             fill

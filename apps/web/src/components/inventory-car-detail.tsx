@@ -1,5 +1,7 @@
 'use client';
 
+import { CarImage } from '@/components/car-image';
+
 import { Link, useRouter } from '@/i18n/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -1037,8 +1039,7 @@ export function InventoryCarDetail({
                           : 'z-10 w-[34%] max-w-[220px] -mx-[2%] scale-90 opacity-80'
                       }`}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <CarImage unoptimized width={400} height={300}
                         src={slot.url}
                         alt={`${car.title} — ${slot.index + 1}`}
                         className="h-full w-full object-cover"

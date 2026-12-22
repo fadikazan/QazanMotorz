@@ -1,5 +1,7 @@
 'use client';
 
+import { CarImage } from '@/components/car-image';
+
 import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Scale, X } from 'lucide-react';
@@ -171,8 +173,7 @@ export default function ComparePage() {
                         <X className="h-4 w-4" />
                       </button>
                       {c.cover && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={c.cover} alt={c.title} className="aspect-[4/3] w-full object-cover" />
+                        <CarImage unoptimized width={400} height={300} src={c.cover} alt={c.title} className="aspect-[4/3] w-full object-cover" />
                       )}
                       <Link
                         href={`/inventory/${c.id}`}

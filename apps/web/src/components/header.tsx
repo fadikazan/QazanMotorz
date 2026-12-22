@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
-import { Heart, Menu, MessageCircle, Phone, X } from 'lucide-react';
+import { Heart, Menu, MessageCircle, Moon, Phone, Sun, X } from 'lucide-react';
 import { useSavedCars } from '@/lib/shortlist';
 import { desktopNav, primaryNav, SITE, type NavLink, type NavGroup } from '@/lib/navigation';
 import { LocaleCurrencySwitcher } from '@/components/locale-currency-switcher';
@@ -61,7 +61,31 @@ function BrandLockup({
   );
 }
 
-export function Header({ catalog }: { catalog: CatalogVisibility }) {
+function LightingSwitch({ initialNight }: { initialNight: boolean }) {
+  const [night, setNight] = useState(initialNight);
+  const isEn = useLocale() === 'en';
+  const label = isEn ? 'Night lighting' : 'الإضاءة الليلية';
+  const day = isEn ? 'Day lighting' : 'الإضاءة النهارية';
+
+  function toggle() {
+    const theme = night ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    document.cookie = `qazan-theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    setNight(!night);
+  }
+
+  return (
+    <button type="button" className="lighting-switch" onClick={toggle}
+      role="switch" aria-checked={night} aria-label={label} title={night ? day : label}>
+      <span dir="ltr" aria-hidden="true">
+        <Sun size={16} />
+        <Moon size={15} />
+      </span>
+    </button>
+  );
+}
+
+export function Header({ catalog, initialNight }: { catalog: CatalogVisibility; initialNight: boolean }) {
   const t = useTranslations('nav');
   const tf = useTranslations('footer');
   const waLabel = getWaLeadCopy(useLocale()).fabLabel;
@@ -85,8 +109,8 @@ export function Header({ catalog }: { catalog: CatalogVisibility }) {
 
   return (
     <header className="glass-panel glass-flush sticky top-0 z-50">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3.5 sm:gap-4 sm:py-4">
-        <div className="flex items-center gap-2">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-3 sm:gap-4 sm:px-4 sm:py-4">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <BackChevron />
           <button
             type="button"
@@ -104,10 +128,11 @@ export function Header({ catalog }: { catalog: CatalogVisibility }) {
           >
             <MessageCircle className="h-5 w-5" />
           </button>
+          <LightingSwitch initialNight={initialNight} />
           {catalog.cars && <SavedLink />}
         </div>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label={tf('menu')}>
+        <nav className="hidden items-center gap-1 xl:flex" aria-label={tf('menu')}>
           {desktopNav
             .filter((item) => isHrefVisible(item.href, catalog))
             .map((item) => {
@@ -128,10 +153,10 @@ export function Header({ catalog }: { catalog: CatalogVisibility }) {
 
         <Link
           href="/"
-          className="mr-auto flex shrink-0 items-center ltr:order-first"
+          className="header-brand mr-auto flex min-w-0 items-center ltr:order-first"
           aria-label="Qazan Motors"
         >
-          <BrandLockup markClass="h-16 sm:h-[4.75rem]" logoClass="h-9 sm:h-11" />
+          <BrandLockup markClass="h-12 sm:h-[4.75rem]" logoClass="h-7 sm:h-11" />
         </Link>
       </div>
 

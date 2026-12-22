@@ -127,7 +127,7 @@ export default function ContactPage() {
             {branches.length > 0 ? (
               <div className="space-y-5">
                 {branches.map((b) => (
-                  <div key={b.id} className="rounded-lg border border-accent/25 bg-[#0b1620]/90 p-4">
+                  <div key={b.id} className="rounded-lg border border-accent/25 bg-panel/90 p-4">
                     <div className="mb-2 flex items-center gap-3">
                       {b.logoUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element

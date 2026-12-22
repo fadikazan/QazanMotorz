@@ -77,7 +77,7 @@ export default function SellPage() {
   }
 
   const field =
-    'w-full rounded-xl border border-accent/25 bg-[#07121a] px-3 py-2.5 text-sm text-foreground outline-none focus:border-accent';
+    'w-full rounded-xl border border-accent/25 bg-panel px-3 py-2.5 text-sm text-foreground outline-none focus:border-accent';
   const label = (ar: string, en: string, required = true) => (
     <span className="mb-1 block text-xs font-semibold text-foreground/70">
       {isEn ? en : ar}

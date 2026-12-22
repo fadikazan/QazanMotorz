@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { CarImage } from '@/components/car-image';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   Heart,
@@ -192,7 +193,7 @@ export function CarsHighlight({
                   }`}
                 >
                   <span className="relative block overflow-hidden rounded-full border-2 border-black/40 bg-black/25 backdrop-blur-sm">
-                    <Image
+                    <CarImage
                       src={c.cover}
                       alt=""
                       width={84}
@@ -296,12 +297,12 @@ export function CarsHighlight({
             onTouchStartCapture={() => setPaused(true)}
             onTouchEndCapture={() => setPaused(false)}
           >
-            <Image
+            <CarImage
               key={car.id}
               src={car.cover}
               alt={titleOf(car)}
               fill
-              className={`object-contain ${car.sold ? 'car-sold-desaturate' : ''}`}
+              contain className={`object-contain ${car.sold ? 'car-sold-desaturate' : ''}`}
               sizes="100vw"
               priority
             />

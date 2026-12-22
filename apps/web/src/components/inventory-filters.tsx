@@ -118,7 +118,7 @@ export function InventoryFilters() {
 
   const set = (patch: Partial<FilterState>) => setState((s) => ({ ...s, ...patch }));
   const field =
-    'w-full rounded-xl border border-accent/25 bg-[#07121a] px-3 py-2.5 text-sm text-foreground outline-none focus:border-accent';
+    'w-full rounded-xl border border-accent/25 bg-panel px-3 py-2.5 text-sm text-foreground outline-none focus:border-accent';
   const num = (v: string) => v.replace(/[^\d]/g, '');
   const label = (ar: string, en: string) => (
     <span className="mb-1 block text-xs font-semibold text-foreground/65">{isEn ? en : ar}</span>

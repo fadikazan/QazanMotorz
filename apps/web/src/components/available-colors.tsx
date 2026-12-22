@@ -1,5 +1,7 @@
 'use client';
 
+import { CarImage } from '@/components/car-image';
+
 import { resolveColorHex } from '@/lib/car-colors';
 import { CarSideSilhouette } from '@/components/car-color-silhouette';
 
@@ -109,8 +111,7 @@ export function AvailableColors({
                 {/* صورة السيارة الحقيقية */}
                 <div className="relative aspect-[16/10] overflow-hidden bg-[radial-gradient(ellipse_at_40%_30%,#3a4454_0%,#1b222c_55%,#0e1218_100%)] md:aspect-auto md:min-h-[168px]">
                   {preview ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <CarImage unoptimized width={400} height={300}
                       src={preview}
                       alt={name}
                       className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-[1.02]"

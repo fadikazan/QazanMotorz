@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import Image from 'next/image';
+import { CarImage } from '@/components/car-image';
 import { useLocale, useTranslations } from 'next-intl';
 import { getCars, type CarListResponse } from '@/lib/api';
 import { CarCard } from '@/components/car-card';
@@ -36,7 +36,7 @@ export function MemoryTile({ title, year, cover }: { title: string; year: number
   return (
     <figure className="glass-card overflow-hidden">
       <div className="relative aspect-[4/3] bg-black/40">
-        {cover && <Image src={cover} alt={name} fill className="object-cover grayscale" sizes="(max-width:768px) 50vw, 25vw" />}
+        {cover && <CarImage src={cover} alt={name} fill className="object-cover grayscale" sizes="(max-width:768px) 50vw, 25vw" />}
       </div>
       <figcaption className="px-3 py-2.5">
         <p className="line-clamp-1 text-sm font-bold text-foreground">{name}</p>

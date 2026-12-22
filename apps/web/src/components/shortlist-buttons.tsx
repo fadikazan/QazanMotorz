@@ -112,7 +112,7 @@ export function CompareBar() {
   if (!ids.length) return null;
   return (
     <div className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-20">
-      <div className="flex items-center gap-2 rounded-2xl border border-accent/40 bg-[#07121a]/95 p-1.5 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.8)] backdrop-blur">
+      <div className="flex items-center gap-2 rounded-2xl border border-accent/40 bg-panel/95 p-1.5 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.8)] backdrop-blur">
         <Link
           href="/compare"
           className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-black"
