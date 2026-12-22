@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { CarImage } from '@/components/car-image';
+import { CarPhotoStage } from '@/components/car-photo-stage';
 import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -17,10 +18,6 @@ import {
 } from 'lucide-react';
 import { Vr360Player } from '@/components/vr360-player';
 import { SoldBadge, SoldUiShell } from '@/components/sold-badge';
-
-function isLocalUpload(src: string) {
-  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(src);
-}
 
 export type MediaTab = 'photos' | 'video' | 'vr360' | 'video360' | 'spin360';
 
@@ -54,7 +51,11 @@ export function CarMediaViewer({
   isEn = false,
   sold = false,
 }: Props) {
-  const photos = gallery.length ? gallery : cover ? [cover] : [];
+  // صورة مسجّلة مرتين تجعل السهم يبدو معلّقاً — اعرض كل صورة مرة واحدة
+  const photos = useMemo(
+    () => (gallery.length ? [...new Set(gallery)] : cover ? [cover] : []),
+    [gallery, cover],
+  );
   const frames = spin360 && spin360.length >= 2 ? spin360 : [];
   const hasPhotos = photos.length > 0;
   const hasVideo = Boolean(video);
@@ -200,7 +201,6 @@ export function CarMediaViewer({
     dragRef.current = null;
   }
 
-  const currentPhoto = photos[safeActive] ?? cover;
   const showTabs = tabs.length > 1;
 
   if (!hasPhotos && !hasVideo && !hasVr360 && !hasVideo360 && !hasDrag360) {
@@ -249,13 +249,11 @@ export function CarMediaViewer({
               className="group relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-surface text-start"
               aria-label={isEn ? 'Open photo fullscreen' : 'تكبير الصورة للمشاهدة'}
             >
-              <CarImage
-                src={currentPhoto}
+              <CarPhotoStage
+                photos={photos}
+                index={safeActive}
                 alt={`${title} — ${safeActive + 1}/${count}`}
-                fill
-                priority
-                unoptimized={isLocalUpload(currentPhoto)}
-                className="object-cover transition duration-500 group-hover:scale-[1.02]"
+                className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                 sizes="(max-width:1024px) 100vw, 50vw"
               />
               <div className="absolute start-3 top-3 z-[1] flex flex-wrap gap-2">
@@ -340,7 +338,6 @@ export function CarMediaViewer({
                       src={src}
                       alt=""
                       fill
-                      unoptimized={isLocalUpload(src)}
                       className="object-cover"
                       sizes="96px"
                     />
@@ -509,7 +506,7 @@ export function CarMediaViewer({
                   }}
                   className="relative aspect-[4/3] overflow-hidden rounded-lg"
                 >
-                  <CarImage unoptimized width={400} height={300} src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <CarImage fill sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 280px" src={src} alt="" loading="lazy" className="object-cover" />
                 </button>
               ))}
             </div>
@@ -580,11 +577,13 @@ export function CarMediaViewer({
                 className="relative flex h-full w-full max-w-6xl items-center justify-center"
                 onClick={(e) => e.stopPropagation()}
               >
-                <CarImage unoptimized width={400} height={300}
-                  src={currentPhoto}
+                <CarPhotoStage
+                  photos={photos}
+                  index={safeActive}
                   alt={`${title} — ${safeActive + 1}/${count}`}
-                  contain className={`h-full w-full object-contain select-none ${sold ? 'car-sold-desaturate' : ''}`}
-                  draggable={false}
+                    contain
+                  sizes="(max-width:1024px) 100vw, 1024px"
+                  className={`object-contain select-none ${sold ? 'car-sold-desaturate' : ''}`}
                 />
                 {sold && <SoldBadge />}
               </div>
@@ -607,7 +606,7 @@ export function CarMediaViewer({
                           : 'border-white/20 opacity-70 hover:opacity-100'
                       }`}
                     >
-                      <CarImage unoptimized width={400} height={300} src={src} alt="" className="h-full w-full object-cover" draggable={false} />
+                      <CarImage fill sizes="96px" src={src} alt="" className="object-cover" draggable={false} />
                     </button>
                   ))}
                 </div>

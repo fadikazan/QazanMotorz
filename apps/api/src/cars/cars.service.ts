@@ -8,6 +8,7 @@ import { TranslateService } from '../common/translate.service';
 import { PlatesService } from '../plates/plates.service';
 import { CarFiltersDto, CreateCarDto, UpdateCarDto } from './dto/car.dto';
 import { notifyNewLead } from '../crm/request-types';
+import { uniqueImages } from './unique-images';
 
 type ImageInput = {
   url: string;
@@ -672,9 +673,9 @@ export class CarsService {
         const color = variantColors[i]!;
         seq += 1;
         const internalCode = `${prefix}-${String(seq).padStart(6, '0')}`;
-        const colorImages = split
-          ? imagesForExteriorColor(dto.images, color)
-          : dto.images ?? [];
+        const colorImages = uniqueImages(
+          split ? imagesForExteriorColor(dto.images, color) : dto.images ?? [],
+        );
         const created = await tx.car.create({
           data: {
             tenantId: tenant.id,
@@ -867,7 +868,7 @@ export class CarsService {
       if (dto.images?.length) {
         await tx.carImage.deleteMany({ where: { carId: id } });
         await tx.carImage.createMany({
-          data: dto.images.map((img, i) => ({
+          data: uniqueImages(dto.images).map((img, i) => ({
             carId: id,
             url: img.url,
             sortOrder: img.sortOrder ?? i,
@@ -978,18 +979,20 @@ export class CarsService {
     if (!existing) throw new NotFoundException('Car not found');
     if (!images.length) throw new NotFoundException('No images provided');
 
-    await this.prisma.$transaction([
-      this.prisma.carImage.deleteMany({ where: { carId: id } }),
-      this.prisma.carImage.createMany({
-        data: images.map((img, i) => ({
+    await this.prisma.$transaction(async (tx) => {
+      // حفظان في اللحظة نفسها يحذفان معاً ثم يضيفان معاً فتتكرر الصور — اجعلهما بالتتابع
+      await tx.$queryRaw`SELECT id FROM cars WHERE id = ${id}::uuid FOR UPDATE`;
+      await tx.carImage.deleteMany({ where: { carId: id } });
+      await tx.carImage.createMany({
+        data: uniqueImages(images).map((img, i) => ({
           carId: id,
           url: img.url,
           sortOrder: img.sortOrder ?? i,
           isCover: img.isCover ?? i === 0,
           colorName: img.colorName?.trim() || null,
         })),
-      }),
-    ]);
+      });
+    });
 
     return this.findOne(id);
   }
@@ -1180,7 +1183,10 @@ export class CarsService {
       }>;
     }> = [],
   ) {
-    const c = car as {
+    const c = {
+      ...car,
+      images: uniqueImages((car.images as Array<{ url: string }> | undefined) ?? []),
+    } as unknown as {
       id: string;
       internalCode: string;
       vin: string | null;
@@ -1518,7 +1524,7 @@ export class CarsService {
         };
         if (siblings.length) {
           for (const s of siblings) {
-            push(s.images, s.colorExterior);
+            push(uniqueImages(s.images), s.colorExterior);
           }
         } else {
           push(c.images, c.colorExterior);
@@ -1552,7 +1558,7 @@ export class CarsService {
           }
         };
         if (siblings.length) {
-          for (const s of siblings) feed(s.images, s.colorExterior);
+          for (const s of siblings) feed(uniqueImages(s.images), s.colorExterior);
         } else {
           feed(c.images, c.colorExterior);
         }

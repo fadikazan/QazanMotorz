@@ -173,7 +173,7 @@ export default function ComparePage() {
                         <X className="h-4 w-4" />
                       </button>
                       {c.cover && (
-                        <CarImage unoptimized width={400} height={300} src={c.cover} alt={c.title} className="aspect-[4/3] w-full object-cover" />
+                        <CarImage width={400} height={300} sizes="(max-width:768px) 50vw, 33vw" src={c.cover} alt={c.title} className="aspect-[4/3] w-full object-cover" />
                       )}
                       <Link
                         href={`/inventory/${c.id}`}

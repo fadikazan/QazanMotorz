@@ -68,7 +68,7 @@ export default function SavedCarsPage() {
             return (
               <div key={id} className="glass-shade flex gap-3 overflow-hidden rounded-2xl p-3">
                 {s.cover && (
-                  <CarImage unoptimized width={400} height={300} src={s.cover} alt={s.title} className="h-24 w-32 shrink-0 rounded-xl object-cover" />
+                  <CarImage width={400} height={300} sizes="128px" src={s.cover} alt={s.title} className="h-24 w-32 shrink-0 rounded-xl object-cover" />
                 )}
                 <div className="min-w-0 flex-1">
                   <Link href={`/inventory/${id}`} className="font-bold text-foreground hover:text-accent">

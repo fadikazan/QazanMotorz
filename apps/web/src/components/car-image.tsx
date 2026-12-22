@@ -2,10 +2,16 @@ import Image, { type ImageProps } from 'next/image';
 import { useId } from 'react';
 import { carLights } from '@/lib/car-lights';
 
+/** صور الخادم المحلي لا يصل إليها مُحسّن Next — تُعرض كما هي */
+function isLocalUpload(src: string) {
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(src);
+}
+
 type CarImageProps = Omit<ImageProps, 'src'> & { src: string; contain?: boolean };
 
 /** Keep the photo and the light layer in the same cropping and zoom context. */
-export function CarImage({ src, className = '', contain, fill, ...props }: CarImageProps) {
+export function CarImage({ src, className = '', contain, fill, unoptimized, ...rest }: CarImageProps) {
+  const props = { ...rest, unoptimized: unoptimized ?? isLocalUpload(src) };
   const id = useId();
   const placement = carLights(src);
   if (!placement) {

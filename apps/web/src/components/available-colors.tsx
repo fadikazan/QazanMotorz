@@ -111,7 +111,7 @@ export function AvailableColors({
                 {/* صورة السيارة الحقيقية */}
                 <div className="relative aspect-[16/10] overflow-hidden bg-[radial-gradient(ellipse_at_40%_30%,#3a4454_0%,#1b222c_55%,#0e1218_100%)] md:aspect-auto md:min-h-[168px]">
                   {preview ? (
-                    <CarImage unoptimized width={400} height={300}
+                    <CarImage width={400} height={300} sizes="(max-width:768px) 100vw, 400px"
                       src={preview}
                       alt={name}
                       className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-[1.02]"
