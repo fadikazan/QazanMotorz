@@ -203,7 +203,7 @@ html[data-theme="light"] {
 .header-brand .brand-lockup { min-width: 0; }
 .header-brand img { min-width: 0; }
 @media (max-width: 440px) {
-  .header-brand .brand-mark { display: none; }
+  .header-brand .brand-lockup { gap: 2px; }
 }
 
 .lit-car { overflow: hidden; isolation: isolate; }
