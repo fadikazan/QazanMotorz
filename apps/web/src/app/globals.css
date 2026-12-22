@@ -248,10 +248,15 @@ html[data-theme="light"] :is(input, select, textarea):not([type=checkbox], [type
   background-color: #fff !important;
 }
 
-html[data-theme="light"] .site-footer img[src*="qazan-logo"],
-html[data-theme="light"] .brand-lockup img,
-html[data-theme="light"] .day-logo {
-  filter: brightness(0);
+/* خلفية للشعار الأصلي دون تلوين الصور أو تغيير أبعاد الترويسة. */
+html[data-theme="light"] .brand-lockup {
+  background-color: #03101c;
+  border-radius: 6px;
+  box-shadow: 0 0 0 6px #03101c;
+}
+
+html[data-theme="light"] .site-footer .brand-lockup {
+  margin-block: 6px;
 }
 
 html[data-theme="light"] :is(.text-green-400, .text-emerald-400):not(:hover) {

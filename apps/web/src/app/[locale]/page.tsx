@@ -558,14 +558,14 @@ function LuxuryEmptyHero() {
   return (
     <section className="relative isolate flex min-h-[calc(100svh-6rem)] items-center justify-center overflow-hidden px-4">
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(45%_45%_at_50%_42%,rgba(61,231,255,0.14),transparent_70%)]" />
-      <div className="flex flex-col items-center text-center">
+      <div className="brand-lockup flex flex-col items-center text-center">
         <Image
           src="/brand/qazan-mark.png"
           alt=""
           width={320}
           height={320}
           priority
-          className="day-logo h-52 w-auto drop-shadow-[0_0_40px_rgba(61,231,255,0.25)] md:h-72"
+          className="h-52 w-auto drop-shadow-[0_0_40px_rgba(61,231,255,0.25)] md:h-72"
         />
         <Image
           src="/brand/qazan-logo.png"
@@ -573,7 +573,7 @@ function LuxuryEmptyHero() {
           width={360}
           height={117}
           priority
-          className="day-logo mt-6 h-14 w-auto md:h-20"
+          className="mt-6 h-14 w-auto md:h-20"
         />
         <div className="lux-gold-line mx-auto mt-8 w-24" />
       </div>

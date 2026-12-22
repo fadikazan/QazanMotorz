@@ -36,13 +36,15 @@ export function Footer({ catalog }: { catalog: CatalogVisibility }) {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
         <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:justify-between sm:text-start">
           <div className="flex flex-col items-center gap-2 sm:items-start">
-            <Image
-              src="/brand/qazan-logo.png"
-              alt="Qazan Motors"
-              width={200}
-              height={62}
-              className="h-9 w-auto object-contain"
-            />
+            <span className="brand-lockup">
+              <Image
+                src="/brand/qazan-logo.png"
+                alt="Qazan Motors"
+                width={200}
+                height={62}
+                className="h-9 w-auto object-contain"
+              />
+            </span>
             <p className="max-w-xs text-xs leading-relaxed text-foreground/60">{t('tagline')}</p>
           </div>
           <div className="flex items-center gap-2">

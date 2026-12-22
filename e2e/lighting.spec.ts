@@ -10,14 +10,21 @@ for (const [path, label] of [['/', 'الإضاءة الليلية'], ['/en', 'Ni
     const control = page.getByRole('switch', { name: label });
     const root = page.locator('html');
     const beams = page.locator('.car-beams').first();
+    const logo = page.locator('.header-brand img[alt="Qazan Motors"]');
+    const footerLogo = page.locator('.site-footer img[alt="Qazan Motors"]');
     await expect(control).toBeInViewport();
     await expect(root).toHaveAttribute('data-theme', 'light');
+    await expect(logo).toBeInViewport();
+    await expect(logo).toHaveCSS('filter', 'none');
+    await expect(footerLogo).toHaveCSS('filter', 'none');
     await expect(control).not.toBeChecked();
     if (await beams.count()) await expect(beams).toHaveCSS('opacity', '0');
 
     await control.press('Space');
     await expect(control).toBeChecked();
     await expect(root).toHaveCSS('color-scheme', 'dark');
+    await expect(logo).toHaveCSS('filter', 'none');
+    await expect(footerLogo).toHaveCSS('filter', 'none');
     if (await beams.count()) await expect(beams).toHaveCSS('opacity', '1');
 
     await page.reload();
