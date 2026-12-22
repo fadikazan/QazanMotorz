@@ -5,9 +5,10 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { CalendarCheck, CheckCircle2, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
-import { createAppointment, createCustomer, createLead, getCar, getTenant } from '@/lib/api';
+import { createAppointment, createCustomer, createLead, getCar } from '@/lib/api';
 import { localizePlaceCopy } from '@/lib/localize-car-copy';
 import { SITE } from '@/lib/navigation';
+import { showroomContact, type ShowroomContact } from '@/lib/showroom';
 
 type ViewingPlace = { branchId?: string; name: string; address?: string | null; mapUrl: string };
 
@@ -273,6 +274,7 @@ function BookingForm() {
     date: nextOpenDate(),
     time: '09:00',
   });
+  const [showroom, setShowroom] = useState<ShowroomContact | null>(null);
   const [reference, setReference] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -304,6 +306,7 @@ function BookingForm() {
       .then((car) => {
         if (cancelled) return;
         if (typeof car.title === 'string' && car.title) setCarTitle(car.title);
+        setShowroom(showroomContact(car));
         const b = car.branch as
           | { id?: string; name?: string; address?: string | null; mapUrl?: string | null }
           | null
@@ -361,15 +364,6 @@ function BookingForm() {
 
     setBusy(true);
     try {
-      const branchId = place?.branchId ?? (await getTenant()).branches[0]?.id;
-      if (!branchId) {
-        setError(
-          isEn
-            ? 'Could not determine the branch. Contact us on WhatsApp.'
-            : 'تعذّر تحديد الفرع. تواصل معنا عبر واتساب.',
-        );
-        return;
-      }
       const customer = await createCustomer({
         fullName: form.fullName,
         phone: form.phone,
@@ -382,7 +376,7 @@ function BookingForm() {
       const appointment = await createAppointment({
         carId,
         customerId: customer.id,
-        branchId,
+        branchId: place?.branchId,
         scheduledAt: new Date(`${form.date}T${form.time}:00`).toISOString(),
         notes: carTitle
           ? `معاينة من الموقع — ${carTitle} — ${whenLabel}`
@@ -472,6 +466,27 @@ function BookingForm() {
           className="mt-6 inline-flex items-center justify-center rounded-xl border border-accent bg-accent px-5 py-2.5 text-sm font-bold text-black"
         >
           {isEn ? 'Back to inventory' : 'العودة للمخزون'}
+        </Link>
+      </div>
+    );
+  }
+
+  if (showroom) {
+    return (
+      <div className="glass-shade mx-auto max-w-md rounded-3xl border border-accent/25 p-8 text-center">
+        <h1 className="text-2xl font-bold text-foreground">
+          {isEn ? 'Arrange the viewing with the showroom' : 'نسّق المعاينة مع المعرض'}
+        </h1>
+        <p className="mt-2 text-sm text-foreground/70">
+          {isEn
+            ? `${carTitle || 'This car'} is at ${localizePlaceCopy(showroom.name, true)}, which handles its viewings directly.`
+            : `${carTitle || 'هذه السيارة'} موجودة لدى ${showroom.name}، والمعرض ينسّق معاينتها مباشرة.`}
+        </p>
+        <Link
+          href={`/inventory/${carId}`}
+          className="mt-6 inline-flex items-center justify-center rounded-xl border border-accent bg-accent px-5 py-2.5 text-sm font-bold text-black"
+        >
+          {isEn ? 'Contact the showroom' : 'تواصل مع المعرض'}
         </Link>
       </div>
     );

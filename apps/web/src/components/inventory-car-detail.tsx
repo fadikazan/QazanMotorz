@@ -21,6 +21,7 @@ import { Money } from '@/components/money';
 import { CurrencyAwareText } from '@/components/currency-aware-text';
 import { ReservedBadge, SoldBadge, SoldUiShell } from '@/components/sold-badge';
 import { SITE } from '@/lib/navigation';
+import { showroomContact, type ShowroomService } from '@/lib/showroom';
 import { payHref } from '@/lib/demo-payments';
 import { PayLink } from '@/components/pay-link';
 import { formatMileage } from '@/lib/utils';
@@ -135,6 +136,8 @@ export type InventoryCarView = {
   spin360?: string[];
   notes?: string[];
   extras?: CarExtras;
+  /** سيارة معرض شريك: إعلان مجاني أو PRO */
+  showroomService?: ShowroomService;
   /** موقع تواجد السيارة (فرع المعرض) */
   location?: {
     name: string;
@@ -211,16 +214,34 @@ export function InventoryCarDetail({
   relatedCars?: RelatedCarCard[];
 }) {
   const router = useRouter();
-  const actions = siteActions ?? DEFAULT_SITE_ACTIONS;
+  /** إعلان مجاني لمعرض شريك: كل تواصل مع المعرض، وخدمات قازان لا تُعرض */
+  const showroom = showroomContact({
+    showroomService: car.showroomService,
+    branch: car.location,
+  });
+  const isFreeListing = showroom !== null;
+  const allActions = siteActions ?? DEFAULT_SITE_ACTIONS;
+  const actions: SiteActionFeatures = {
+    ...allActions,
+    booking: allActions.booking && !isFreeListing,
+    financing: allActions.financing && !isFreeListing,
+    // قازان لا تقبض عربوناً عن سيارة معرض شريك
+    deposit: allActions.deposit && !car.showroomService,
+  };
 
   useEffect(() => {
     try {
+      if (isFreeListing) {
+        sessionStorage.removeItem('qazan_interest_car_id');
+        sessionStorage.removeItem('qazan_interest_car_title');
+        return;
+      }
       sessionStorage.setItem('qazan_interest_car_id', car.id);
       sessionStorage.setItem('qazan_interest_car_title', car.title);
     } catch {
       /* ignore */
     }
-  }, [car.id, car.title]);
+  }, [car.id, car.title, isFreeListing]);
 
   const sold = car.status === 'sold';
   const reserved = car.status === 'reserved';
@@ -329,14 +350,23 @@ export function InventoryCarDetail({
   const transmission = labelMap(TRANS, car.transmission, isEn);
   const body = labelMap(BODY, car.bodyType, isEn);
 
+  const waNumber = showroom ? showroom.waNumber : SITE.whatsapp;
   const waHref = useMemo(() => {
+    if (!waNumber) return null;
+    if (isFreeListing) {
+      const url = `${SITE.website}${isEn ? '/en' : ''}/inventory/${car.id}`;
+      const text = isEn
+        ? `Hello, I saw ${car.title} on Qazan Motors and I'm interested.\n${url}`
+        : `مرحبا، شفت ${car.title} على موقع قازان موتورز ومهتم فيها.\n${url}`;
+      return `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
+    }
     const msg = isEn
       ? `Hello, I'm interested in ${car.title} (${car.internalCode || car.id})`
       : `مرحبا، مهتم بالسيارة ${car.title} (${car.internalCode || car.id})`;
-    return `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(msg)}`;
-  }, [car, isEn]);
+    return `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+  }, [car, isEn, isFreeListing, waNumber]);
 
-  const callHref = `tel:${SITE.phone}`;
+  const callHref = showroom ? showroom.callHref : `tel:${SITE.phone}`;
 
   const descriptionLines = useMemo(() => {
     // المميزات لها قسم منفصل — هنا الوصف المختصر فقط
@@ -689,12 +719,14 @@ export function InventoryCarDetail({
                   </div>
                   {!sold && (
                     <>
-                      <PurchaseRequestButton
-                        carId={car.id}
-                        carTitle={car.title}
-                        isEn={isEn}
-                        financeAvailable={showFinance}
-                      />
+                      {!isFreeListing && (
+                        <PurchaseRequestButton
+                          carId={car.id}
+                          carTitle={car.title}
+                          isEn={isEn}
+                          financeAvailable={showFinance}
+                        />
+                      )}
                       <ShortlistButtons
                         id={car.id}
                         variant="full"
@@ -891,22 +923,28 @@ export function InventoryCarDetail({
                           {isEn ? 'Book a viewing' : 'احجز معاينة'}
                         </Link>
                       )}
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        <a
-                          href={waHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#22c55e] px-4 py-3 text-sm font-bold text-white transition hover:opacity-90"
-                        >
-                          <MessageCircle className="h-4 w-4" />
-                          {isEn ? 'WhatsApp' : 'واتساب'}
-                        </a>
+                      <div className={`grid gap-2 ${waHref ? 'sm:grid-cols-2' : ''}`}>
+                        {waHref && (
+                          <a
+                            href={waHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#22c55e] px-4 py-3 text-sm font-bold text-white transition hover:opacity-90"
+                          >
+                            <MessageCircle className="h-4 w-4" />
+                            {isFreeListing
+                              ? isEn ? 'WhatsApp the showroom' : 'واتساب المعرض'
+                              : isEn ? 'WhatsApp' : 'واتساب'}
+                          </a>
+                        )}
                         <a
                           href={callHref}
                           className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563eb] px-4 py-3 text-sm font-bold text-white transition hover:opacity-90"
                         >
                           <Phone className="h-4 w-4" />
-                          {isEn ? 'Call' : 'اتصل'}
+                          {isFreeListing
+                            ? isEn ? 'Call the showroom' : 'اتصل بالمعرض'
+                            : isEn ? 'Call' : 'اتصل'}
                         </a>
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -944,9 +982,13 @@ export function InventoryCarDetail({
                   )}
                   {!sold && (
                     <p className="text-[11px] text-foreground/45">
-                      {isEn
-                        ? 'Book a viewing first — then confirm price, availability, and financing with us.'
-                        : 'احجز معاينة أولاً — ثم نؤكد معك السعر والتوفر والتمويل.'}
+                      {isFreeListing
+                        ? isEn
+                          ? `This car belongs to ${showroom.name}. Agree on price, viewing and payment with the showroom directly.`
+                          : `هذه السيارة لدى ${showroom.name}. السعر والمعاينة والدفع بالاتفاق مع المعرض مباشرة.`
+                        : isEn
+                          ? 'Book a viewing first — then confirm price, availability, and financing with us.'
+                          : 'احجز معاينة أولاً — ثم نؤكد معك السعر والتوفر والتمويل.'}
                     </p>
                   )}
                 </div>

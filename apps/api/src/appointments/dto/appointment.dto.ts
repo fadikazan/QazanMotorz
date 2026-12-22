@@ -7,8 +7,10 @@ export class CreateAppointmentDto {
   @IsUUID()
   customerId!: string;
 
+  /** بدونه يُؤخذ فرع السيارة نفسها */
+  @IsOptional()
   @IsUUID()
-  branchId!: string;
+  branchId?: string;
 
   @IsDateString()
   scheduledAt!: string;

@@ -17,7 +17,9 @@ type RelatableCar = {
   branch?: {
     name?: string;
     address?: string | null;
+    phone?: string | null;
   } | null;
+  showroomService?: string | null;
 };
 
 /** اختيار سيارات مشابهة: نفس الماركة أولاً، ثم قرب السعر */
@@ -60,5 +62,6 @@ export function pickRelatedCars(
     status: car.status,
     href: car.href,
     branch: car.branch ?? null,
+    showroomService: car.showroomService ?? null,
   }));
 }

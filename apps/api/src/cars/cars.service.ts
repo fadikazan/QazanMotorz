@@ -9,6 +9,7 @@ import { PlatesService } from '../plates/plates.service';
 import { CarFiltersDto, CreateCarDto, UpdateCarDto } from './dto/car.dto';
 import { notifyNewLead } from '../crm/request-types';
 import { uniqueImages } from './unique-images';
+import { publicShowroomService, resolveShowroomService } from './showroom-service';
 
 type ImageInput = {
   url: string;
@@ -388,7 +389,13 @@ export class CarsService {
       );
     }
     // التمويل البنكي متاح لكل سيارة بسعر نقدي حقيقي
-    if (filters.payment === 'finance') and.push({ cashPrice: { gt: 0 } });
+    // (إلا الإعلان المجاني: التواصل فيه مع المعرض مباشرة)
+    if (filters.payment === 'finance') {
+      and.push({
+        cashPrice: { gt: 0 },
+        OR: [{ showroomService: null }, { showroomService: { not: 'free' } }],
+      });
+    }
     if (and.length) where.AND = and;
     if (filters.mileageMin != null || filters.mileageMax != null) {
       where.mileage = {
@@ -530,7 +537,7 @@ export class CarsService {
           })
         : [];
 
-    const detail = this.toDetail(car, siblings);
+    const detail = this.toDetail(car, siblings, opts);
     if (opts?.forAdmin) return detail;
     const [publicDetail] = await this.withValidBundles(car.tenantId, [detail]);
     return { ...publicDetail, internalNotes: null };
@@ -645,6 +652,10 @@ export class CarsService {
     const tenant = await this.prisma.tenant.findUnique({ where: { slug: tenantSlug } });
     if (!tenant) throw new NotFoundException('Tenant not found');
 
+    const showroomService = resolveShowroomService(
+      await this.prisma.branch.findFirst({ where: { id: dto.branchId, deletedAt: null } }),
+      dto.showroomService,
+    );
     const trimId = await this.resolveTrimId(dto.modelId, dto.trimId, dto.trimName);
     const customsStatus = dto.customsStatus ?? 'cleared';
     const interiorMap = dto.interiorByExterior ?? {};
@@ -680,6 +691,7 @@ export class CarsService {
           data: {
             tenantId: tenant.id,
             branchId: dto.branchId,
+            showroomService,
             internalCode,
             makeId: dto.makeId,
             modelId: dto.modelId,
@@ -802,6 +814,16 @@ export class CarsService {
         ? await this.resolveTrimId(modelId, dto.trimId, dto.trimName)
         : undefined;
 
+    const showroomService =
+      dto.branchId || dto.showroomService !== undefined
+        ? resolveShowroomService(
+            await this.prisma.branch.findFirst({
+              where: { id: dto.branchId ?? existing.branchId, deletedAt: null },
+            }),
+            dto.showroomService !== undefined ? dto.showroomService : existing.showroomService,
+          )
+        : undefined;
+
     const nextCustoms =
       dto.customsStatus !== undefined ? dto.customsStatus : existing.customsStatus;
 
@@ -810,6 +832,7 @@ export class CarsService {
         where: { id },
         data: {
           ...(dto.branchId && { branchId: dto.branchId }),
+          ...(showroomService !== undefined && { showroomService }),
           ...(dto.makeId && { makeId: dto.makeId }),
           ...(dto.modelId && { modelId: dto.modelId }),
           ...(trimId !== undefined && { trimId }),
@@ -1108,12 +1131,14 @@ export class CarsService {
     badge?: string | null;
     publishedAt?: Date | null;
     createdAt?: Date;
+    showroomService?: string | null;
     make: { name: string };
     model: { name: string };
     branch?: {
       id: string;
       name: string;
       isActive?: boolean;
+      phone?: string | null;
       address: string | null;
       mapUrl?: string | null;
       lat?: Prisma.Decimal | null;
@@ -1126,8 +1151,10 @@ export class CarsService {
       (car.branch?.lat != null && car.branch?.lng != null
         ? `https://www.google.com/maps?q=${car.branch.lat},${car.branch.lng}`
         : null);
+    const showroomService = publicShowroomService(car.showroomService, car.branch);
+    // باقة الرقم تُحجز بعربون لدى قازان، فلا تُعرض على سيارات المعارض الشريكة
     const bundleActive = Boolean(
-      car.bundleActive && car.bundlePlateId && car.bundlePrice != null,
+      car.bundleActive && car.bundlePlateId && car.bundlePrice != null && !showroomService,
     );
     return {
       id: car.id,
@@ -1162,8 +1189,10 @@ export class CarsService {
               name: car.branch.name,
               address: car.branch.address,
               mapUrl,
+              ...(showroomService === 'free' && { phone: car.branch.phone }),
             }
           : null,
+      showroomService,
     };
   }
 
@@ -1182,6 +1211,7 @@ export class CarsService {
         sortOrder: number;
       }>;
     }> = [],
+    opts?: { forAdmin?: boolean },
   ) {
     const c = {
       ...car,
@@ -1297,6 +1327,7 @@ export class CarsService {
         name: string;
         isActive?: boolean;
         logoUrl?: string | null;
+        isPartner?: boolean;
         address: string | null;
         phone: string | null;
         city?: string | null;
@@ -1316,6 +1347,10 @@ export class CarsService {
       videos: Array<{ id: string; url: string }>;
     };
 
+    const storedService = (car.showroomService as string | null) ?? null;
+    const showroomService = opts?.forAdmin
+      ? storedService
+      : publicShowroomService(storedService, c.branch);
     const trimName = c.trim?.name?.trim();
     const trimPart =
       trimName && trimName.toLowerCase() !== c.model.name.trim().toLowerCase() ? ` ${trimName}` : '';
@@ -1430,7 +1465,12 @@ export class CarsService {
         }
         return out;
       })(),
-      bundleActive: Boolean(c.bundleActive && c.bundlePlateId && c.bundlePrice != null),
+      bundleActive: Boolean(
+        c.bundleActive &&
+          c.bundlePlateId &&
+          c.bundlePrice != null &&
+          (opts?.forAdmin || !showroomService),
+      ),
       bundlePlateId: c.bundlePlateId,
       bundlePlateNumber: c.bundlePlateNumber,
       bundlePlatePrice: c.bundlePlatePrice != null ? Number(c.bundlePlatePrice) : null,
@@ -1470,19 +1510,21 @@ export class CarsService {
       publicNotesEn: c.publicNotesEn ?? null,
       specs: Array.isArray(c.specs) ? c.specs : [],
       ...serializeExtras(car),
+      showroomService,
       publishedAt: (car.publishedAt as Date | null) ?? null,
       seats: c.seats,
       videoUrl: c.videoUrl,
       publicNotes: c.publicNotes,
       internalNotes: c.internalNotes,
       branch:
-        c.branch && c.branch.isActive !== false
+        c.branch && (opts?.forAdmin || c.branch.isActive !== false)
           ? {
               id: c.branch.id,
               name: c.branch.name,
               logoUrl: c.branch.logoUrl ?? null,
               address: c.branch.address,
-              phone: c.branch.phone,
+              // في PRO تتواصل قازان مع الزائر، فلا يُكشف هاتف المعرض
+              phone: showroomService === 'pro' && !opts?.forAdmin ? null : c.branch.phone,
               city: c.branch.city ?? null,
               locationLabel: c.branch.locationLabel ?? null,
               workingHours: c.branch.workingHours ?? null,

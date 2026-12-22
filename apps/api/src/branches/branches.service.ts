@@ -27,6 +27,7 @@ export class BranchesService {
     lng: Prisma.Decimal | null;
     mapUrl: string | null;
     isActive: boolean;
+    isPartner: boolean;
     _count?: { cars: number };
   }) {
     return {
@@ -47,15 +48,16 @@ export class BranchesService {
           ? `https://www.google.com/maps?q=${b.lat},${b.lng}`
           : null),
       isActive: b.isActive,
+      isPartner: b.isPartner,
       carsCount: b._count?.cars ?? undefined,
     };
   }
 
-  /** فروع نشطة للموقع العام */
+  /** فروع قازان النشطة للموقع العام — بدون المعارض الشريكة */
   async listPublic() {
     const tenantId = await this.tenantId();
     const rows = await this.prisma.branch.findMany({
-      where: { tenantId, isActive: true, deletedAt: null },
+      where: { tenantId, isActive: true, isPartner: false, deletedAt: null },
       orderBy: { createdAt: 'asc' },
       include: { _count: { select: { cars: { where: { deletedAt: null } } } } },
     });
@@ -79,7 +81,8 @@ export class BranchesService {
       include: { _count: { select: { cars: { where: { deletedAt: null } } } } },
     });
     if (!b) throw new NotFoundException('الفرع غير موجود');
-    return this.mapBranch(b);
+    // مسار عام: هاتف المعرض الشريك يظهر فقط في صفحة سيارته المجانية
+    return { ...this.mapBranch(b), phone: b.isPartner ? null : b.phone };
   }
 
   async create(dto: CreateBranchDto) {
@@ -99,6 +102,7 @@ export class BranchesService {
         lng: dto.lng,
         mapUrl: dto.mapUrl,
         isActive: dto.isActive ?? false,
+        isPartner: dto.isPartner ?? false,
       },
       include: { _count: { select: { cars: true } } },
     });
@@ -124,6 +128,7 @@ export class BranchesService {
         ...(dto.lng !== undefined && { lng: dto.lng }),
         ...(dto.mapUrl !== undefined && { mapUrl: dto.mapUrl }),
         ...(dto.isActive !== undefined && { isActive: dto.isActive }),
+        ...(dto.isPartner !== undefined && { isPartner: dto.isPartner }),
       },
       include: { _count: { select: { cars: { where: { deletedAt: null } } } } },
     });

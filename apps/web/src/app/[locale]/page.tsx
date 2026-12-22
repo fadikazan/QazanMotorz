@@ -176,7 +176,13 @@ export default async function HomePage({
     badge?: string | null;
     listedAt?: string | null;
     hasCarseer?: boolean;
-    branch?: { name?: string; address?: string | null; mapUrl?: string | null } | null;
+    branch?: {
+      name?: string;
+      address?: string | null;
+      mapUrl?: string | null;
+      phone?: string | null;
+    } | null;
+    showroomService?: string | null;
     make: string;
     hay: string;
   };
@@ -197,6 +203,7 @@ export default async function HomePage({
     listedAt: car.listedAt ?? null,
     hasCarseer: car.hasCarseer ?? false,
     branch: car.branch ?? null,
+    showroomService: car.showroomService ?? null,
     make: car.make,
     hay: `${car.make} ${car.model} ${car.title}`.toLowerCase(),
   });

@@ -73,6 +73,12 @@ export class CreateBranchDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  /** معرض شريك باتفاقية — لا يظهر ضمن فروع قازان */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isPartner?: boolean;
 }
 
 export class UpdateBranchDto {
@@ -141,4 +147,10 @@ export class UpdateBranchDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  /** معرض شريك باتفاقية — لا يظهر ضمن فروع قازان */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isPartner?: boolean;
 }

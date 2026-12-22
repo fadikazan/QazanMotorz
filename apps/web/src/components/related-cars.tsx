@@ -19,7 +19,9 @@ export type RelatedCarCard = {
   branch?: {
     name?: string;
     address?: string | null;
+    phone?: string | null;
   } | null;
+  showroomService?: string | null;
 };
 
 export function RelatedCars({

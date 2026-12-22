@@ -14,6 +14,7 @@ import {
   createCar,
   getCarsAdmin,
   getCatalogVisibilityAdmin,
+  getBranchesAdmin,
   getMakes,
   getTenantCurrent,
   isUsableImageUrl,
@@ -24,11 +25,13 @@ import {
   type BranchOption,
   type CarListItem,
   type MakeOption,
+  type ShowroomService,
 } from '@/lib/api';
 import { linesToList, linesToSpecs } from '@/lib/car-form-helpers';
 import { AiAssistButton, suggestionToFormPatch } from '@/components/ai-assist-button';
 import { ColorGalleriesFields } from '@/components/color-galleries-fields';
 import { BundleFields } from '@/components/bundle-fields';
+import { ShowroomServiceField } from '@/components/showroom-service-field';
 import { InsuranceFields, insurancePricesPayload } from '@/components/insurance-fields';
 import { InspectionFields, inspectionPricesPayload } from '@/components/inspection-fields';
 import { WarrantyFields, warrantyPricesPayload } from '@/components/warranty-fields';
@@ -45,6 +48,7 @@ const STATUS_FILTERS = [
 
 const emptyForm = {
   branchId: '',
+  showroomService: '' as ShowroomService | '',
   makeId: '',
   modelId: '',
   trimName: '',
@@ -139,13 +143,19 @@ export default function InventoryAdminPage() {
   }, [load]);
 
   useEffect(() => {
-    Promise.all([getMakes(), getTenantCurrent()])
-      .then(([m, t]) => {
+    Promise.all([
+      getMakes(),
+      // الموظف بلا صلاحية الإعدادات يرى الفروع الظاهرة فقط
+      getBranchesAdmin().catch(() => getTenantCurrent().then((t) => t.branches ?? [])),
+    ])
+      .then(([m, all]) => {
+        // فروع قازان أولاً حتى لا تُنسب سيارة جديدة لمعرض شريك بالخطأ
+        const list = [...all].sort((a, b) => Number(a.isPartner) - Number(b.isPartner));
         setMakes(m);
-        setBranches(t.branches ?? []);
+        setBranches(list);
         setForm((f) => ({
           ...f,
-          branchId: f.branchId || t.branches?.[0]?.id || '',
+          branchId: f.branchId || list[0]?.id || '',
           makeId: f.makeId || m[0]?.id || '',
           modelId: f.modelId || m[0]?.models?.[0]?.id || '',
         }));
@@ -256,6 +266,7 @@ export default function InventoryAdminPage() {
     try {
       const payload = {
         branchId: form.branchId,
+        showroomService: form.showroomService || null,
         makeId: form.makeId,
         modelId: form.modelId,
         trimName: form.trimName || undefined,
@@ -569,10 +580,16 @@ export default function InventoryAdminPage() {
                     <option key={b.id} value={b.id}>
                       {b.name}
                       {b.locationLabel ? ` — ${b.locationLabel}` : b.city ? ` — ${b.city}` : ''}
+                      {b.isActive === false ? ' (مخفي)' : ''}
                     </option>
                   ))}
                 </select>
               </Field>
+              <ShowroomServiceField
+                branch={branches.find((b) => b.id === form.branchId)}
+                value={form.showroomService}
+                onChange={(showroomService) => setForm((f) => ({ ...f, showroomService }))}
+              />
               <Field label="السنة">
                 <input
                   type="number"

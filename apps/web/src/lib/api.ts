@@ -144,7 +144,10 @@ export interface CarListResponse {
       name: string;
       address?: string | null;
       mapUrl?: string | null;
+      /** للإعلان المجاني فقط */
+      phone?: string | null;
     } | null;
+    showroomService?: string | null;
   }>;
   meta: { page: number; limit: number; total: number; totalPages: number };
 }
@@ -298,7 +301,7 @@ export function createFinancingRequest(body: {
 export function createAppointment(body: {
   carId: string;
   customerId: string;
-  branchId: string;
+  branchId?: string;
   scheduledAt: string;
   notes?: string;
 }) {
@@ -306,12 +309,6 @@ export function createAppointment(body: {
     method: 'POST',
     body: JSON.stringify(body),
   });
-}
-
-export function getTenant() {
-  return apiFetch<{ id: string; branches: Array<{ id: string; name: string }> }>(
-    '/tenants/current',
-  );
 }
 
 export type FinancingPartnerPublic = {

@@ -13,7 +13,13 @@ export class TenantsController {
   async current(): Promise<Record<string, unknown> | null> {
     const tenant = await this.prisma.tenant.findUnique({
       where: { slug: 'qazan-amman' },
-      include: { branches: { where: { isActive: true } } },
+      include: {
+        // فروع قازان أولاً حتى لا يُختار معرض شريك افتراضياً
+        branches: {
+          where: { isActive: true, deletedAt: null },
+          orderBy: [{ isPartner: 'asc' }, { createdAt: 'asc' }],
+        },
+      },
     });
     if (!tenant) return null;
     return {
@@ -29,7 +35,8 @@ export class TenantsController {
         address: b.address,
         city: b.city,
         locationLabel: b.locationLabel,
-        phone: b.phone,
+        phone: b.isPartner ? null : b.phone,
+        isPartner: b.isPartner,
         workingHours: b.workingHours,
         description: b.description,
         lat: b.lat != null ? Number(b.lat) : null,

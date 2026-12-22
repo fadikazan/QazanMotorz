@@ -1,7 +1,7 @@
 import { MapPin } from 'lucide-react';
 import { localizePlaceCopy } from '@/lib/localize-car-copy';
 
-export type Branch = { name?: string; address?: string | null; mapUrl?: string | null } | null | undefined;
+export type Branch = { name?: string; address?: string | null; mapUrl?: string | null; phone?: string | null } | null | undefined;
 
 /** «معرض الحدائق للسيارات — عمان، وادي صقرة» */
 export function viewingLocationLabel(branch: Branch, isEn: boolean): string | null {
@@ -13,9 +13,11 @@ export function viewingLocationLabel(branch: Branch, isEn: boolean): string | nu
 
 /** مكان المعاينة إن كان واحداً لكل السيارات التي لها فرع، وإلا null */
 export function commonViewingLocation(
-  cars: Array<{ branch?: Branch }>,
+  cars: Array<{ branch?: Branch; showroomService?: string | null }>,
   isEn: boolean,
 ): { label: string; mapUrl: string | null } | null {
+  // سيارة معرض شريك بين السيارات = أكثر من مكان
+  if (cars.some((c) => c.showroomService)) return null;
   const labels = new Set(cars.map((c) => viewingLocationLabel(c.branch, isEn)).filter(Boolean));
   const [label] = labels;
   if (labels.size !== 1 || !label) return null;

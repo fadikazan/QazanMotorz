@@ -21,6 +21,7 @@ import { CarStatus, FuelType, TransmissionType, BodyType, CustomsStatus } from '
 import { IsPhone } from '../../common/phone';
 
 export const INSURANCE_TYPES = ['comprehensive', 'compulsory', 'none'];
+export const SHOWROOM_SERVICES = ['free', 'pro'];
 
 export class CarInsurancePriceInputDto {
   @IsUUID()
@@ -313,6 +314,11 @@ export class CarExtrasDto {
   @IsOptional()
   @IsIn(INSURANCE_TYPES)
   insuranceType?: string | null;
+
+  /** خدمة سيارة المعرض الشريك — null لسيارات قازان */
+  @IsOptional()
+  @IsIn(SHOWROOM_SERVICES)
+  showroomService?: string | null;
 }
 
 export class CreatePriceAlertDto {

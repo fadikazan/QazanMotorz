@@ -14,6 +14,7 @@ import {
   localizeWorkingHours,
 } from '@/lib/localize-car-copy';
 import { SITE } from '@/lib/navigation';
+import { parseShowroomService } from '@/lib/showroom';
 import { pickRelatedCars } from '@/lib/related-cars';
 import { parseCarExtras } from '@/lib/car-extras';
 import { formatMileage } from '@/lib/utils';
@@ -224,7 +225,8 @@ export default async function CarDetailPage({ params }: { params: Promise<{ id: 
     bundlePlatePrice:
       raw.bundlePlatePrice != null ? Number(raw.bundlePlatePrice) : null,
     bundlePrice: raw.bundlePrice != null ? Number(raw.bundlePrice) : null,
-    bundlePlates: (catalog.plates ? bundlePlates : []).map((p) => ({
+    showroomService: parseShowroomService(raw.showroomService),
+    bundlePlates: (catalog.plates && !raw.showroomService ? bundlePlates : []).map((p) => ({
       id: p.id,
       number: p.number,
       price: Number(p.price),
@@ -406,23 +408,36 @@ export default async function CarDetailPage({ params }: { params: Promise<{ id: 
       make: car.make,
       bodyType: car.bodyType,
     },
-    (relatedPool?.data ?? []).map((c) => ({
-      id: c.id,
-      title: c.title,
-      year: c.year,
-      mileage: c.mileage,
-      zeroKm: c.zeroKm,
-      cashPrice: c.cashPrice,
-      currency: c.currency,
-      monthlyInstallment: c.monthlyInstallment,
-      cover: c.cover,
-      status: c.status,
-      make: c.make,
-      bodyType: '',
-      branch: c.branch
-        ? { name: c.branch.name, address: c.branch.address ?? null }
-        : null,
-    })),
+    (relatedPool?.data ?? [])
+      // تحت سيارة PRO لا نعرض إعلاناً مجانياً لنفس المعرض، لأن فيه رقمه
+      .filter(
+        (c) =>
+          raw.showroomService !== 'pro' ||
+          c.showroomService !== 'free' ||
+          c.branch?.id !== (raw.branch as { id?: string } | null)?.id,
+      )
+      .map((c) => ({
+        id: c.id,
+        title: c.title,
+        year: c.year,
+        mileage: c.mileage,
+        zeroKm: c.zeroKm,
+        cashPrice: c.cashPrice,
+        currency: c.currency,
+        monthlyInstallment: c.monthlyInstallment,
+        cover: c.cover,
+        status: c.status,
+        make: c.make,
+        bodyType: '',
+        branch: c.branch
+          ? {
+              name: c.branch.name,
+              address: c.branch.address ?? null,
+              phone: c.branch.phone ?? null,
+            }
+          : null,
+        showroomService: c.showroomService ?? null,
+      })),
     4,
   );
 

@@ -60,6 +60,7 @@ type FormState = {
   description: string;
   mapUrl: string;
   isActive: boolean;
+  isPartner: boolean;
   openDays: DayKey[];
   openTime: string;
   closeTime: string;
@@ -74,6 +75,7 @@ const emptyForm: FormState = {
   mapUrl: '',
   /** مخفي حتى يتم التعاقد والتفعيل يدوياً */
   isActive: false,
+  isPartner: true,
   openDays: ['sat', 'sun', 'mon', 'tue', 'wed', 'thu'],
   openTime: '10:00',
   closeTime: '20:00',
@@ -188,6 +190,7 @@ export function ShowroomsAdminPanel({ compact, reloadToken = 0 }: Props) {
       description: b.description ?? '',
       mapUrl: b.mapUrl ?? '',
       isActive: b.isActive ?? true,
+      isPartner: b.isPartner ?? false,
       ...hours,
     });
     setFormKey((k) => k + 1);
@@ -230,6 +233,7 @@ export function ShowroomsAdminPanel({ compact, reloadToken = 0 }: Props) {
     const mapUrl = String(fd.get('mapUrl') ?? '').trim();
     const description = String(fd.get('description') ?? '').trim();
     const isActive = fd.get('isActive') === 'on';
+    const isPartner = fd.get('isPartner') === 'on';
 
     if (!name) {
       setError('اسم الفرع/المعرض مطلوب');
@@ -251,6 +255,7 @@ export function ShowroomsAdminPanel({ compact, reloadToken = 0 }: Props) {
         description: description || undefined,
         mapUrl: mapUrl || undefined,
         isActive,
+        isPartner,
       };
       if (editingId) await updateBranch(editingId, payload);
       else await createBranch(payload);
@@ -340,7 +345,14 @@ export function ShowroomsAdminPanel({ compact, reloadToken = 0 }: Props) {
                     </div>
                   )}
                   <div>
-                    <h2 className="font-bold text-slate-900">{b.name}</h2>
+                    <h2 className="font-bold text-slate-900">
+                      {b.name}
+                      {b.isPartner && (
+                        <span className="ms-2 rounded-full bg-orange-100 px-2 py-0.5 text-[11px] font-semibold text-orange-800">
+                          معرض شريك
+                        </span>
+                      )}
+                    </h2>
                     {b.address && <p className="mt-0.5 text-xs text-slate-500">{b.address}</p>}
                   </div>
                 </div>
@@ -407,7 +419,7 @@ export function ShowroomsAdminPanel({ compact, reloadToken = 0 }: Props) {
               {editingId ? 'تعديل المعرض' : 'إضافة معرض جديد'}
             </h2>
             <p className="mb-5 text-sm text-slate-500">
-              العنوان وساعات العمل ورابط الخريطة تظهر في صفحة التواصل، والسيارات تُربط بهذا المعرض.
+              تُربط السيارات بهذا المعرض. فروع قازان تظهر في صفحة التواصل، والمعارض الشريكة تظهر في صفحات سياراتها فقط.
             </p>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -576,6 +588,16 @@ export function ShowroomsAdminPanel({ compact, reloadToken = 0 }: Props) {
                   defaultValue={form.description}
                   className="w-full rounded-xl border px-3 py-2"
                 />
+              </label>
+
+              <label className="flex items-start gap-2 text-sm sm:col-span-2">
+                <input name="isPartner" type="checkbox" defaultChecked={form.isPartner} className="mt-0.5" />
+                <span>
+                  <span className="font-medium">معرض شريك باتفاقية</span>
+                  <span className="mt-0.5 block text-xs text-slate-500">
+                    عند إضافة سيارة له تختار: إعلان مجاني (يظهر رقمه) أو PRO (يظهر رقم قازان). ألغِ العلامة لفروع قازان.
+                  </span>
+                </span>
               </label>
 
               <label className="flex items-start gap-2 text-sm sm:col-span-2">

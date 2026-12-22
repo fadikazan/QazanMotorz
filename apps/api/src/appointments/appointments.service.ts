@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { getTenantId, paginate, paginatedMeta } from '../common/helpers';
+import { publicShowroomService } from '../cars/showroom-service';
 import { CreateAppointmentDto, UpdateAppointmentStatusDto } from './dto/appointment.dto';
 
 @Injectable()
@@ -9,10 +10,18 @@ export class AppointmentsService {
 
   async create(dto: CreateAppointmentDto) {
     const tenantId = await getTenantId(this.prisma);
+    const car = await this.prisma.car.findFirst({
+      where: { id: dto.carId, deletedAt: null },
+      include: { branch: true },
+    });
+    if (!car) throw new NotFoundException('Car not found');
+    if (publicShowroomService(car.showroomService, car.branch) === 'free') {
+      throw new BadRequestException('معاينة هذه السيارة تُنسّق مع المعرض مباشرة');
+    }
     const appointment = await this.prisma.appointment.create({
       data: {
         tenantId,
-        branchId: dto.branchId,
+        branchId: dto.branchId ?? car.branchId,
         carId: dto.carId,
         customerId: dto.customerId,
         scheduledAt: new Date(dto.scheduledAt),

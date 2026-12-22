@@ -318,6 +318,8 @@ model Branch {
   /// رابط خرائط Google / Apple
   mapUrl        String?   @map("map_url")
   isActive      Boolean   @default(true) @map("is_active")
+  /// معرض شريك باتفاقية (ليس فرعاً لقازان) — سياراته «مجاني» أو «PRO»
+  isPartner     Boolean   @default(false) @map("is_partner")
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
   deletedAt     DateTime? @map("deleted_at")
@@ -608,6 +610,8 @@ model Car {
   priceIncludesTransfer Boolean?       @map("price_includes_transfer")
   /// التأمين: comprehensive | compulsory | none
   insuranceType         String?        @map("insurance_type")
+  /// خدمة سيارة المعرض الشريك: free = إعلان مجاني والتواصل مع المعرض | pro = قازان تتابع | null = سيارة قازان
+  showroomService       String?        @map("showroom_service")
   publishedAt         DateTime?        @map("published_at")
   createdAt           DateTime         @default(now()) @map("created_at")
   updatedAt           DateTime         @updatedAt @map("updated_at")

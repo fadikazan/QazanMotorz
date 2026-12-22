@@ -271,7 +271,11 @@ export type CarExtras = {
   insuranceType?: string | null;
 };
 
+/** خدمة سيارة المعرض الشريك — null لسيارات قازان */
+export type ShowroomService = 'free' | 'pro';
+
 export type CarDetail = CarExtras & {
+  showroomService?: ShowroomService | null;
   id: string;
   internalCode: string;
   title: string;
@@ -359,6 +363,8 @@ export type BranchOption = {
   lng?: number | null;
   mapUrl?: string | null;
   isActive?: boolean;
+  /** معرض شريك باتفاقية — ليس فرعاً لقازان */
+  isPartner?: boolean;
   carsCount?: number;
 };
 
@@ -375,6 +381,7 @@ export type BranchPayload = {
   lng?: number;
   mapUrl?: string;
   isActive?: boolean;
+  isPartner?: boolean;
 };
 
 export function getBranchesAdmin() {
@@ -399,6 +406,7 @@ export function deleteBranch(id: string) {
 }
 
 export type CreateCarPayload = CarExtras & {
+  showroomService?: ShowroomService | null;
   branchId: string;
   makeId: string;
   modelId: string;

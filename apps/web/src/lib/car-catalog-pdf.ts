@@ -2,6 +2,7 @@ import type { TempCarAd } from '@/lib/temp-car-ads';
 import { getCarCatalogDetails, getCatalogImages } from '@/lib/temp-car-ads';
 import type { InventoryCarView } from '@/components/inventory-car-detail';
 import { SITE } from '@/lib/navigation';
+import { showroomContact } from '@/lib/showroom';
 import {
   convertAmount,
   formatDisplayMoney,
@@ -544,7 +545,19 @@ export async function downloadCarCatalogPdf(
       : isEn
         ? 'Price on request'
         : 'السعر عند الاستفسار';
-  const monthlyFrom = hasPrice ? await lowestMonthlyFromCalculator(details.price) : 0;
+  /** إعلان مجاني لمعرض شريك: العرض باسم المعرض ورقمه، وبلا تمويل قازان */
+  const location = 'location' in car ? car.location : null;
+  const showroom = isTempCarAd(car)
+    ? null
+    : showroomContact({ showroomService: car.showroomService, branch: location });
+  const seller = showroom
+    ? [showroom.name, location?.address, location?.workingHours]
+    : [
+        isEn ? SITE.companyEn : SITE.companyAr,
+        isEn ? SITE.addressEn : SITE.address,
+        isEn ? SITE.hoursEn : SITE.hours,
+      ];
+  const monthlyFrom = hasPrice && !showroom ? await lowestMonthlyFromCalculator(details.price) : 0;
   const monthlyHtml =
     monthlyFrom > 0
       ? `<div style="font-size:12px;color:${C.muted};margin-top:4px;">
@@ -635,13 +648,13 @@ export async function downloadCarCatalogPdf(
         <div style="margin-top:auto;padding-top:18px;border-top:2px solid ${C.accent};">
           <div style="display:grid;grid-template-columns:1.15fr 0.85fr 90px;gap:12px;align-items:stretch;">
             <div style="border:1px solid ${C.line};padding:14px;">
-              <div style="font-size:13px;font-weight:800;">${esc(isEn ? SITE.companyEn : SITE.companyAr)}</div>
+              <div style="font-size:13px;font-weight:800;">${esc(seller[0] ?? '')}</div>
               <div style="font-size:11px;line-height:1.6;color:${C.muted};margin-top:4px;">
-                ${esc(isEn ? SITE.addressEn : SITE.address)}<br/>
-                <span dir="ltr">${esc(SITE.phoneDisplay)}</span><br/>
-                <span dir="ltr">${esc(SITE.email)} · ${esc(SITE.instagramHandle)}</span><br/>
+                ${seller[1] ? `${esc(seller[1])}<br/>` : ''}
+                <span dir="ltr">${esc(showroom ? showroom.phone : SITE.phoneDisplay)}</span><br/>
+                ${showroom ? '' : `<span dir="ltr">${esc(SITE.email)} · ${esc(SITE.instagramHandle)}</span><br/>`}
                 <span dir="ltr">${esc(SITE.websiteDisplay)}</span><br/>
-                ${esc(isEn ? SITE.hoursEn : SITE.hours)}
+                ${esc(seller[2] ?? '')}
               </div>
             </div>
 

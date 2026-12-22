@@ -24,11 +24,13 @@ import {
   type BranchOption,
   type CarDetail,
   type MakeOption,
+  type ShowroomService,
 } from '@/lib/api';
 import { linesToList, linesToSpecs, listToLines, specsToLines } from '@/lib/car-form-helpers';
 import { AiAssistButton, suggestionToFormPatch } from '@/components/ai-assist-button';
 import { ColorGalleriesFields } from '@/components/color-galleries-fields';
 import { BundleFields } from '@/components/bundle-fields';
+import { ShowroomServiceField } from '@/components/showroom-service-field';
 import { CarExtrasFields, extrasFromCar, extrasPayload } from '@/components/car-extras-fields';
 import { InsuranceFields, insurancePricesPayload } from '@/components/insurance-fields';
 import { InspectionFields, inspectionPricesPayload } from '@/components/inspection-fields';
@@ -69,6 +71,7 @@ export default function CarFilePage() {
   const [togglingVisibility, setTogglingVisibility] = useState(false);
   const [form, setForm] = useState({
     branchId: '',
+    showroomService: '' as ShowroomService | '',
     makeId: '',
     modelId: '',
     trimName: '',
@@ -138,6 +141,7 @@ export default function CarFilePage() {
       setForm((f) => ({
         ...f,
         branchId: d.branch?.id || f.branchId,
+        showroomService: d.showroomService ?? '',
         makeId: makeId || f.makeId,
         modelId: modelId || f.modelId,
         trimName,
@@ -213,7 +217,7 @@ export default function CarFilePage() {
     Promise.all([getMakes(), getBranchesAdmin()])
       .then(([m, b]) => {
         setMakes(m);
-        setBranches(b.filter((x) => x.isActive !== false));
+        setBranches(b);
       })
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -362,6 +366,7 @@ export default function CarFilePage() {
     try {
       await updateCar(car.id, {
         branchId: form.branchId,
+        showroomService: form.showroomService || null,
         makeId: form.makeId,
         modelId: form.modelId,
         trimName: form.trimName || undefined,
@@ -614,6 +619,12 @@ export default function CarFilePage() {
                   <DetailRow label="VIN" value={car.vin || '—'} />
                   <DetailRow label="اللوحة" value={car.plateNumber || '—'} />
                   <DetailRow label="الفرع" value={car.branch?.name || '—'} />
+                  {car.showroomService && (
+                    <DetailRow
+                      label="خدمة المعرض"
+                      value={car.showroomService === 'free' ? 'إعلان مجاني' : 'PRO'}
+                    />
+                  )}
                   <DetailRow
                     label="الهيكل"
                     value={BODY_AR[car.bodyType ?? ''] ?? car.bodyType ?? '—'}
@@ -858,10 +869,16 @@ export default function CarFilePage() {
                   <option key={b.id} value={b.id}>
                     {b.name}
                     {b.locationLabel ? ` — ${b.locationLabel}` : b.city ? ` — ${b.city}` : ''}
+                    {b.isActive === false ? ' (مخفي)' : ''}
                   </option>
                 ))}
               </select>
             </Field>
+            <ShowroomServiceField
+              branch={branches.find((b) => b.id === form.branchId)}
+              value={form.showroomService}
+              onChange={(showroomService) => setForm((f) => ({ ...f, showroomService }))}
+            />
             <Field label="السنة">
               <input
                 type="number"

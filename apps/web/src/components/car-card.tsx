@@ -3,12 +3,13 @@
 import { Link } from '@/i18n/navigation';
 import { CarImage } from '@/components/car-image';
 import { useLocale, useTranslations } from 'next-intl';
-import { CalendarCheck, FileText, Gauge, MapPin, MessageCircle } from 'lucide-react';
+import { CalendarCheck, FileText, Gauge, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { viewingLocationLabel, type Branch } from '@/components/viewing-location';
 import { ShortlistButtons } from '@/components/shortlist-buttons';
 import { formatMileage } from '@/lib/utils';
 import { FUEL_LABELS } from '@/lib/car-extras';
 import { SITE } from '@/lib/navigation';
+import { showroomContact } from '@/lib/showroom';
 import { Money } from '@/components/money';
 import { ReservedBadge, SoldBadge, SoldUiShell } from '@/components/sold-badge';
 
@@ -31,6 +32,7 @@ interface CarCardProps {
     listedAt?: string | null;
     hasCarseer?: boolean;
     branch?: Branch;
+    showroomService?: string | null;
   };
   /** رابط مخصّص (للسيارات القديمة /cars/slug) */
   href?: string;
@@ -74,7 +76,12 @@ export function CarCard({
         : 'الممشى غير محدد',
     fuel ? (isEn ? fuel.en : fuel.ar) : null,
   ].filter(Boolean);
-  const askPriceHref = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(
+  /** إعلان مجاني: التواصل مع المعرض مباشرة */
+  const showroom = showroomContact(car);
+  const waNumber = showroom ? showroom.waNumber : SITE.whatsapp;
+  const askPriceHref = !waNumber
+    ? showroom!.callHref
+    : `https://wa.me/${waNumber}?text=${encodeURIComponent(
     isEn
       ? `Hello, what is the price of ${displayTitle} ${car.year}?\n${SITE.website}/en${link}`
       : `مرحباً، بدي أسأل عن سعر ${displayTitle} ${car.year}\n${SITE.website}${link}`,
@@ -182,7 +189,16 @@ export function CarCard({
         </div>
         {!sold && (showBookCta || !href) && (
           <div className="flex gap-2 border-t border-accent/10 px-3 pb-3 pt-3">
-            {showBookCta && (
+            {showBookCta && showroom && (
+              <a
+                href={showroom.callHref}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-accent/50 bg-accent/15 px-3 py-2 text-xs font-bold text-accent transition hover:bg-accent hover:text-black"
+              >
+                <Phone className="h-3.5 w-3.5" />
+                {isEn ? 'Call the showroom' : 'اتصل بالمعرض'}
+              </a>
+            )}
+            {showBookCta && !showroom && (
               <Link
                 href={`/booking?carId=${encodeURIComponent(car.id)}`}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-accent/50 bg-accent/15 px-3 py-2 text-xs font-bold text-accent transition hover:bg-accent hover:text-black"
