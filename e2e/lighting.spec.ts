@@ -10,12 +10,16 @@ for (const [path, label] of [['/', 'الإضاءة الليلية'], ['/en', 'Ni
     const control = page.getByRole('switch', { name: label });
     const root = page.locator('html');
     const beams = page.locator('.car-beams').first();
-    const logo = page.locator('.header-brand img[alt="Qazan Motors"]');
+    const logo = page.locator('.header-brand img[alt="Qazan Motors"]:visible');
     const portrait = page.locator('.header-brand .brand-mark');
-    const footerLogo = page.locator('.site-footer img[alt="Qazan Motors"]');
+    const footerLogo = page.locator('.site-footer img[alt="Qazan Motors"]:visible');
     await expect(control).toBeInViewport();
     await expect(root).toHaveAttribute('data-theme', 'light');
     await expect(logo).toBeInViewport();
+    await expect(logo).toHaveClass(/brand-logo-day/);
+    await expect(footerLogo).toHaveClass(/brand-logo-day/);
+    await expect(portrait).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+    await expect(portrait).toHaveCSS('border-radius', '50%');
     await expect(portrait).toBeInViewport({ ratio: 1 });
     await expect(portrait).toHaveCSS('filter', 'none');
     await expect(logo).toHaveCSS('filter', 'none');
@@ -26,6 +30,8 @@ for (const [path, label] of [['/', 'الإضاءة الليلية'], ['/en', 'Ni
     await control.press('Space');
     await expect(control).toBeChecked();
     await expect(root).toHaveCSS('color-scheme', 'dark');
+    await expect(logo).toHaveClass(/brand-logo-night/);
+    await expect(footerLogo).toHaveClass(/brand-logo-night/);
     await expect(portrait).toBeInViewport({ ratio: 1 });
     await expect(portrait).toHaveCSS('filter', 'none');
     await expect(logo).toHaveCSS('filter', 'none');

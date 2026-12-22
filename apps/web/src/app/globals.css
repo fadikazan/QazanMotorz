@@ -203,7 +203,7 @@ html[data-theme="light"] {
 .header-brand .brand-lockup { min-width: 0; }
 .header-brand img { min-width: 0; }
 @media (max-width: 440px) {
-  .header-brand .brand-lockup { gap: 2px; }
+  .header-brand .brand-lockup { gap: 7px; }
 }
 
 .lit-car { overflow: hidden; isolation: isolate; }
@@ -248,15 +248,15 @@ html[data-theme="light"] :is(input, select, textarea):not([type=checkbox], [type
   background-color: #fff !important;
 }
 
-/* خلفية للشعار الأصلي دون تلوين الصور أو تغيير أبعاد الترويسة. */
-html[data-theme="light"] .brand-lockup {
-  background-color: #03101c;
-  border-radius: 6px;
-  box-shadow: 0 0 0 6px #03101c;
+.brand-mark {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: #000;
 }
 
-html[data-theme="light"] .site-footer .brand-lockup {
-  margin-block: 6px;
+html[data-theme="light"] .brand-logo-night,
+html[data-theme="dark"] .brand-logo-day {
+  display: none;
 }
 
 html[data-theme="light"] :is(.text-green-400, .text-emerald-400):not(:hover) {

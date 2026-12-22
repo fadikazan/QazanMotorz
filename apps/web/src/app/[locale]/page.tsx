@@ -14,6 +14,7 @@ import { TrustStrip } from '@/components/trust-strip';
 import { QuickCategories } from '@/components/quick-categories';
 import { activeTempCarAds } from '@/lib/temp-car-ads';
 import Image from 'next/image';
+import { BrandLogo } from '@/components/brand-logo';
 import { CarImage } from '@/components/car-image';
 import { ArrowLeft, Zap } from 'lucide-react';
 
@@ -565,16 +566,9 @@ function LuxuryEmptyHero() {
           width={320}
           height={320}
           priority
-          className="h-52 w-auto drop-shadow-[0_0_40px_rgba(61,231,255,0.25)] md:h-72"
+          className="brand-mark h-52 w-auto drop-shadow-[0_0_40px_rgba(61,231,255,0.25)] md:h-72"
         />
-        <Image
-          src="/brand/qazan-logo.png"
-          alt="Qazan Motors"
-          width={360}
-          height={117}
-          priority
-          className="mt-6 h-14 w-auto md:h-20"
-        />
+        <BrandLogo priority className="mt-6 h-14 w-auto md:h-20" />
         <div className="lux-gold-line mx-auto mt-8 w-24" />
       </div>
     </section>

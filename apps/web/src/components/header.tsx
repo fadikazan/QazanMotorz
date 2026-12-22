@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { BrandLogo } from '@/components/brand-logo';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
@@ -19,12 +20,12 @@ function isGroup(item: NavLink | NavGroup): item is NavGroup {
   return 'items' in item;
 }
 
-function BrandMark({ className = 'h-16 w-auto' }: { className?: string }) {
+function BrandMark({ className = 'w-16 h-auto' }: { className?: string }) {
   return (
     <Image
       src="/brand/qazan-mark.png"
       alt=""
-      width={128}
+      width={156}
       height={156}
       className={`${className} brand-mark object-contain`}
       priority
@@ -32,21 +33,8 @@ function BrandMark({ className = 'h-16 w-auto' }: { className?: string }) {
   );
 }
 
-function BrandLogo({ className = 'h-10 w-auto' }: { className?: string }) {
-  return (
-    <Image
-      src="/brand/qazan-logo.png"
-      alt="Qazan Motors"
-      width={233}
-      height={72}
-      className={`${className} object-contain`}
-      priority
-    />
-  );
-}
-
 function BrandLockup({
-  markClass = 'h-16 sm:h-[4.75rem]',
+  markClass = 'w-16 sm:w-[4.75rem]',
   logoClass = 'h-9 sm:h-11',
 }: {
   markClass?: string;
@@ -55,8 +43,8 @@ function BrandLockup({
   // اتجاه ثابت للعربية والإنجليزية: الصورة ثم اللوقو (من اليسار لليمين)
   return (
     <span className="brand-lockup flex items-center gap-2.5 sm:gap-3" dir="ltr">
-      <BrandMark className={`${markClass} w-auto`} />
-      <BrandLogo className={`${logoClass} w-auto`} />
+      <BrandMark className={`${markClass} h-auto`} />
+      <BrandLogo priority className={`${logoClass} w-auto`} />
     </span>
   );
 }
@@ -156,7 +144,7 @@ export function Header({ catalog, initialNight }: { catalog: CatalogVisibility; 
           className="header-brand mr-auto flex min-w-0 items-center ltr:order-first"
           aria-label="Qazan Motors"
         >
-          <BrandLockup markClass="h-12 sm:h-[4.75rem]" logoClass="h-7 sm:h-11" />
+          <BrandLockup markClass="w-12 sm:w-[4.75rem]" logoClass="h-7 sm:h-11" />
         </Link>
       </div>
 
@@ -167,7 +155,7 @@ export function Header({ catalog, initialNight }: { catalog: CatalogVisibility; 
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
           <div className="site-drawer absolute inset-y-0 end-0 flex w-[min(86%,20rem)] flex-col border-s border-accent/20 shadow-2xl">
             <div className="flex items-center justify-between border-b border-foreground/15 p-4">
-              <BrandLockup markClass="h-14" logoClass="h-8" />
+              <BrandLockup markClass="w-14" logoClass="h-8" />
               <button type="button" onClick={() => setMobileOpen(false)} aria-label={tf('close')} className="text-foreground">
                 <X className="h-6 w-6" />
               </button>
