@@ -335,7 +335,7 @@ export default async function HomePage({
 
   return (
     <>
-      <section className="relative isolate">
+      <section className="under-header relative isolate">
         <div className="showroom-hero-art pointer-events-none absolute inset-0 -z-10 bg-[#09141f]">
           <div className="absolute inset-x-0 top-0 h-[min(67vw,360px)] md:h-full">
             {heroCar?.cover && (

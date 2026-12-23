@@ -49,7 +49,7 @@ export default async function FinancingPage() {
   return (
     <div className="pb-20">
       {/* Hero — مثل هيكل دوز */}
-      <section className="relative overflow-hidden border-b border-accent/15">
+      <section className="under-header relative overflow-hidden border-b border-accent/15">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(61,231,255,0.16),_transparent_55%)]" />
         <div className="relative mx-auto max-w-7xl px-4 py-14 md:py-20">
           <div className="mx-auto max-w-3xl text-center">

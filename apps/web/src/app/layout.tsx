@@ -64,9 +64,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           messagesByLocale={{ ar: messagesAr, en: messagesEn }}
         >
           <SiteBackdrop />
-          <div className="relative z-[1] flex min-h-screen flex-col">
+          <div className="site-glass-screen z-[1] flex min-h-screen flex-col">
             <Header catalog={catalog} initialNight={night} initialAuto={auto} />
-            <div className="site-glass-screen flex min-h-0 flex-1 flex-col">
+            <div className="flex min-h-0 flex-1 flex-col">
               <main className="flex-1">{children}</main>
               <Footer catalog={catalog} />
             </div>

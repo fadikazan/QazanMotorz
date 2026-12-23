@@ -3,6 +3,7 @@
 import { FadiCard } from '@/components/fadi-card';
 import { useLighting } from '@/components/use-lighting';
 import Image from 'next/image';
+import { BrandLogo } from '@/components/brand-logo';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
@@ -30,22 +31,20 @@ function BrandLockup({ onHome }: { onHome?: () => void }) {
   return (
     <span
       dir="ltr"
-      className={`brand-lockup grid min-w-0 max-w-full grid-cols-[30%_1fr] items-center gap-0.5 bg-[#000] ${
+      className={`brand-lockup grid min-w-0 max-w-full grid-cols-[30%_1fr] items-center gap-0.5 ${
         onHome
           ? 'w-48 rounded-2xl py-1 pl-1 pr-2.5'
-          : 'w-40 rounded-xl py-0.5 pl-1 pr-2 sm:w-60 sm:rounded-[18px] sm:py-1 sm:pl-1.5 sm:pr-3'
+          : 'header-glass w-40 rounded-full py-0.5 pl-1.5 pr-3.5 sm:w-60 sm:py-1 sm:pl-2.5 sm:pr-5'
       }`}
     >
       <FadiCard className="w-full" />
       <Link href="/" onClick={onHome} className="flex min-h-10 min-w-0 items-center" aria-label="Qazan Motors">
-        <Image
-          src="/brand/qazan-logo.png"
-          alt="Qazan Motors"
-          width={912}
-          height={297}
-          priority
-          className="h-auto w-full"
-        />
+        {/* شريط القائمة أسود دائماً، أما كبسولة الترويسة فزجاجها فاتح نهاراً */}
+        {onHome ? (
+          <Image src="/brand/qazan-logo.png" alt="Qazan Motors" width={912} height={297} className="h-auto w-full" />
+        ) : (
+          <BrandLogo priority className="h-auto w-full" />
+        )}
       </Link>
     </span>
   );
@@ -66,7 +65,7 @@ function LightingSwitch({ night, toggle }: { night: boolean; toggle: () => void 
       aria-label={isEn ? 'Day lighting' : 'الإضاءة النهارية'}
       title={night ? turnOn : turnOff}
     >
-      <span aria-hidden="true">
+      <span aria-hidden="true" className="header-glass">
         <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor"
           strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
           <path className="bulb-rays" d="M16 1.5v2.2M6.8 5.1l1.6 1.6M25.2 5.1l-1.6 1.6M2.8 14H5m22 0h2.2M5.6 22.5l1.8-1.4m17.2 0 1.8 1.4" />
@@ -107,13 +106,13 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
   const navItems = primaryNav.filter((item) => isHrefVisible(item.href, catalog));
 
   return (
-    <header className="site-header sticky top-0 z-50 print:hidden">
-      <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-3 max-[400px]:gap-1 max-[400px]:px-2 sm:gap-4 sm:px-4 sm:py-4">
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2 max-[400px]:gap-0.5 max-[400px]:[&>.h-10]:size-8">
+    <header className="site-header pointer-events-none sticky top-0 z-50 print:hidden">
+      <div className="mx-auto flex h-(--header-h) max-w-7xl items-center gap-2 px-3 max-[400px]:gap-1 max-[400px]:px-2 sm:gap-4 sm:px-4">
+        <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2 max-[400px]:gap-1 max-[400px]:[&>.h-10]:size-8">
           <BackChevron />
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-foreground/30 text-foreground transition hover:bg-foreground/5"
+            className="header-glass inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground transition"
             ref={trigger}
             aria-label={tf('menu')}
             aria-expanded={menuOpen}
@@ -124,7 +123,7 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
           </button>
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-green-500/60 text-[#4ade80] transition hover:bg-green-500/10"
+            className="header-glass header-whatsapp inline-flex h-10 w-10 items-center justify-center rounded-full transition"
             aria-label={waLabel}
             onClick={() => window.dispatchEvent(new Event(OPEN_WA_EVENT))}
           >
@@ -134,7 +133,7 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
           {catalog.cars && <SavedLink />}
         </div>
 
-        <div className="header-brand mr-auto flex min-w-0 items-center ltr:order-first">
+        <div className="header-brand pointer-events-auto mr-auto flex min-w-0 items-center ltr:order-first">
           <BrandLockup />
         </div>
       </div>
@@ -220,7 +219,7 @@ function SavedLink() {
     <Link
       href="/saved"
       aria-label={t('saved')}
-      className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-attention/50 text-attention"
+      className="header-glass relative inline-flex h-10 w-10 items-center justify-center rounded-full text-attention"
     >
       <Heart className="h-5 w-5 fill-current" />
       <span className="absolute -end-1 -top-1 min-w-5 rounded-full bg-attention px-1 text-center text-[11px] font-bold leading-5 text-black">

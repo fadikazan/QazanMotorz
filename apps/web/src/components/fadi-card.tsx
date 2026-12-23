@@ -16,7 +16,7 @@ export function FadiCard({ className }: { className: string }) {
       <button type="button" aria-label={en ? 'Meet Fadi Qazan' : 'تعرّف على فادي قازان'} aria-haspopup="dialog"
         className={`min-w-0 cursor-pointer rounded-full transition hover:ring-2 hover:ring-accent focus-visible:ring-2 focus-visible:ring-accent ${className}`}
         onClick={() => dialog.current?.showModal()}>
-        <Image src="/brand/qazan-mark.png" alt="" width={156} height={156} priority className="brand-mark h-auto w-full object-contain" />
+        <Image src="/brand/qazan-mark-cut.png" alt="" width={156} height={156} priority className="brand-portrait h-auto w-full object-contain" />
       </button>
       <dialog ref={dialog} dir={en ? 'ltr' : 'rtl'} aria-label={title}
         onClick={(e) => { if (e.target === e.currentTarget) dialog.current?.close(); }}
