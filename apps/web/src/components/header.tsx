@@ -1,6 +1,7 @@
 'use client';
 
-import Image from 'next/image';
+import { FadiCard } from '@/components/fadi-card';
+import { useLighting } from '@/components/use-lighting';
 import { BrandLogo } from '@/components/brand-logo';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -20,19 +21,6 @@ function isGroup(item: NavLink | NavGroup): item is NavGroup {
   return 'items' in item;
 }
 
-function BrandMark({ className = 'w-16 h-auto' }: { className?: string }) {
-  return (
-    <Image
-      src="/brand/qazan-mark.png"
-      alt=""
-      width={156}
-      height={156}
-      className={`${className} brand-mark object-contain`}
-      priority
-    />
-  );
-}
-
 function BrandLockup({
   markClass = 'w-16 sm:w-[4.75rem]',
   logoClass = 'h-9 sm:h-11',
@@ -43,24 +31,18 @@ function BrandLockup({
   // اتجاه ثابت للعربية والإنجليزية: الصورة ثم اللوقو (من اليسار لليمين)
   return (
     <span className="brand-lockup flex items-center gap-2.5 sm:gap-3" dir="ltr">
-      <BrandMark className={`${markClass} h-auto`} />
-      <BrandLogo priority className={`${logoClass} w-auto`} />
+      <FadiCard className={markClass} />
+      <Link href="/" className="min-w-0" aria-label="Qazan Motors">
+        <BrandLogo priority className={`${logoClass} w-auto`} />
+      </Link>
     </span>
   );
 }
 
-function LightingSwitch({ initialNight }: { initialNight: boolean }) {
-  const [night, setNight] = useState(initialNight);
+function LightingSwitch({ night, toggle }: { night: boolean; toggle: () => void }) {
   const isEn = useLocale() === 'en';
   const label = isEn ? 'Night lighting' : 'الإضاءة الليلية';
   const day = isEn ? 'Day lighting' : 'الإضاءة النهارية';
-
-  function toggle() {
-    const theme = night ? 'light' : 'dark';
-    document.documentElement.dataset.theme = theme;
-    document.cookie = `qazan-theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`;
-    setNight(!night);
-  }
 
   return (
     <button type="button" className="lighting-switch" onClick={toggle}
@@ -73,12 +55,14 @@ function LightingSwitch({ initialNight }: { initialNight: boolean }) {
   );
 }
 
-export function Header({ catalog, initialNight }: { catalog: CatalogVisibility; initialNight: boolean }) {
+export function Header({ catalog, initialNight, initialAuto }: { catalog: CatalogVisibility; initialNight: boolean; initialAuto: boolean }) {
   const t = useTranslations('nav');
   const tf = useTranslations('footer');
   const waLabel = getWaLeadCopy(useLocale()).fabLabel;
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const isEn = useLocale() === 'en';
+  const { auto, night, sunset, choose } = useLighting(initialNight, initialAuto);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -116,7 +100,7 @@ export function Header({ catalog, initialNight }: { catalog: CatalogVisibility; 
           >
             <MessageCircle className="h-5 w-5" />
           </button>
-          <LightingSwitch initialNight={initialNight} />
+          <LightingSwitch night={night} toggle={() => choose(night ? 'light' : 'dark')} />
           {catalog.cars && <SavedLink />}
         </div>
 
@@ -139,13 +123,9 @@ export function Header({ catalog, initialNight }: { catalog: CatalogVisibility; 
             })}
         </nav>
 
-        <Link
-          href="/"
-          className="header-brand mr-auto flex min-w-0 items-center ltr:order-first"
-          aria-label="Qazan Motors"
-        >
+        <div className="header-brand mr-auto flex min-w-0 items-center ltr:order-first">
           <BrandLockup markClass="w-12 sm:w-[4.75rem]" logoClass="h-7 sm:h-11" />
-        </Link>
+        </div>
       </div>
 
       {mobileOpen &&
@@ -153,7 +133,7 @@ export function Header({ catalog, initialNight }: { catalog: CatalogVisibility; 
         createPortal(
         <div className="fixed inset-0 z-[100]">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
-          <div className="site-drawer absolute inset-y-0 end-0 flex w-[min(86%,20rem)] flex-col border-s border-accent/20 shadow-2xl">
+          <div className="site-drawer absolute inset-y-0 end-0 flex w-[min(86%,20rem)] flex-col overflow-y-auto border-s border-accent/20 shadow-2xl">
             <div className="flex items-center justify-between border-b border-foreground/15 p-4">
               <BrandLockup markClass="w-14" logoClass="h-8" />
               <button type="button" onClick={() => setMobileOpen(false)} aria-label={tf('close')} className="text-foreground">
@@ -162,8 +142,15 @@ export function Header({ catalog, initialNight }: { catalog: CatalogVisibility; 
             </div>
             <div className="flex flex-col gap-3 border-b border-foreground/15 px-4 py-3">
               <LocaleCurrencySwitcher compact />
+              <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-accent/30 p-3 text-sm">
+                <span>{isEn ? 'Amman sunset mode' : 'وضع غروب عمّان'}
+                  <small className="block text-foreground/70">{isEn ? 'Automatic · sunset ' : 'تلقائي · الغروب '}{sunset}</small>
+                </span>
+                <input type="checkbox" checked={auto} className="size-5 accent-accent"
+                  onChange={() => choose(auto ? (night ? 'dark' : 'light') : 'auto')} />
+              </label>
             </div>
-            <nav className="flex-1 overflow-y-auto p-3">
+            <nav className="min-h-24 flex-1 overflow-y-auto p-3">
               {navItems.map((item) =>
                 isGroup(item) ? (
                   <div key={item.labelKey} className="mb-3">

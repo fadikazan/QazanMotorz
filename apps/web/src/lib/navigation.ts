@@ -22,6 +22,9 @@ export type NavGroup = { labelKey: string; items: NavLink[] };
 /** قائمة رئيسية ظاهرة بالكامل على الشاشة */
 export const primaryNav: Array<NavLink | NavGroup> = [
   { href: '/inventory', labelKey: 'cars' },
+  { href: '/compare', labelKey: 'compare' },
+  { href: '/saved', labelKey: 'saved' },
+  { href: '/sold', labelKey: 'sold' },
   { href: '/plates', labelKey: 'plates' },
   { href: '/financing', labelKey: 'financing' },
   { href: '/valuation', labelKey: 'valuation' },

@@ -356,7 +356,7 @@ function ApplyForm() {
                 }`}
               >
                 <input type="checkbox" checked={bankIds.includes(b.id)} onChange={() => toggleBank(b.id)} className="accent-accent" />
-                <span className="relative h-12 w-28 shrink-0 overflow-hidden rounded-lg bg-black sm:h-14 sm:w-32">
+                <span className="bank-logo relative h-12 w-28 shrink-0 overflow-hidden rounded-lg bg-black sm:h-14 sm:w-32">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={b.logo} alt="" className="h-full w-full object-contain p-1.5" />
                 </span>

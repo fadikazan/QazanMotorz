@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Heart, Scale, X } from 'lucide-react';
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import {
   COMPARE_MAX,
   clearCompare,
@@ -37,7 +37,7 @@ export function ShortlistButtons({ id, car, variant = 'compact', onSaved }: Prop
     if (!ok) setTimeout(() => setFull(false), 2500);
   };
 
-  const saveLabel = saved ? (isEn ? 'Saved' : 'محفوظة') : isEn ? 'Save' : 'احفظ';
+  const saveLabel = saved ? (isEn ? 'In garage' : 'في كراجك') : isEn ? 'Save to garage' : 'أضف إلى كراجك';
   const compareLabel = full
     ? isEn
       ? `Max ${COMPARE_MAX} cars`
@@ -109,7 +109,8 @@ export function ShortlistButtons({ id, car, variant = 'compact', onSaved }: Prop
 export function CompareBar() {
   const isEn = useLocale() === 'en';
   const ids = useCompareIds();
-  if (!ids.length) return null;
+  const path = usePathname();
+  if (!ids.length || path === '/compare') return null;
   return (
     <div className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-20">
       <div className="flex items-center gap-2 rounded-2xl border border-accent/40 bg-panel/95 p-1.5 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.8)] backdrop-blur">

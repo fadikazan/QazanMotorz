@@ -5,7 +5,7 @@ import { getTranslations, getLocale } from 'next-intl/server';
 import { getCar, getCars, getCatalogVisibility, getCatalogPlates, getHomeContent, getHomeHeroCarId } from '@/lib/api';
 import { HeroSearch } from '@/components/hero-search';
 import { CarCard } from '@/components/car-card';
-import { MemoryTile } from '@/components/inventory-grid';
+import { MemoryTimeline } from '@/components/memory-timeline';
 import { ViewingLocationNote, commonViewingLocation } from '@/components/viewing-location';
 import { FeaturedCarAd } from '@/components/featured-car-ad';
 import { CarsHighlight } from '@/components/cars-highlight';
@@ -486,11 +486,7 @@ export default async function HomePage({
                         <h3 className="mb-6 font-display text-2xl font-bold text-foreground">
                           {isEn ? "Cars from Qazan's memory" : 'سيارات من ذاكرة قازان'}
                         </h3>
-                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                          {memoryCars.map((c) => (
-                            <MemoryTile key={c.id} title={c.title} year={c.year} cover={c.cover} />
-                          ))}
-                        </div>
+                        <MemoryTimeline cars={memoryCars.map(({id,title,year,cover}) => ({id,title,year,cover}))} />
                         <div className="mt-8 text-center">
                           <Link
                             href="/sold"

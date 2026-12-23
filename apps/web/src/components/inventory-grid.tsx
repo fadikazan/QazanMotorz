@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { CarImage } from '@/components/car-image';
+import { MemoryTimeline } from '@/components/memory-timeline';
 import { useLocale, useTranslations } from 'next-intl';
 import { getCars, type CarListResponse } from '@/lib/api';
 import { CarCard } from '@/components/car-card';
@@ -29,22 +29,6 @@ const API_PARAM: Record<(typeof FILTER_KEYS)[number], string> = {
 };
 
 type Car = CarListResponse['data'][number];
-
-/** «من ذاكرة قازان»: صورة + الموديل + السنة فقط — بلا سعر ولا بيانات مشتري */
-export function MemoryTile({ title, year, cover }: { title: string; year: number; cover: string | null }) {
-  const name = title.replace(new RegExp(`\\s*${year}\\s*$`), '').trim() || title;
-  return (
-    <figure className="glass-card overflow-hidden">
-      <div className="relative aspect-[4/3] bg-black/40">
-        {cover && <CarImage src={cover} alt={name} fill className="object-cover grayscale" sizes="(max-width:768px) 50vw, 25vw" />}
-      </div>
-      <figcaption className="px-3 py-2.5">
-        <p className="line-clamp-1 text-sm font-bold text-foreground">{name}</p>
-        <p className="text-xs text-foreground/60">{year}</p>
-      </figcaption>
-    </figure>
-  );
-}
 
 export function InventoryGrid({ sold = false }: { sold?: boolean }) {
   const t = useTranslations('inventory');
@@ -124,8 +108,7 @@ export function InventoryGrid({ sold = false }: { sold?: boolean }) {
           ))}
         </div>
       ) : sold && total > 0 ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {[
+        <MemoryTimeline cars={[
             ...cars.map((c) => ({ id: c.id, title: c.title, year: c.year, cover: c.cover })),
             ...tempMatches.map((c) => ({
               id: c.id,
@@ -133,10 +116,7 @@ export function InventoryGrid({ sold = false }: { sold?: boolean }) {
               year: c.year,
               cover: c.cover,
             })),
-          ].map((c) => (
-            <MemoryTile key={c.id} {...c} />
-          ))}
-        </div>
+          ]} />
       ) : total > 0 ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {cars.map((car) => (

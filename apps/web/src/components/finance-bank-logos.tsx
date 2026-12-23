@@ -35,13 +35,13 @@ export function FinanceBankLogos({ compact = false }: { compact?: boolean }) {
   if (!loaded || banks.length === 0) return null;
 
   return (
-    <div className="space-y-3">
+    <div className="bank-list space-y-3">
       <p className="inline-flex items-center gap-1.5 rounded-full border border-success/35 bg-success/10 px-3 py-1 text-[11px] font-bold text-success">
         <ShieldCheck className="h-3.5 w-3.5" />
         {isEn ? 'Halal Islamic banking partners' : 'شركاء بنوك إسلامية — تمويل حلال'}
       </p>
       <div
-        className={`grid gap-3 ${
+        className={`bank-grid grid gap-3 ${
           compact
             ? 'grid-cols-2 [&>*:last-child:nth-child(odd)]:col-span-2 [&>*:last-child:nth-child(odd)]:mx-auto [&>*:last-child:nth-child(odd)]:w-[calc(50%-0.375rem)]'
             : 'grid-cols-1 sm:grid-cols-2'
@@ -50,12 +50,12 @@ export function FinanceBankLogos({ compact = false }: { compact?: boolean }) {
         {banks.map((bank) => (
           <div
             key={bank.id}
-            className={`glass-shade flex min-w-0 gap-3 rounded-2xl p-3 transition hover:border-accent/45 ${
+            className={`bank-partner glass-shade flex min-w-0 gap-3 rounded-2xl p-3 transition hover:border-accent/45 ${
               compact ? 'flex-col items-stretch text-center' : 'items-center'
             }`}
           >
             <div
-              className={`relative shrink-0 overflow-hidden rounded-xl bg-black ${
+              className={`bank-logo relative shrink-0 overflow-hidden rounded-xl bg-black ${
                 compact ? 'h-14 w-full' : 'h-16 w-[10.5rem] sm:h-[4.5rem] sm:w-[12rem]'
               }`}
             >

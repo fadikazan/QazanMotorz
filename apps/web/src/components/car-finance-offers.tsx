@@ -204,10 +204,11 @@ export function CarFinanceOffers({ carId, carSlug, carTitle, carPrice, currency 
             return (
               <article
                 key={bank.id}
-                className={`relative flex w-[min(100%,280px)] shrink-0 flex-col overflow-hidden rounded-2xl border ${themeCard[bank.theme]}`}
+                data-bank={bank.theme}
+                className={`bank-offer relative flex w-[min(100%,280px)] shrink-0 flex-col overflow-hidden rounded-2xl border ${themeCard[bank.theme]}`}
               >
                 {/* نقاط مائية + لوقو باهت فوق الزجاج */}
-                <div className="pointer-events-none absolute inset-0" aria-hidden>
+                <div className="bank-watermark pointer-events-none absolute inset-0" aria-hidden>
                   <div
                     className={`absolute inset-0 opacity-80 ${themeWatermarkPattern[bank.theme]}`}
                   />
@@ -234,7 +235,7 @@ export function CarFinanceOffers({ carId, carSlug, carTitle, carPrice, currency 
                 </div>
 
                 <div className="relative z-[1] flex flex-1 flex-col p-4">
-                  <div className="relative mb-3 h-16 w-full sm:h-[4.25rem]">
+                  <div className="bank-logo relative mb-3 h-16 w-full sm:h-[4.25rem]">
                     <Image
                       src={bank.logo}
                       alt={isEn ? bank.nameEn : bank.nameAr}
@@ -262,7 +263,7 @@ export function CarFinanceOffers({ carId, carSlug, carTitle, carPrice, currency 
                     <dl className="mt-3 space-y-2 text-sm">
                       <div className="flex justify-between gap-3 border-b border-accent/15 pb-2">
                         <dt className="text-foreground/60">{isEn ? 'Rate from' : 'النسبة'}</dt>
-                        <dd className={`font-semibold ${themeAccent[bank.theme]}`}>
+                        <dd className={`bank-value font-semibold ${themeAccent[bank.theme]}`}>
                           {isEn ? bank.rateFromLabelEn : bank.rateFromLabelAr}
                         </dd>
                       </div>
@@ -280,7 +281,7 @@ export function CarFinanceOffers({ carId, carSlug, carTitle, carPrice, currency 
                       </div>
                       <div className="flex justify-between gap-3">
                         <dt className="text-foreground/60">{isEn ? 'Monthly' : 'القسط الشهري'}</dt>
-                        <dd className={`text-lg font-bold ${themeAccent[bank.theme]}`}>
+                        <dd className={`text-lg bank-value font-bold ${themeAccent[bank.theme]}`}>
                           <Money amount={offer.monthly} baseCurrency={currency} />
                         </dd>
                       </div>
@@ -289,7 +290,7 @@ export function CarFinanceOffers({ carId, carSlug, carTitle, carPrice, currency 
 
                   <Link
                     href={applyHref(bank.id)}
-                    className={`mt-4 inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition ${themeBtn[bank.theme]}`}
+                    className={`bank-apply mt-4 inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition ${themeBtn[bank.theme]}`}
                   >
                     <Send className="h-4 w-4" />
                     {isEn ? 'Apply with this bank' : 'اطلب تمويل هذا البنك'}

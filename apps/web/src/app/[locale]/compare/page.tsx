@@ -1,14 +1,14 @@
 'use client';
 
-import { CarImage } from '@/components/car-image';
+import { ComparePicker } from '@/components/compare-picker';
 
 import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
-import { Scale, X } from 'lucide-react';
+import { Scale } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Money } from '@/components/money';
 import { getCar } from '@/lib/api';
-import { toggleCompare, useCompareIds } from '@/lib/shortlist';
+import { useCompareIds } from '@/lib/shortlist';
 import { formatMileage } from '@/lib/utils';
 import {
   INSURANCE_LABELS,
@@ -18,7 +18,9 @@ import {
   priceClarity,
 } from '@/lib/car-extras';
 
-type Row = { label: [string, string]; value: (c: CompareCar, isEn: boolean) => React.ReactNode };
+type Row = {
+  advantage?: { label: [string, string]; score: (c: CompareCar) => number | null };
+  label: [string, string]; value: (c: CompareCar, isEn: boolean) => React.ReactNode };
 type CompareCar = {
   id: string;
   title: string;
@@ -58,23 +60,24 @@ const num = (v: number | null, unit: string) => (v ? `${v.toLocaleString('en-US'
 const ROWS: Row[] = [
   {
     label: ['السعر', 'Price'],
+    advantage: { label: ['سعر أقل', 'Lower price'], score: c=>c.status !== 'sold' && c.cashPrice>0 ? -c.cashPrice : null },
     value: (c, isEn) =>
       c.status === 'sold' ? (isEn ? 'Sold' : 'مباع') : c.cashPrice > 0 ? (
         <Money amount={c.cashPrice} baseCurrency={c.currency} />
       ) : isEn ? 'On request' : 'عند الاستفسار',
   },
   { label: ['توضيح السعر', 'Price note'], value: (c, isEn) => priceClarity(c.extras, isEn)?.replace(/^(السعر |Price: )/, '') },
-  { label: ['السنة', 'Year'], value: (c) => String(c.raw.year ?? '') },
-  { label: ['العداد', 'Mileage'], value: (c, isEn) => formatMileage(Number(c.raw.mileage ?? 0), isEn, Boolean(c.raw.zeroKm)) },
+  { label: ['السنة', 'Year'], advantage: {label:['موديل أحدث','Newer model'],score:c=>Number(c.raw.year)||null}, value: (c) => String(c.raw.year ?? '') },
+  { label: ['العداد', 'Mileage'], advantage: {label:['ممشى أقل','Lower mileage'],score:c=>c.raw.zeroKm ? 0 : Number(c.raw.mileage)>0 ? -Number(c.raw.mileage) : null}, value: (c, isEn) => formatMileage(Number(c.raw.mileage ?? 0), isEn, Boolean(c.raw.zeroKm)) },
   { label: ['الوقود', 'Fuel'], value: (c, isEn) => L(FUEL, c.raw.fuelType, isEn) },
   { label: ['القير', 'Transmission'], value: (c, isEn) => L(TRANS, c.raw.transmission, isEn) },
   { label: ['الهيكل', 'Body'], value: (c, isEn) => L(BODY, c.raw.bodyType, isEn) },
   { label: ['المنشأ', 'Origin'], value: (c, isEn) => originLabel(c.extras.origin, isEn) },
   { label: ['المحرك', 'Engine'], value: (c) => (c.raw.engine as string) || null },
   { label: ['سعة المحرك', 'Engine capacity'], value: (c) => num(c.extras.engineCc, 'cc') },
-  { label: ['القوة', 'Power'], value: (c, isEn) => num(c.extras.horsepower, isEn ? 'hp' : 'حصان') },
+  { label: ['القوة', 'Power'], advantage: {label:['قوة أعلى','More power'],score:c=>c.extras.horsepower || null}, value: (c, isEn) => num(c.extras.horsepower, isEn ? 'hp' : 'حصان') },
   { label: ['البطارية', 'Battery'], value: (c) => num(c.extras.batteryKwh, 'kWh') },
-  { label: ['المدى', 'Range'], value: (c, isEn) => num(c.extras.rangeKm, isEn ? 'km' : 'كم') },
+  { label: ['المدى', 'Range'], advantage: {label:['مدى أطول','Longer range'],score:c=>c.extras.rangeKm || null}, value: (c, isEn) => num(c.extras.rangeKm, isEn ? 'km' : 'كم') },
   { label: ['مرخّصة لغاية', 'Licensed until'], value: (c, isEn) => formatMonthYear(c.extras.licensedUntil, isEn) },
   {
     label: ['التأمين', 'Insurance'],
@@ -133,6 +136,22 @@ export default function ComparePage() {
   const list = ids.map((id) => cars[id]).filter((c): c is CompareCar => Boolean(c));
   const rows = ROWS.filter((r) => list.some((c) => r.value(c, isEn) != null && r.value(c, isEn) !== ''));
 
+  const highlights: Record<string, string[]> = {};
+  const winners = new Map<Row, string>();
+  if (list.length >= 2 && list.length === ids.length) {
+    for (const row of rows) {
+      if (!row.advantage) continue;
+      if (row.label[1] === 'Price' && new Set(list.map(c=>c.currency)).size > 1) continue;
+      const values = list.map(row.advantage.score);
+      if (values.some(v=>v == null || !Number.isFinite(v))) continue;
+      const best = Math.max(...values.map(Number));
+      if (values.filter(v=>v===best).length !== 1) continue;
+      const winner = list[values.indexOf(best)]!;
+      winners.set(row, winner.id);
+      (highlights[winner.id] ??= []).push(row.advantage.label[isEn ? 1 : 0]);
+    }
+  }
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="mb-2 flex items-center gap-2 text-3xl font-bold">
@@ -143,47 +162,24 @@ export default function ComparePage() {
         {isEn ? 'Up to 3 cars side by side.' : 'حتى 3 سيارات جنب بعض.'}
       </p>
 
+      <ComparePicker selected={cars} highlights={highlights} en={isEn} />
       {!ids.length ? (
         <div className="glass-shade rounded-2xl p-10 text-center">
-          <p className="text-foreground/70">
-            {isEn ? 'No cars selected yet.' : 'ما اخترت سيارات للمقارنة بعد.'}
-          </p>
+          <p className="text-foreground/70">{isEn?'Select two cars to see their advantages.':'اختر سيارتين لتظهر نقاط التفوّق.'}</p>
           <Link href="/inventory" className="mt-4 inline-block font-semibold text-accent underline">
-            {isEn ? 'Browse cars and tap “Compare”' : 'تصفّح السيارات واضغط «قارن»'}
+            {isEn ? 'Browse inventory' : 'تصفح السيارات'}
           </Link>
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table
             className="w-full table-fixed border-separate border-spacing-0 text-sm"
-            style={{ minWidth: 96 + list.length * 150 }}
+            style={{ minWidth: 80 + list.length * 102 }}
           >
             <thead>
               <tr>
-                <th className="w-24 sm:w-40" />
-                {list.map((c) => (
-                  <th key={c.id} className="p-2 align-top">
-                    <div className="glass-shade relative overflow-hidden rounded-2xl">
-                      <button
-                        type="button"
-                        onClick={() => toggleCompare(c.id)}
-                        aria-label={isEn ? 'Remove' : 'إزالة'}
-                        className="absolute end-2 top-2 z-10 rounded-full bg-black/60 p-1 text-white"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                      {c.cover && (
-                        <CarImage width={400} height={300} sizes="(max-width:768px) 50vw, 33vw" src={c.cover} alt={c.title} className="aspect-[4/3] w-full object-cover" />
-                      )}
-                      <Link
-                        href={`/inventory/${c.id}`}
-                        className="block p-3 text-start font-bold text-foreground hover:text-accent"
-                      >
-                        {c.title}
-                      </Link>
-                    </div>
-                  </th>
-                ))}
+                <th className="w-20 sm:w-40" />
+                {list.map(c=><th key={c.id} className="p-2 text-xs sm:text-base"><bdi>{c.title}</bdi></th>)}
               </tr>
             </thead>
             <tbody>
@@ -193,7 +189,8 @@ export default function ComparePage() {
                     {r.label[isEn ? 1 : 0]}
                   </th>
                   {list.map((c) => (
-                    <td key={c.id} className="border-b border-accent/10 p-3 font-semibold text-foreground">
+                    <td key={c.id} className={`border-b border-accent/10 p-2 text-center text-xs font-semibold sm:text-sm ${winners.get(r) === c.id ? "bg-accent/10 text-accent" : "text-foreground"}`}>
+                      {winners.get(r)===c.id && <span aria-hidden>✓ </span>}
                       {r.value(c, isEn) ?? '—'}
                     </td>
                   ))}

@@ -90,3 +90,22 @@ export function toggleCompare(id: string) {
 export function clearCompare() {
   write(COMPARE_KEY, []);
 }
+
+export function placeInComparison(id: string, index: number, secondOnly = false) {
+  const ids = [...read(COMPARE_KEY, EMPTY_COMPARE)];
+  if (index < 0 || index >= COMPARE_MAX) return;
+  if (secondOnly && ids.length === 1) {
+    if (index === 0 && ids[0] !== id) ids.unshift(id);
+    else ids[0] = id;
+    write(COMPARE_KEY, ids);
+    return;
+  }
+  const target = Math.min(index, ids.length);
+  const previous = ids.indexOf(id);
+  if (previous >= 0) {
+    if (target === ids.length || target === previous) return;
+    ids[previous] = ids[target]!;
+  }
+  ids[target] = id;
+  write(COMPARE_KEY, ids);
+}

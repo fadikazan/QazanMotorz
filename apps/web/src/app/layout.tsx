@@ -2,6 +2,7 @@ import type { Viewport } from 'next';
 import { cookies } from 'next/headers';
 import { Cairo } from 'next/font/google';
 import { getLocale } from 'next-intl/server';
+import { ammanLight } from '@/lib/amman-light';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { WhatsAppButton } from '@/components/whatsapp-button';
@@ -50,7 +51,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     getCatalogVisibility(),
   ]);
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
-  const night = (await cookies()).get('qazan-theme')?.value === 'dark';
+  const theme = (await cookies()).get('qazan-theme')?.value;
+  const auto = theme === 'auto';
+  const night = auto ? ammanLight().night : theme === 'dark';
 
   return (
     <html lang={locale} dir={dir} data-theme={night ? 'dark' : 'light'} suppressHydrationWarning>
@@ -61,7 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           <SiteBackdrop />
           <div className="relative z-[1] flex min-h-screen flex-col">
-            <Header catalog={catalog} initialNight={night} />
+            <Header catalog={catalog} initialNight={night} initialAuto={auto} />
             <div className="site-glass-screen flex min-h-0 flex-1 flex-col">
               <main className="flex-1">{children}</main>
               <Footer catalog={catalog} />

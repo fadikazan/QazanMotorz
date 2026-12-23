@@ -4,6 +4,7 @@ import { CarImage } from '@/components/car-image';
 
 import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
+import { GarageShare } from '@/components/garage-share';
 import { Heart, TrendingDown } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Money } from '@/components/money';
@@ -43,7 +44,7 @@ export default function SavedCarsPage() {
     <div className="mx-auto max-w-4xl px-4 py-10">
       <h1 className="mb-2 flex items-center gap-2 text-3xl font-bold">
         <Heart className="h-7 w-7 text-attention" />
-        {isEn ? 'Saved cars' : 'سياراتي المحفوظة'}
+        {isEn ? 'Your garage' : 'كراجك'}
       </h1>
       <p className="mb-8 text-sm text-foreground/60">
         {isEn
@@ -51,6 +52,7 @@ export default function SavedCarsPage() {
           : 'محفوظة على هذا الجهاز، ونعلّم السيارة إذا نزل سعرها من وقت ما حفظتها.'}
       </p>
 
+      <GarageShare en={isEn} />
       {!ids.length ? (
         <div className="glass-shade rounded-2xl p-10 text-center">
           <p className="text-foreground/70">{isEn ? 'No saved cars yet.' : 'ما في سيارات محفوظة بعد.'}</p>
