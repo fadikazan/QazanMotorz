@@ -22,7 +22,7 @@ for (const [path, label] of [['/', 'الإضاءة النهارية'], ['/en', '
     await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(lockup).toHaveCSS('backdrop-filter', /blur/);
     await expect(menu).toHaveCSS('backdrop-filter', /blur/);
-    await expect(logo).toHaveClass(/brand-logo-day/);
+    await expect(logo).toHaveAttribute('src', /qazan-logo\.png/);
     await expect(footerLogo).toHaveClass(/brand-logo-day/);
     await expect(portrait).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(portrait).toBeInViewport({ ratio: 1 });
@@ -40,7 +40,7 @@ for (const [path, label] of [['/', 'الإضاءة النهارية'], ['/en', '
     await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(lockup).toHaveCSS('backdrop-filter', /blur/);
     await expect(menu).toHaveCSS('backdrop-filter', /blur/);
-    await expect(logo).toHaveClass(/brand-logo-night/);
+    await expect(logo).toHaveAttribute('src', /qazan-logo\.png/);
     await expect(footerLogo).toHaveClass(/brand-logo-night/);
     await expect(portrait).toBeInViewport({ ratio: 1 });
     await expect(portrait).toHaveCSS('filter', 'none');

@@ -33,7 +33,7 @@ export const metadata = {
   title: 'Qazan Motors — سيارات',
   description: 'منصّة سيارات بعروض موثوقة من المعارض والمالكين — كاش وتقسيط ومتابعة حتى الاستلام',
   applicationName: 'Qazan Motors',
-  appleWebApp: { capable: true, title: 'Qazan Motors', statusBarStyle: 'black' },
+  appleWebApp: { capable: true, title: 'Qazan Motors', statusBarStyle: 'black-translucent' },
   openGraph: {
     type: 'website',
     siteName: 'Qazan Motors',

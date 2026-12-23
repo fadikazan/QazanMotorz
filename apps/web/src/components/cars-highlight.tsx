@@ -238,7 +238,7 @@ export function CarsHighlight({
           onTouchEnd={onTouchEnd}
         >
           {mode === 'story' && (
-            <div className="absolute inset-x-0 top-0 z-20 flex gap-1 px-2 pt-3">
+            <div className="absolute inset-x-0 top-(--safe-top) z-20 flex gap-1 px-2 pt-3">
               {cars.map((c, i) => (
                 <div key={c.id} className="h-[2px] flex-1 overflow-hidden rounded-full bg-white/30">
                   <div
@@ -257,7 +257,7 @@ export function CarsHighlight({
             </div>
           )}
 
-          <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-3 px-3 pb-3 pt-6">
+          <div className="absolute inset-x-0 top-(--safe-top) z-20 flex items-center gap-3 px-3 pb-3 pt-6">
             <span className="relative h-11 w-11 overflow-hidden rounded-full bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] p-[1.5px]">
               <span className="block h-full w-full overflow-hidden rounded-full border border-black bg-black">
                 <Image

@@ -481,7 +481,7 @@ export function CarMediaViewer({
             aria-modal="true"
             aria-label={isEn ? 'All photos' : 'كل الصور'}
           >
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-[#000] px-4 py-3">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-[#000] px-4 pb-3 pt-[calc(0.75rem+var(--safe-top))]">
               <span className="text-sm font-bold text-white">
                 {isEn ? `All photos (${count})` : `كل الصور (${count})`}
               </span>
@@ -525,7 +525,7 @@ export function CarMediaViewer({
             aria-label={isEn ? 'Enlarged photo view' : 'عرض الصورة مكبرة'}
             onClick={() => setLightbox(false)}
           >
-            <div className="flex shrink-0 items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <div className="flex shrink-0 items-center justify-between gap-3 px-4 pb-3 pt-[calc(0.75rem+var(--safe-top))] sm:px-6">
               <span
                 dir="ltr"
                 className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold tabular-nums text-white backdrop-blur"

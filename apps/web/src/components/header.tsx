@@ -3,7 +3,6 @@
 import { FadiCard } from '@/components/fadi-card';
 import { useLighting } from '@/components/use-lighting';
 import Image from 'next/image';
-import { BrandLogo } from '@/components/brand-logo';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
@@ -39,12 +38,7 @@ function BrandLockup({ onHome }: { onHome?: () => void }) {
     >
       <FadiCard className="w-full" />
       <Link href="/" onClick={onHome} className="flex min-h-10 min-w-0 items-center" aria-label="Qazan Motors">
-        {/* شريط القائمة أسود دائماً، أما كبسولة الترويسة فزجاجها فاتح نهاراً */}
-        {onHome ? (
-          <Image src="/brand/qazan-logo.png" alt="Qazan Motors" width={912} height={297} className="h-auto w-full" />
-        ) : (
-          <BrandLogo priority className="h-auto w-full" />
-        )}
+        <Image src="/brand/qazan-logo.png" alt="Qazan Motors" width={360} height={117} priority className="h-auto w-full" />
       </Link>
     </span>
   );
@@ -107,7 +101,7 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
 
   return (
     <header className="site-header pointer-events-none sticky top-0 z-50 print:hidden">
-      <div className="mx-auto flex h-(--header-h) max-w-7xl items-center gap-2 px-3 max-[400px]:gap-1 max-[400px]:px-2 sm:gap-4 sm:px-4">
+      <div className="mx-auto flex h-(--header-h) max-w-7xl items-center gap-2 px-3 pt-(--safe-top) max-[400px]:gap-1 max-[400px]:px-2 sm:gap-4 sm:px-4">
         <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2 max-[400px]:gap-1 max-[400px]:[&>.h-10]:size-8">
           <BackChevron />
           <button
@@ -123,7 +117,7 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
           </button>
           <button
             type="button"
-            className="header-glass header-whatsapp inline-flex h-10 w-10 items-center justify-center rounded-full transition"
+            className="header-glass inline-flex h-10 w-10 items-center justify-center rounded-full text-[#86ffb0] transition"
             aria-label={waLabel}
             onClick={() => window.dispatchEvent(new Event(OPEN_WA_EVENT))}
           >
@@ -150,7 +144,7 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
             className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 text-foreground backdrop:bg-black/50 backdrop:backdrop-blur-sm"
           >
             <div className="site-drawer absolute inset-y-0 right-0 flex w-[min(90%,21rem)] flex-col overflow-y-auto overscroll-contain border-l border-accent/20 shadow-2xl">
-              <div className="flex shrink-0 items-center justify-between bg-[#000] px-4 py-3" dir="ltr">
+              <div className="flex shrink-0 items-center justify-between bg-[#000] px-4 pb-3 pt-[calc(0.75rem+var(--safe-top))]" dir="ltr">
                 <BrandLockup onHome={() => setMenuOpen(false)} />
                 <button type="button" onClick={() => setMenuOpen(false)} aria-label={tf('close')}
                   className="grid size-10 place-items-center rounded-full border border-white/30 text-white hover:bg-white/10">
