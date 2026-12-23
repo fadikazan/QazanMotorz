@@ -1556,3 +1556,11 @@ model ValuationRequest {
   @@index([tenantId, status, createdAt])
   @@map("valuation_requests")
 }
+
+/// Public garage snapshots contain only the ordered selection of 1–12 listing UUIDs.
+model SharedGarage {
+  code      String @id @db.VarChar(10)
+  selection String @unique @db.VarChar(443)
+
+  @@map("shared_garages")
+}

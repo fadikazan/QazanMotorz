@@ -82,12 +82,20 @@ test('shared garage includes only chosen listings and leaves the recipient’s g
   await page.goto('/en/saved');
   await page.getByRole('button',{name:'Share your garage'}).click();
   await page.getByRole('checkbox').nth(1).uncheck();
+  await expect(page.getByLabel('Garage link')).toHaveCount(0);
+  await page.getByRole('button',{name:'Create short link'}).click();
   const url=await page.getByLabel('Garage link').inputValue();
-  expect(new URL(url).searchParams.get('cars')).toBe(entries[0]?.[0]);
+  expect(new URL(url).pathname).toMatch(/^\/en\/g\/[A-Za-z0-9]{10}$/);
+  expect(new URL(url).search).toBe('');
+  expect(url).not.toContain(entries[0]?.[0]);
+  await page.getByRole('checkbox').nth(1).check();
+  await expect(page.getByLabel('Garage link')).toHaveCount(0);
   const friend=await browser.newPage();
   try {
     await friend.goto(url);
     await expect(friend.locator('article')).toHaveCount(1);
+    await expect(friend.locator('article a').first()).toHaveAttribute('href','/en/inventory/'+entries[0]?.[0]);
+    await expect(friend.locator('meta[property="og:image"]')).toHaveAttribute('content', /app-icon-512\.png$/);
     expect(await friend.evaluate(()=>localStorage.getItem('qazan_saved_cars_v1'))).toBeNull();
     await friend.getByRole('button',{name:'Save to garage'}).click();
     await expect(friend.getByRole('button',{name:'In garage'})).toBeVisible();

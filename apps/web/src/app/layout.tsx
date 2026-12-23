@@ -2,6 +2,7 @@ import type { Viewport } from 'next';
 import { cookies } from 'next/headers';
 import { Cairo } from 'next/font/google';
 import { getLocale } from 'next-intl/server';
+import { PORTRAIT } from '@/lib/garage-share';
 import { ammanLight } from '@/lib/amman-light';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
@@ -37,9 +38,9 @@ export const metadata = {
     type: 'website',
     siteName: 'Qazan Motors',
     locale: 'ar_JO',
-    title: 'قازان موتورز | سيارتك الجاية بسعر واضح',
-    description: 'عروض سيارات موثوقة من المعارض والمالكين — كاش وتقسيط، واحجز معاينتك على موعدك.',
-    images: [{ url: '/brand/og-share.jpg', width: 1200, height: 630, alt: 'Qazan Motors' }],
+    title: 'قازان موتورز',
+    description: 'تصفّح السيارات واحجز معاينتك.',
+    images: [PORTRAIT],
   },
 };
 

@@ -1,3 +1,4 @@
+import { SharedGaragesController } from './shared-garages.controller';
 import { Module } from '@nestjs/common';
 import { CarsController } from './cars.controller';
 import { CarsService } from './cars.service';
@@ -8,7 +9,7 @@ import { PlatesModule } from '../plates/plates.module';
 
 @Module({
   imports: [SearchModule, SiteFeaturesModule, PlatesModule],
-  controllers: [CarsController],
+  controllers: [CarsController, SharedGaragesController],
   providers: [CarsService, CarAiService],
   exports: [CarsService],
 })
