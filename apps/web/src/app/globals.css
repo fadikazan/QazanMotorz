@@ -138,67 +138,68 @@ html[data-theme="light"] {
   --color-pearl: transparent;
   --color-muted: transparent;
   --color-primary-foreground: #ffffff;
-  --glass-screen-bg: #ffffff;
-  --glass-surface-bg: #ffffff;
+  --glass-screen-bg: transparent;
+  --glass-surface-bg: linear-gradient(132deg, #fffffffa, #ffffffcf 58%, #f6fcffd9);
   --glass-surface-solid: #ffffff;
-  --glass-bg-soft: #ffffff;
-  --glass-border: rgba(0, 0, 0, 0.1);
-  --glass-border-accent: rgba(0, 0, 0, 0.35);
-  --glass-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
-  --glass-shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.12);
+  --glass-bg-soft: #ffffffcc;
+  --glass-border: #7fa9b968;
+  --glass-border-accent: #16afd2;
+  --glass-shadow: inset 0 1px 0 #fff, 0 2px 5px #12344b08, 0 12px 26px -8px #163b5521;
+  --glass-shadow-hover: 0 12px 32px #00577521, 0 0 25px #3de7ff2b;
 }
 
-/* The thumb follows the physical sun/moon positions in either language. */
+/* A single warm bulb on the black header. Keep its tap target at 44px. */
 .lighting-switch {
   display: grid;
   place-items: center;
+  width: 44px;
   height: 44px;
   cursor: pointer;
-  border-radius: 999px;
+  border-radius: 50%;
+  background: #000;
+  color: #cec9c1;
 }
 
 .lighting-switch:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  outline: 2px solid #ffd493;
+  outline-offset: 1px;
 }
 
 .lighting-switch > span {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  width: 62px;
-  height: 32px;
-  border-radius: 999px;
-  background: #deedf2;
-  color: #365664;
-  box-shadow: inset 0 0 0 1px #7798a3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #ffffff4d;
 }
 
 .lighting-switch > span::before {
   content: "";
   position: absolute;
-  left: 3px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: #ffe291;
-  box-shadow: 0 1px 4px #07121a38;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, #ffc370ba, #f49a3140 36%, transparent 69%);
+  opacity: 0;
 }
 
-.lighting-switch svg { position: relative; }
-.lighting-switch svg:first-child { color: #734000; }
-.lighting-switch[aria-checked="true"] > span {
-  background: #102e42;
-  box-shadow: inset 0 0 0 1px #3de7ff80;
+.lighting-switch svg { position: relative; width: 78%; height: 78%; }
+.lighting-switch .bulb-rays { opacity: 0; }
+.lighting-switch .bulb-filament { stroke: #908a82; }
+.lighting-switch[aria-checked="true"] { color: #ffda98; }
+.lighting-switch[aria-checked="true"] > span { border-color: #e6b5759c; }
+.lighting-switch[aria-checked="true"] > span::before,
+.lighting-switch[aria-checked="true"] .bulb-rays { opacity: 1; }
+.lighting-switch[aria-checked="true"] .bulb-glass {
+  fill: #fabb61;
+  stroke: #ffe7b9;
+  filter: drop-shadow(0 0 3px #ffa737);
 }
-.lighting-switch[aria-checked="true"] > span::before {
-  transform: translateX(30px);
-  background: #88edff;
-  box-shadow: 0 0 12px #3de7ff55;
+.lighting-switch[aria-checked="true"] .bulb-filament { stroke: #fffce2; }
+
+@media (max-width: 400px) {
+  .lighting-switch > span { width: 32px; height: 32px; }
 }
-.lighting-switch[aria-checked="true"] svg:first-child { color: #bfdae4; }
-.lighting-switch[aria-checked="true"] svg:last-child { color: #042335; fill: currentColor; }
 
 .lit-car { overflow: hidden; isolation: isolate; }
 .car-beams {
@@ -217,25 +218,17 @@ html[data-theme="light"] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .lighting-switch > span::before { transition: transform .25s ease, background .25s; }
+  .lighting-switch > span::before,
+  .lighting-switch .bulb-rays { transition: opacity .22s ease; }
+  .lighting-switch .bulb-glass { transition: fill .22s ease, stroke .22s ease; }
   .lit-car > img { transition: filter .35s ease; }
   .car-beams { transition: opacity .32s ease-out; }
 }
 
-/* الفاتح: بلا صورة ولا وهج — أبيض صافٍ */
-html[data-theme="light"] .site-backdrop > * {
-  display: none !important;
+html[data-theme="light"] :is(.bg-surface, .bg-surface-soft) {
+  background-color: var(--glass-bg-soft) !important;
 }
 
-html[data-theme="light"] .site-glass-screen {
-  background: #ffffff;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: none;
-}
-
-html[data-theme="light"] .bg-surface,
-html[data-theme="light"] .bg-surface-soft,
 html[data-theme="light"] .bg-muted,
 html[data-theme="light"] .bg-pearl,
 html[data-theme="light"] :is(input, select, textarea):not([type=checkbox], [type=radio]) {
@@ -264,18 +257,8 @@ html[data-theme="light"] .site-footer {
   -webkit-backdrop-filter: none !important;
 }
 
-html[data-theme="light"] .glass-shade,
-html[data-theme="light"] .glass-card,
-html[data-theme="light"] .lux-card,
-html[data-theme="light"] .glass-no-dots,
-html[data-theme="light"] .site-glass-screen .glass-shade,
-html[data-theme="light"] .site-glass-screen .glass-card,
-html[data-theme="light"] .site-glass-screen .lux-card {
-  background: #ffffff !important;
-  border-color: var(--glass-border);
+html[data-theme="light"] .glass-card {
   box-shadow: var(--glass-shadow);
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
 }
 
 html[data-theme="light"] .glass-shade:hover,
@@ -335,34 +318,140 @@ html[data-theme="light"] .site-drawer {
 }
 
 html[data-theme="light"] .site-backdrop {
-  background: #ffffff;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 43%, #fff 13%, transparent 80%),
+    linear-gradient(145deg, #e9eff3, #fffefa 50%, #f8efe9);
 }
 
-/* تمويه مطّ على الصورة نفسها — لا يعتمد على backdrop-filter */
-.site-backdrop-photo {
-  filter: blur(28px) saturate(1.25);
-  transform: scale(1.12);
-  /* أرضية الصورة الرمادية تظهر كبقعة بيضاء بعد التمويه */
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 92%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 92%);
+html[data-theme="light"] .site-backdrop-light {
+  opacity: .6;
+  background:
+    radial-gradient(ellipse 45% 52% at -6% 33%, #19d9f6a3, #00b6ee30 48%, transparent 90%),
+    radial-gradient(ellipse 32% 36% at 103% 79%, #d9775794, #ff926b38 47%, transparent 87%),
+    radial-gradient(ellipse 49% 40% at 106% 38%, #11dbf850, transparent 86%),
+    linear-gradient(121deg, #fff9, transparent 36%, #c0deeb45 56%, transparent 85%);
 }
 
-.site-backdrop-glow-top {
-  background: radial-gradient(ellipse at top, rgba(61, 231, 255, 0.18), transparent 55%);
+html[data-theme="light"] .site-backdrop-light::before {
+  background:
+    linear-gradient(90deg, transparent 14%, #09c9f824 42%, #00c3ef73 calc(50% - 7px),
+      #fff 50%, #19dbff9c calc(50% + 6px), #03baff33 57%, transparent 86%),
+    linear-gradient(90deg, #ffffff80 50%, transparent 50%);
 }
 
-.site-backdrop-glow-bottom {
-  background: radial-gradient(ellipse at bottom left, rgba(30, 140, 180, 0.16), transparent 50%);
+/* Keep the existing showroom photo small, soft and behind the edge lighting. */
+html[data-theme="dark"] .site-backdrop {
+  background:
+    radial-gradient(ellipse 66% 45% at 50% 0%, #143544, transparent 92%),
+    linear-gradient(180deg, #03090e, #06151e 60%, #02070b);
 }
 
-.site-backdrop-dots {
-  opacity: 0.42;
-  background-image: radial-gradient(
-    circle at center,
-    rgba(126, 243, 255, 0.7) 0 1.15px,
-    transparent 1.7px
-  );
-  background-size: 22px 22px;
+html[data-theme="dark"] .site-backdrop-photo {
+  background: url("/ads/hero/cayman-miami-blue-hero.webp?v=4") center 48% / min(88vw, 1300px) auto no-repeat;
+  filter: blur(20px) saturate(1.25);
+  opacity: .27;
+  mask-image: radial-gradient(ellipse 47% 45% at center, #000 15%, transparent 95%);
+}
+
+.site-backdrop-light {
+  background:
+    radial-gradient(ellipse 45% 55% at -6% 33%, #0edbf373, #057cb642 45%, transparent 88%),
+    radial-gradient(ellipse 32% 34% at 104% 79%, #d977579c, #d9775730 44%, transparent 87%),
+    radial-gradient(ellipse 46% 44% at 105% 38%, #11dff64f, #008aca24 46%, transparent 88%),
+    radial-gradient(ellipse 60% 26% at 45% 105%, #0d7da560, transparent 94%),
+    linear-gradient(121deg, #e2faff0d, transparent 32%, #04090d66 56%, transparent 85%);
+}
+
+/* Keep the reflections at the margins even on narrow screens. */
+@keyframes showroom-reflection {
+  from { translate: -1.5vw 2vh; opacity: .72; }
+  to { translate: 1.5vw -2vh; opacity: 1; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .site-backdrop-light::before,
+  .site-backdrop-light::after {
+    animation: showroom-reflection 12s ease-in-out infinite alternate;
+  }
+  .site-backdrop-light::after {
+    animation-delay: -12s;
+  }
+}
+
+@media print {
+  .site-backdrop { display: none; }
+}
+
+/* Light strips sit behind the glass, with the brightest part at the edges. */
+.site-backdrop-light::before,
+.site-backdrop-light::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: min(68vw, 790px);
+  height: 72%;
+  background:
+    radial-gradient(ellipse 9% 44% at 50% 50%, #1cdcff6b, transparent 85%),
+    linear-gradient(90deg,
+      transparent 10%, #30d8ff20 38%, #1fe2ff4d 48%,
+      #39dcffad calc(50% - 4px), #c7fcff 50%, #39dcff9e calc(50% + 4px),
+      #09a4ff44 52%, #0077ff12 60%, transparent 87%),
+    linear-gradient(90deg, #99eaff0e 50%, transparent 50%);
+  transform: translateX(-50%) skewX(-23deg);
+  filter: blur(1.6px);
+  mask-image: radial-gradient(ellipse 50% 47%, #000 6%, transparent 98%);
+}
+.site-backdrop-light::before {
+  left: 4%;
+}
+.site-backdrop-light::after {
+  /* A shorter reflection of the orange used on listing badges. */
+  left: 96%;
+  top: 49%;
+  width: min(47vw, 610px);
+  height: 54%;
+  background:
+    radial-gradient(ellipse 13% 44% at center, #ff926b59, transparent 85%),
+    linear-gradient(90deg, transparent 12%, #d9775726 40%, #ff926b61 47%,
+      #ff926bd1 calc(50% - 4px), #fff1ce 50%, #ff926bcc calc(50% + 4px),
+      #d977574d 54%, transparent 84%),
+    linear-gradient(90deg, #ff926b14 50%, transparent 50%);
+  transform: translateX(-50%) rotate(180deg) skewX(-23deg);
+}
+@media (max-width: 900px) {
+  .site-backdrop-light::before,
+  .site-backdrop-light::after {
+    width: 65vw;
+    height: 62%;
+    transform: translateX(-50%) skewX(-13deg);
+    filter: blur(3px);
+  }
+  .site-backdrop-light::before { left: .5%; }
+  .site-backdrop-light::after { left: 99.5%; top: 54%; height: 49%; width: 56vw; }
+  html[data-theme="dark"] .site-backdrop-photo {
+    background-size: auto 48%;
+    opacity: .19;
+  }
+}
+
+html[data-theme="dark"] :is(.bg-surface, .bg-surface-soft) {
+  background-image: linear-gradient(135deg, #75edff0d, #00070e73 54%, #04131e9e);
+  box-shadow: inset 0 1px #c7fcff14;
+}
+
+/* Fade the artwork into the live backdrop without dimming the headline or controls. */
+.showroom-hero-art {
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom,
+    #000 48%, #000000f0 58%, #000000bc 69%, #00000065 81%,
+    #0000001a 92%, transparent 100%);
+}
+
+.showroom-hero-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #000, #0006 9%, transparent 27%);
 }
 
 html[data-theme="light"] .lux-hero-badge {
@@ -393,11 +482,12 @@ html[data-theme="light"] .lux-story-ring {
 
 /* زجاج فاخر حيّ — لون موحّد لكل البطاقات، دون نقاط */
 :root {
-  --glass-screen-bg: rgba(5, 14, 28, 0.28);
+  --glass-screen-bg: rgba(0, 5, 9, .13);
   --glass-surface-bg: linear-gradient(
-    165deg,
-    rgba(8, 24, 42, 0.54) 0%,
-    rgba(3, 10, 22, 0.62) 100%
+    145deg,
+    rgba(47, 88, 103, .50),
+    rgba(4, 15, 22, .62) 54%,
+    rgba(8, 33, 42, .52)
   );
   --glass-surface-solid: rgba(6, 16, 30, 0.28);
   --glass-panel-bg: var(--glass-surface-bg);
@@ -407,9 +497,9 @@ html[data-theme="light"] .lux-story-ring {
   --glass-bg: var(--glass-surface-solid);
   --glass-bg-soft: rgba(6, 16, 30, 0.38);
   --glass-bg-panel: var(--glass-surface-solid);
-  --glass-border: rgba(61, 231, 255, 0.22);
+  --glass-border: rgba(103, 233, 255, .39);
   --glass-border-accent: rgba(126, 243, 255, 0.55);
-  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(61, 231, 255, 0.04);
+  --glass-shadow: inset 0 1px 0 #d5faff1a, 0 10px 30px #0004, 0 0 24px #0fcaff12;
   --glass-shadow-hover:
     0 18px 48px rgba(0, 0, 0, 0.42),
     0 0 28px rgba(61, 231, 255, 0.18),
@@ -420,14 +510,7 @@ html[data-theme="light"] .lux-story-ring {
 .site-glass-screen {
   position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(61, 231, 255, 0.1), transparent 55%),
-    radial-gradient(ellipse 70% 40% at 100% 30%, rgba(61, 231, 255, 0.06), transparent 50%),
-    radial-gradient(ellipse 60% 35% at 0% 85%, rgba(45, 180, 210, 0.05), transparent 45%),
-    var(--glass-screen-bg);
-  background-size: auto, auto, auto, auto;
-  backdrop-filter: blur(10px) saturate(1.35);
-  -webkit-backdrop-filter: blur(10px) saturate(1.35);
+  background: var(--glass-screen-bg);
   box-shadow: inset 0 1px 0 rgba(126, 243, 255, 0.1);
 }
 
@@ -460,8 +543,9 @@ html[data-theme="light"] .lux-story-ring {
 /* بطاقات السيارات والإعلانات */
 .glass-card {
   box-shadow:
-    0 14px 36px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(126, 243, 255, 0.08);
+    0 12px 32px #0005,
+    0 0 28px #18d3ff1a,
+    inset 0 1px 0 #d5faff24;
   position: relative;
   z-index: 0;
   transform-origin: center;
@@ -482,11 +566,6 @@ html[data-theme="light"] .lux-story-ring {
 
 .glass-card:hover .glass-card-info {
   transform: translateY(-8px);
-}
-
-.site-backdrop-dots {
-  background-attachment: fixed;
-  transform: translateZ(0);
 }
 
 .lux-card:hover {

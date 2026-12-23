@@ -335,20 +335,22 @@ export default async function HomePage({
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-[#09141f]">
-        <div className="absolute inset-x-0 top-0 -z-10 h-[min(67vw,360px)] md:h-full">
-          {heroCar?.cover && (
-            <CarImage
-              src={heroCar.cover}
-              alt={heroCar.title}
-              fill
-              priority
-              quality={90}
-              sizes="100vw"
-              className="object-cover object-center"
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#09141f] via-[#09141f]/30 via-45% to-transparent md:from-black/85 md:via-black/45" />
+      <section className="relative isolate">
+        <div className="showroom-hero-art pointer-events-none absolute inset-0 -z-10 bg-[#09141f]">
+          <div className="absolute inset-x-0 top-0 h-[min(67vw,360px)] md:h-full">
+            {heroCar?.cover && (
+              <CarImage
+                src={heroCar.cover}
+                alt={heroCar.title}
+                fill
+                priority
+                quality={90}
+                sizes="100vw"
+                className="object-cover object-center"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#09141f] via-[#09141f]/40 via-45% to-transparent md:from-black/80 md:via-black/50" />
+          </div>
         </div>
         <div className={`mx-auto flex min-h-[300px] max-w-7xl flex-col justify-end px-4 pb-6 ${heroCar?.cover ? 'pt-[min(45vw,240px)]' : 'pt-16'} md:min-h-[max(420px,29vw)] md:pb-10 md:pt-16`}>
           <h1 className="font-display max-w-2xl text-3xl font-bold leading-[1.25] text-white drop-shadow md:text-5xl">
@@ -366,7 +368,7 @@ export default async function HomePage({
             {catalog.sell && (
               <Link
                 href="/sell"
-                className="rounded-xl border border-white/60 bg-black/25 px-6 py-3 text-sm font-bold text-white transition hover:bg-white hover:text-black md:text-base"
+                className="rounded-xl border border-white/60 bg-black/60 px-6 py-3 text-sm font-bold text-white transition hover:bg-white hover:text-black md:text-base"
               >
                 {isEn ? 'Sell your car' : 'بِع سيارتك'}
               </Link>
@@ -375,7 +377,7 @@ export default async function HomePage({
           {heroCar && (
             <Link
               href={`/inventory/${heroCar.id}`}
-              className="mt-4 inline-flex flex-col items-start gap-0.5 self-start rounded-xl bg-black/45 px-3.5 py-2 text-white backdrop-blur-sm transition hover:bg-black/60"
+              className="mt-4 inline-flex flex-col items-start gap-0.5 self-start rounded-xl bg-black/70 px-3.5 py-2 text-white backdrop-blur-sm transition hover:bg-black/60"
             >
               <span dir="ltr" className="text-sm font-semibold">{heroCar.title}</span>
               {heroCar.cashPrice > 0 && (

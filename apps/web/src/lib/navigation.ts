@@ -19,27 +19,20 @@ export const SITE = {
 export type NavLink = { href: string; labelKey: string };
 export type NavGroup = { labelKey: string; items: NavLink[] };
 
-/** قائمة رئيسية ظاهرة بالكامل على الشاشة */
-export const primaryNav: Array<NavLink | NavGroup> = [
-  { href: '/inventory', labelKey: 'cars' },
-  { href: '/compare', labelKey: 'compare' },
-  { href: '/saved', labelKey: 'saved' },
-  { href: '/sold', labelKey: 'sold' },
-  { href: '/plates', labelKey: 'plates' },
-  { href: '/financing', labelKey: 'financing' },
-  { href: '/valuation', labelKey: 'valuation' },
-  { href: '/charging', labelKey: 'charging' },
-  { href: '/wholesale', labelKey: 'wholesale' },
-  { href: '/about', labelKey: 'about' },
-];
-
-/** روابط ظاهرة بجانب الشعار على الكمبيوتر */
-export const desktopNav: NavLink[] = [
+/** روابط قائمة الترويسة على جميع الشاشات */
+export const primaryNav = [
   { href: '/inventory', labelKey: 'cars' },
   { href: '/financing', labelKey: 'financing' },
   { href: '/sell', labelKey: 'sellCar' },
   { href: '/about', labelKey: 'about' },
-];
+  { href: '/compare', labelKey: 'compare' },
+  { href: '/saved', labelKey: 'saved' },
+  { href: '/sold', labelKey: 'sold' },
+  { href: '/plates', labelKey: 'plates' },
+  { href: '/valuation', labelKey: 'valuation' },
+  { href: '/charging', labelKey: 'charging' },
+  { href: '/wholesale', labelKey: 'wholesale' },
+] as const satisfies readonly NavLink[];
 
 /** القائمة الكاملة (للتوافق مع المكوّنات القديمة) */
 export const mainNav: Array<NavLink | NavGroup> = [

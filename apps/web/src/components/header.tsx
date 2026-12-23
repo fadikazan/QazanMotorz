@@ -3,12 +3,15 @@
 import { FadiCard } from '@/components/fadi-card';
 import { useLighting } from '@/components/use-lighting';
 import Image from 'next/image';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
-import { Heart, Menu, MessageCircle, Moon, Phone, Sun, X } from 'lucide-react';
+import {
+  BadgeCheck, Calculator, Car, ClipboardList, Columns2, CreditCard, Heart, Info,
+  Menu, MessageCircle, Phone, Store, Tag, X, Zap,
+} from 'lucide-react';
 import { useSavedCars } from '@/lib/shortlist';
-import { desktopNav, primaryNav, SITE, type NavLink, type NavGroup } from '@/lib/navigation';
+import { primaryNav, SITE } from '@/lib/navigation';
 import { LocaleCurrencySwitcher } from '@/components/locale-currency-switcher';
 import { Link, usePathname } from '@/i18n/navigation';
 import { OPEN_WA_EVENT } from '@/components/whatsapp-lead-capture';
@@ -17,22 +20,24 @@ import { isHrefVisible } from '@/lib/site-sections';
 import { getWaLeadCopy } from '@/lib/wa-lead-copy';
 import type { CatalogVisibility } from '@/lib/api';
 
-function isGroup(item: NavLink | NavGroup): item is NavGroup {
-  return 'items' in item;
-}
+const menuIcons = {
+  cars: Car, financing: Calculator, sellCar: Tag, about: Info, compare: Columns2,
+  saved: Heart, sold: BadgeCheck, plates: CreditCard, valuation: ClipboardList,
+  charging: Zap, wholesale: Store,
+};
 
-function BrandLockup({ drawer = false }: { drawer?: boolean }) {
+function BrandLockup({ onHome }: { onHome?: () => void }) {
   return (
     <span
       dir="ltr"
       className={`brand-lockup grid min-w-0 max-w-full grid-cols-[30%_1fr] items-center gap-0.5 bg-[#000] ${
-        drawer
+        onHome
           ? 'w-48 rounded-2xl py-1 pl-1 pr-2.5'
           : 'w-40 rounded-xl py-0.5 pl-1 pr-2 sm:w-60 sm:rounded-[18px] sm:py-1 sm:pl-1.5 sm:pr-3'
       }`}
     >
       <FadiCard className="w-full" />
-      <Link href="/" className="flex min-h-10 min-w-0 items-center" aria-label="Qazan Motors">
+      <Link href="/" onClick={onHome} className="flex min-h-10 min-w-0 items-center" aria-label="Qazan Motors">
         <Image
           src="/brand/qazan-logo.png"
           alt="Qazan Motors"
@@ -48,15 +53,27 @@ function BrandLockup({ drawer = false }: { drawer?: boolean }) {
 
 function LightingSwitch({ night, toggle }: { night: boolean; toggle: () => void }) {
   const isEn = useLocale() === 'en';
-  const label = isEn ? 'Night lighting' : 'الإضاءة الليلية';
-  const day = isEn ? 'Day lighting' : 'الإضاءة النهارية';
+  const turnOn = isEn ? 'Switch to day mode' : 'تشغيل اللمبة والوضع النهاري';
+  const turnOff = isEn ? 'Switch to night mode' : 'إطفاء اللمبة والوضع الليلي';
 
   return (
-    <button type="button" className="lighting-switch" onClick={toggle}
-      role="switch" aria-checked={night} aria-label={label} title={night ? day : label}>
-      <span dir="ltr" aria-hidden="true">
-        <Sun size={16} />
-        <Moon size={15} />
+    <button
+      type="button"
+      className="lighting-switch"
+      onClick={toggle}
+      role="switch"
+      aria-checked={!night}
+      aria-label={isEn ? 'Day lighting' : 'الإضاءة النهارية'}
+      title={night ? turnOn : turnOff}
+    >
+      <span aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor"
+          strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+          <path className="bulb-rays" d="M16 1.5v2.2M6.8 5.1l1.6 1.6M25.2 5.1l-1.6 1.6M2.8 14H5m22 0h2.2M5.6 22.5l1.8-1.4m17.2 0 1.8 1.4" />
+          <path className="bulb-glass" d="M12.6 23c0-3.1-4.1-4.5-4.1-9.2a7.5 7.5 0 0 1 15 0c0 4.7-4.1 6.1-4.1 9.2Z" />
+          <path className="bulb-filament" d="M16 22.8v-6.5l-2.7-2.7m2.7 2.7 2.7-2.7" />
+          <path d="M12.9 26h6.2m-5 2.9h3.8" />
+        </svg>
       </span>
     </button>
   );
@@ -67,24 +84,27 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
   const tf = useTranslations('footer');
   const waLabel = getWaLeadCopy(useLocale()).fabLabel;
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDialogElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const isEn = useLocale() === 'en';
   const { auto, night, sunset, choose } = useLighting(initialNight, initialAuto);
 
   useEffect(() => {
-    if (!mobileOpen) return;
+    const dialog = menu.current;
+    if (!menuOpen || !dialog) return;
+    const button = trigger.current;
+    dialog.showModal();
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
+      dialog.close();
       document.body.style.overflow = prev;
+      button?.focus({ preventScroll: true });
     };
-  }, [mobileOpen]);
+  }, [menuOpen]);
 
-  const navItems = useMemo(
-    () =>
-      primaryNav.filter((item) => isGroup(item) || isHrefVisible(item.href, catalog)),
-    [catalog],
-  );
+  const navItems = primaryNav.filter((item) => isHrefVisible(item.href, catalog));
 
   return (
     <header className="site-header sticky top-0 z-50 print:hidden">
@@ -94,8 +114,11 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
           <button
             type="button"
             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-foreground/30 text-foreground transition hover:bg-foreground/5"
+            ref={trigger}
             aria-label={tf('menu')}
-            onClick={() => setMobileOpen(true)}
+            aria-expanded={menuOpen}
+            aria-haspopup="dialog"
+            onClick={() => setMenuOpen(true)}
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -111,101 +134,79 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
           {catalog.cars && <SavedLink />}
         </div>
 
-        <nav className="hidden items-center gap-1 xl:flex" aria-label={tf('menu')}>
-          {desktopNav
-            .filter((item) => isHrefVisible(item.href, catalog))
-            .map((item) => {
-              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`rounded-full px-4 py-2 text-[15px] font-semibold transition ${
-                    active ? 'bg-accent/10 text-accent' : 'text-white/90 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  {t(item.labelKey)}
-                </Link>
-              );
-            })}
-        </nav>
-
         <div className="header-brand mr-auto flex min-w-0 items-center ltr:order-first">
           <BrandLockup />
         </div>
       </div>
 
-      {mobileOpen &&
-        // portal: backdrop-filter على الهيدر يحصر fixed داخله
+      {menuOpen &&
         createPortal(
-        <div className="fixed inset-0 z-[100]">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
-          <div className="site-drawer absolute inset-y-0 end-0 flex w-[min(86%,20rem)] flex-col overflow-y-auto border-s border-accent/20 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-foreground/15 p-4">
-              <BrandLockup drawer />
-              <button type="button" onClick={() => setMobileOpen(false)} aria-label={tf('close')} className="text-foreground">
-                <X className="h-6 w-6" />
-              </button>
+          <dialog
+            ref={menu}
+            aria-label={tf('menu')}
+            onCancel={() => setMenuOpen(false)}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) setMenuOpen(false);
+            }}
+            className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 text-foreground backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+          >
+            <div className="site-drawer absolute inset-y-0 right-0 flex w-[min(90%,21rem)] flex-col overflow-y-auto overscroll-contain border-l border-accent/20 shadow-2xl">
+              <div className="flex shrink-0 items-center justify-between bg-[#000] px-4 py-3" dir="ltr">
+                <BrandLockup onHome={() => setMenuOpen(false)} />
+                <button type="button" onClick={() => setMenuOpen(false)} aria-label={tf('close')}
+                  className="grid size-10 place-items-center rounded-full border border-white/30 text-white hover:bg-white/10">
+                  <X className="size-5" />
+                </button>
+              </div>
+              <nav aria-label={tf('menu')} className="flex-1 p-3">
+                {navItems.map((item) => {
+                  const Icon = menuIcons[item.labelKey];
+                  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => setMenuOpen(false)}
+                      className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-accent/5 aria-[current=page]:bg-accent/10 aria-[current=page]:text-accent"
+                    >
+                      <Icon size={18} className="shrink-0 text-accent" aria-hidden />
+                      {t(item.labelKey)}
+                    </Link>
+                  );
+                })}
+              </nav>
+              <div className="flex flex-col gap-3 border-t border-foreground/15 px-4 py-3">
+                <LocaleCurrencySwitcher compact />
+                <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-accent/30 p-3 text-sm">
+                  <span>{isEn ? 'Amman sunset mode' : 'وضع غروب عمّان'}
+                    <small className="block text-foreground/70">{isEn ? 'Automatic · sunset ' : 'تلقائي · الغروب '}{sunset}</small>
+                  </span>
+                  <input type="checkbox" checked={auto} className="size-5 accent-accent"
+                    onChange={() => choose(auto ? (night ? 'dark' : 'light') : 'auto')} />
+                </label>
+              </div>
+              <div className="space-y-2 border-t border-foreground/15 p-4">
+                <a
+                  href={`tel:${SITE.phone.replace(/\s+/g, '')}`}
+                  className="flex items-center justify-center gap-2 py-2 text-sm text-foreground/75 hover:text-foreground"
+                  dir="ltr"
+                >
+                  <Phone className="h-4 w-4" />
+                  {SITE.phoneDisplay ?? SITE.phone}
+                </a>
+                <Link
+                  href="/account"
+                  onClick={() => setMenuOpen(false)}
+                  className="block rounded-full border border-foreground/30 py-3 text-center text-sm font-medium text-foreground"
+                >
+                  {t('account')}
+                </Link>
+              </div>
             </div>
-            <div className="flex flex-col gap-3 border-b border-foreground/15 px-4 py-3">
-              <LocaleCurrencySwitcher compact />
-              <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-accent/30 p-3 text-sm">
-                <span>{isEn ? 'Amman sunset mode' : 'وضع غروب عمّان'}
-                  <small className="block text-foreground/70">{isEn ? 'Automatic · sunset ' : 'تلقائي · الغروب '}{sunset}</small>
-                </span>
-                <input type="checkbox" checked={auto} className="size-5 accent-accent"
-                  onChange={() => choose(auto ? (night ? 'dark' : 'light') : 'auto')} />
-              </label>
-            </div>
-            <nav className="min-h-24 flex-1 overflow-y-auto p-3">
-              {navItems.map((item) =>
-                isGroup(item) ? (
-                  <div key={item.labelKey} className="mb-3">
-                    <p className="mb-1 px-3 text-xs font-semibold tracking-wider text-foreground/50">{t(item.labelKey)}</p>
-                    {item.items.filter((sub) => isHrefVisible(sub.href, catalog)).map((sub) => (
-                      <Link
-                        key={sub.href}
-                        href={sub.href}
-                        onClick={() => setMobileOpen(false)}
-                        className="block rounded-xl px-3 py-2.5 text-sm text-foreground hover:bg-foreground/5"
-                      >
-                        {t(sub.labelKey)}
-                      </Link>
-                    ))}
-                  </div>
-                ) : (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="block rounded-xl px-3 py-2.5 text-sm font-medium text-foreground hover:bg-foreground/5"
-                  >
-                    {t(item.labelKey)}
-                  </Link>
-                ),
-              )}
-            </nav>
-            <div className="space-y-2 border-t border-foreground/15 p-4">
-              <a
-                href={`tel:${SITE.phone.replace(/\s+/g, '')}`}
-                className="flex items-center justify-center gap-2 py-2 text-sm text-foreground/75 hover:text-foreground"
-                dir="ltr"
-              >
-                <Phone className="h-4 w-4" />
-                {SITE.phoneDisplay ?? SITE.phone}
-              </a>
-              <Link
-                href="/account"
-                onClick={() => setMobileOpen(false)}
-                className="block rounded-full border border-foreground/30 py-3 text-center text-sm font-medium text-foreground"
-              >
-                {t('account')}
-              </Link>
-            </div>
-          </div>
-        </div>,
-        document.body,
-      )}
+          </dialog>,
+          document.body,
+        )}
     </header>
   );
 }
