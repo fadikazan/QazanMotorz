@@ -337,7 +337,8 @@ export default async function HomePage({
     <>
       <section className="under-header relative isolate">
         <div className="showroom-hero-art pointer-events-none absolute inset-0 -z-10 bg-[#09141f]">
-          <div className="absolute inset-x-0 top-0 h-[min(67vw,360px)] md:h-full">
+          {/* على الجوال تذوب الصورة قبل حافتها السفلية، وإلا ظهر خط رفيع عندها. */}
+          <div className="absolute inset-x-0 top-0 h-[min(67vw,360px)] max-md:[mask-image:linear-gradient(#000_72%,transparent_97%)] md:h-full">
             {heroCar?.cover && (
               <CarImage
                 src={heroCar.cover}
