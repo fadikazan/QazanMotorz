@@ -14,6 +14,8 @@ test('profile, automatic Amman lighting and manual override', async ({page}) => 
   const automatic = page.getByRole('checkbox', { name: /غروب عمّان/ });
   await automatic.check();
   await expect(page.locator('html')).toHaveAttribute('data-solar', 'true');
+  await expect(page.locator('header.site-header')).toHaveCSS('background-color','rgb(0, 0, 0)');
+  await expect(page.locator('header.site-header')).toHaveCSS('background-image','none');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-solar', 'true');
   await page.getByRole('switch').click();

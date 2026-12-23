@@ -2,7 +2,7 @@
 
 import { FadiCard } from '@/components/fadi-card';
 import { useLighting } from '@/components/use-lighting';
-import { BrandLogo } from '@/components/brand-logo';
+import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
@@ -21,19 +21,26 @@ function isGroup(item: NavLink | NavGroup): item is NavGroup {
   return 'items' in item;
 }
 
-function BrandLockup({
-  markClass = 'w-16 sm:w-[4.75rem]',
-  logoClass = 'h-9 sm:h-11',
-}: {
-  markClass?: string;
-  logoClass?: string;
-}) {
-  // اتجاه ثابت للعربية والإنجليزية: الصورة ثم اللوقو (من اليسار لليمين)
+function BrandLockup({ drawer = false }: { drawer?: boolean }) {
   return (
-    <span className="brand-lockup flex items-center gap-2.5 sm:gap-3" dir="ltr">
-      <FadiCard className={markClass} />
-      <Link href="/" className="min-w-0" aria-label="Qazan Motors">
-        <BrandLogo priority className={`${logoClass} w-auto`} />
+    <span
+      dir="ltr"
+      className={`brand-lockup grid min-w-0 max-w-full grid-cols-[30%_1fr] items-center gap-0.5 bg-[#000] ${
+        drawer
+          ? 'w-48 rounded-2xl py-1 pl-1 pr-2.5'
+          : 'w-40 rounded-xl py-0.5 pl-1 pr-2 sm:w-60 sm:rounded-[18px] sm:py-1 sm:pl-1.5 sm:pr-3'
+      }`}
+    >
+      <FadiCard className="w-full" />
+      <Link href="/" className="flex min-h-10 min-w-0 items-center" aria-label="Qazan Motors">
+        <Image
+          src="/brand/qazan-logo.png"
+          alt="Qazan Motors"
+          width={912}
+          height={297}
+          priority
+          className="h-auto w-full"
+        />
       </Link>
     </span>
   );
@@ -80,9 +87,9 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
   );
 
   return (
-    <header className="glass-panel glass-flush sticky top-0 z-50">
-      <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-3 sm:gap-4 sm:px-4 sm:py-4">
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+    <header className="site-header sticky top-0 z-50 print:hidden">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-3 max-[400px]:gap-1 max-[400px]:px-2 sm:gap-4 sm:px-4 sm:py-4">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2 max-[400px]:gap-0.5 max-[400px]:[&>.h-10]:size-8">
           <BackChevron />
           <button
             type="button"
@@ -94,7 +101,7 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
           </button>
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-green-500/60 text-green-400 transition hover:bg-green-500/10"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-green-500/60 text-[#4ade80] transition hover:bg-green-500/10"
             aria-label={waLabel}
             onClick={() => window.dispatchEvent(new Event(OPEN_WA_EVENT))}
           >
@@ -114,7 +121,7 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
                   key={item.href}
                   href={item.href}
                   className={`rounded-full px-4 py-2 text-[15px] font-semibold transition ${
-                    active ? 'bg-accent/10 text-accent' : 'text-foreground/85 hover:bg-foreground/5 hover:text-foreground'
+                    active ? 'bg-accent/10 text-accent' : 'text-white/90 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   {t(item.labelKey)}
@@ -124,7 +131,7 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
         </nav>
 
         <div className="header-brand mr-auto flex min-w-0 items-center ltr:order-first">
-          <BrandLockup markClass="w-12 sm:w-[4.75rem]" logoClass="h-7 sm:h-11" />
+          <BrandLockup />
         </div>
       </div>
 
@@ -135,7 +142,7 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
           <div className="site-drawer absolute inset-y-0 end-0 flex w-[min(86%,20rem)] flex-col overflow-y-auto border-s border-accent/20 shadow-2xl">
             <div className="flex items-center justify-between border-b border-foreground/15 p-4">
-              <BrandLockup markClass="w-14" logoClass="h-8" />
+              <BrandLockup drawer />
               <button type="button" onClick={() => setMobileOpen(false)} aria-label={tf('close')} className="text-foreground">
                 <X className="h-6 w-6" />
               </button>
@@ -215,7 +222,7 @@ function SavedLink() {
       className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-attention/50 text-attention"
     >
       <Heart className="h-5 w-5 fill-current" />
-      <span className="absolute -end-1 -top-1 min-w-5 rounded-full bg-attention px-1 text-center text-[11px] font-bold leading-5 text-white">
+      <span className="absolute -end-1 -top-1 min-w-5 rounded-full bg-attention px-1 text-center text-[11px] font-bold leading-5 text-black">
         {count}
       </span>
     </Link>
