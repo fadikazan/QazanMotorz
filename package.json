@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev": "turbo dev",
+    "dev:latest": "bash scripts/start-dev.sh",
+    "db:sync": "bash scripts/sync-db-from-postgresapp.sh",
     "build": "turbo build",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
