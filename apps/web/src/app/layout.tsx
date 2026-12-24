@@ -52,12 +52,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     getCatalogVisibility(),
   ]);
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
-  const theme = (await cookies()).get('qazan-theme')?.value;
-  const auto = theme === 'auto';
-  const night = auto ? ammanLight().night : theme === 'dark';
+  const lights = (await cookies()).get('qazan-lights')?.value;
+  const auto = lights === 'auto';
+  const lightsOn = auto ? ammanLight().night : lights !== 'off';
 
   return (
-    <html lang={locale} dir={dir} data-theme={night ? 'dark' : 'light'} suppressHydrationWarning>
+    <html lang={locale} dir={dir} data-theme="dark" data-lights={lightsOn ? 'on' : 'off'} suppressHydrationWarning>
       <body className={`${cairo.className} flex min-h-screen flex-col font-sans`}>
         <AppProviders
           initialLocale={locale}
@@ -65,7 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           <SiteBackdrop />
           <div className="site-glass-screen z-[1] flex min-h-screen flex-col">
-            <Header catalog={catalog} initialNight={night} initialAuto={auto} />
+            <Header catalog={catalog} initialLights={lightsOn} initialAuto={auto} />
             <div className="flex min-h-0 flex-1 flex-col">
               <main className="flex-1">{children}</main>
               <Footer catalog={catalog} />

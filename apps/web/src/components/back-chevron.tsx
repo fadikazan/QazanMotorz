@@ -26,7 +26,7 @@ export function BackChevron() {
       type="button"
       onClick={goBack}
       aria-label={isEn ? 'Back' : 'رجوع'}
-      className="header-glass inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-accent transition active:opacity-50"
+      className="header-button inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-accent transition active:opacity-50"
     >
       <ChevronLeft className="h-6 w-6 rtl:rotate-180" strokeWidth={2.5} />
     </button>

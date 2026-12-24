@@ -33,7 +33,7 @@ function BrandLockup({ onHome }: { onHome?: () => void }) {
       className={`brand-lockup grid min-w-0 max-w-full grid-cols-[30%_1fr] items-center gap-0.5 ${
         onHome
           ? 'w-48 rounded-2xl py-1 pl-1 pr-2.5'
-          : 'header-glass w-40 rounded-full py-0.5 pl-1.5 pr-3.5 sm:w-60 sm:py-1 sm:pl-2.5 sm:pr-5'
+          : 'w-40 py-0.5 sm:w-60 sm:py-1'
       }`}
     >
       <FadiCard className="w-full" />
@@ -44,10 +44,10 @@ function BrandLockup({ onHome }: { onHome?: () => void }) {
   );
 }
 
-function LightingSwitch({ night, toggle }: { night: boolean; toggle: () => void }) {
+function LightingSwitch({ on, toggle }: { on: boolean; toggle: () => void }) {
   const isEn = useLocale() === 'en';
-  const turnOn = isEn ? 'Switch to day mode' : 'تشغيل اللمبة والوضع النهاري';
-  const turnOff = isEn ? 'Switch to night mode' : 'إطفاء اللمبة والوضع الليلي';
+  const turnOn = isEn ? 'Turn on the car lights' : 'تشغيل أضواء السيارات';
+  const turnOff = isEn ? 'Turn off the car lights' : 'إطفاء أضواء السيارات';
 
   return (
     <button
@@ -55,11 +55,11 @@ function LightingSwitch({ night, toggle }: { night: boolean; toggle: () => void 
       className="lighting-switch"
       onClick={toggle}
       role="switch"
-      aria-checked={!night}
-      aria-label={isEn ? 'Day lighting' : 'الإضاءة النهارية'}
-      title={night ? turnOn : turnOff}
+      aria-checked={on}
+      aria-label={isEn ? 'Car lights' : 'أضواء السيارات'}
+      title={on ? turnOff : turnOn}
     >
-      <span aria-hidden="true" className="header-glass">
+      <span aria-hidden="true" className="header-button">
         <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor"
           strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
           <path className="bulb-rays" d="M16 1.5v2.2M6.8 5.1l1.6 1.6M25.2 5.1l-1.6 1.6M2.8 14H5m22 0h2.2M5.6 22.5l1.8-1.4m17.2 0 1.8 1.4" />
@@ -72,7 +72,7 @@ function LightingSwitch({ night, toggle }: { night: boolean; toggle: () => void 
   );
 }
 
-export function Header({ catalog, initialNight, initialAuto }: { catalog: CatalogVisibility; initialNight: boolean; initialAuto: boolean }) {
+export function Header({ catalog, initialLights, initialAuto }: { catalog: CatalogVisibility; initialLights: boolean; initialAuto: boolean }) {
   const t = useTranslations('nav');
   const tf = useTranslations('footer');
   const waLabel = getWaLeadCopy(useLocale()).fabLabel;
@@ -81,7 +81,7 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
   const menu = useRef<HTMLDialogElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const isEn = useLocale() === 'en';
-  const { auto, night, sunset, choose } = useLighting(initialNight, initialAuto);
+  const { auto, on, sunset, choose } = useLighting(initialLights, initialAuto);
 
   useEffect(() => {
     const dialog = menu.current;
@@ -101,34 +101,36 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
 
   return (
     <header className="site-header pointer-events-none sticky top-0 z-50 print:hidden">
-      <div className="mx-auto flex h-(--header-h) max-w-7xl items-center gap-2 px-3 pt-(--safe-top) max-[400px]:gap-1 max-[400px]:px-2 sm:gap-4 sm:px-4">
-        <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2 max-[400px]:gap-1 max-[400px]:[&>.h-10]:size-8">
-          <BackChevron />
-          <button
-            type="button"
-            className="header-glass inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground transition"
-            ref={trigger}
-            aria-label={tf('menu')}
-            aria-expanded={menuOpen}
-            aria-haspopup="dialog"
-            onClick={() => setMenuOpen(true)}
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            className="header-glass inline-flex h-10 w-10 items-center justify-center rounded-full text-[#86ffb0] transition"
-            aria-label={waLabel}
-            onClick={() => window.dispatchEvent(new Event(OPEN_WA_EVENT))}
-          >
-            <MessageCircle className="h-5 w-5" />
-          </button>
-          <LightingSwitch night={night} toggle={() => choose(night ? 'light' : 'dark')} />
-          {catalog.cars && <SavedLink />}
-        </div>
+      <div className="flex h-(--header-h) items-center px-2 pt-(--safe-top) sm:px-4">
+        <div className="header-glass pointer-events-auto flex w-full items-center gap-2 rounded-full px-2 max-[400px]:gap-1 sm:gap-4 sm:px-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 max-[400px]:gap-1 max-[400px]:[&>.h-10]:size-8">
+            <BackChevron />
+            <button
+              type="button"
+              className="header-button inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground transition"
+              ref={trigger}
+              aria-label={tf('menu')}
+              aria-expanded={menuOpen}
+              aria-haspopup="dialog"
+              onClick={() => setMenuOpen(true)}
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              className="header-button inline-flex h-10 w-10 items-center justify-center rounded-full text-[#86ffb0] transition"
+              aria-label={waLabel}
+              onClick={() => window.dispatchEvent(new Event(OPEN_WA_EVENT))}
+            >
+              <MessageCircle className="h-5 w-5" />
+            </button>
+            <LightingSwitch on={on} toggle={() => choose(on ? 'off' : 'on')} />
+            {catalog.cars && <SavedLink />}
+          </div>
 
-        <div className="header-brand pointer-events-auto mr-auto flex min-w-0 items-center ltr:order-first">
-          <BrandLockup />
+          <div className="header-brand mr-auto flex min-w-0 items-center ltr:order-first">
+            <BrandLockup />
+          </div>
         </div>
       </div>
 
@@ -172,11 +174,11 @@ export function Header({ catalog, initialNight, initialAuto }: { catalog: Catalo
               <div className="flex flex-col gap-3 border-t border-foreground/15 px-4 py-3">
                 <LocaleCurrencySwitcher compact />
                 <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-accent/30 p-3 text-sm">
-                  <span>{isEn ? 'Amman sunset mode' : 'وضع غروب عمّان'}
+                  <span>{isEn ? 'Car lights at Amman sunset' : 'أضواء السيارات مع غروب عمّان'}
                     <small className="block text-foreground/70">{isEn ? 'Automatic · sunset ' : 'تلقائي · الغروب '}{sunset}</small>
                   </span>
                   <input type="checkbox" checked={auto} className="size-5 accent-accent"
-                    onChange={() => choose(auto ? (night ? 'dark' : 'light') : 'auto')} />
+                    onChange={() => choose(auto ? (on ? 'on' : 'off') : 'auto')} />
                 </label>
               </div>
               <div className="space-y-2 border-t border-foreground/15 p-4">
@@ -213,7 +215,7 @@ function SavedLink() {
     <Link
       href="/saved"
       aria-label={t('saved')}
-      className="header-glass relative inline-flex h-10 w-10 items-center justify-center rounded-full text-attention"
+      className="header-button relative inline-flex h-10 w-10 items-center justify-center rounded-full text-attention"
     >
       <Heart className="h-5 w-5 fill-current" />
       <span className="absolute -end-1 -top-1 min-w-5 rounded-full bg-attention px-1 text-center text-[11px] font-bold leading-5 text-black">

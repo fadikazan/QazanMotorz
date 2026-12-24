@@ -3,14 +3,14 @@
 import { useEffect, useRef } from 'react';
 
 type Point = [x: number, y: number];
-type Ribbon = { path: Point[]; night: string; day: string; width: number; twist: number; speed: number };
+type Ribbon = { path: Point[]; color: string; width: number; twist: number; speed: number };
 
 /* المسارات كنسبة من الشاشة: تنزل من اليسار، تلتف في الوسط، ثم تصعد يميناً. */
 const RIBBONS: Ribbon[] = [
   { path: [[-0.15, 0.1], [0.2, 0.33], [0.55, 0.57], [0.86, 0.4], [0.9, -0.15]],
-    night: '43, 196, 219', day: '0, 172, 204', width: 0.13, twist: 2.3, speed: 1 },
+    color: '43, 196, 219', width: 0.13, twist: 2.3, speed: 1 },
   { path: [[-0.15, 0.46], [0.22, 0.5], [0.58, 0.66], [0.93, 0.42], [1.06, -0.15]],
-    night: '255, 118, 84', day: '244, 112, 74', width: 0.12, twist: 2.9, speed: -0.8 },
+    color: '255, 118, 84', width: 0.12, twist: 2.9, speed: -0.8 },
 ];
 const STRANDS = 40;
 const STEPS = 56;
@@ -29,10 +29,10 @@ function along(path: Point[], p: number): Point {
   return [axis(0), axis(1)];
 }
 
-function paint(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, night: boolean) {
+function paint(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
   ctx.clearRect(0, 0, w, h);
-  // ليلاً تتجمع الألوان كالضوء، ونهاراً تتراكب كحبر شفاف لأن الضوء لا يظهر على الأبيض.
-  ctx.globalCompositeOperation = night ? 'lighter' : 'source-over';
+  // تتجمع الألوان عند التقاطع كالضوء.
+  ctx.globalCompositeOperation = 'lighter';
   const size = Math.min(Math.max(w, h * 0.6), h);
 
   RIBBONS.forEach((ribbon, r) => {
@@ -57,19 +57,18 @@ function paint(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, n
       return [x + nx * reach, y + ny * reach];
     };
 
-    const color = night ? ribbon.night : ribbon.day;
     for (let s = 0; s <= STRANDS; s++) {
       const u = (s / STRANDS) * 2 - 1;
       const edge = Math.abs(u) ** 10;
       ctx.beginPath();
       for (let i = 0; i <= STEPS; i++) ctx.lineTo(...spot(i, u));
       ctx.lineWidth = edge > 0.5 ? 1.4 : (ribbon.width * size * 7) / STRANDS;
-      ctx.strokeStyle = `rgba(${color}, ${(night ? 0.036 : 0.026) + edge * (night ? 0.3 : 0.24)})`;
+      ctx.strokeStyle = `rgba(${ribbon.color}, ${0.036 + edge * 0.3})`;
       ctx.stroke();
     }
 
     if (r === 0) {
-      ctx.fillStyle = night ? '#d8fbff' : '#ffffff';
+      ctx.fillStyle = '#d8fbff';
       for (let k = 0; k < SPARKS; k++) {
         const p = (k * 0.618 + t * 0.006) % 1;
         const [x, y] = spot(Math.floor(p * STEPS), Math.sin(k * 7.3) * 1.15);
@@ -97,8 +96,7 @@ export function SilkRibbons() {
     let frame = 0;
     let last = -FRAME_MS;
 
-    const draw = (now: number) => paint(ctx, el.width, el.height, still.matches ? 0 : now / 1000,
-      document.documentElement.dataset.theme === 'dark');
+    const draw = (now: number) => paint(ctx, el.width, el.height, still.matches ? 0 : now / 1000);
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
       if (now - last < FRAME_MS - 4) return;
@@ -123,13 +121,10 @@ export function SilkRibbons() {
     resize();
     const size = new ResizeObserver(resize);
     size.observe(el);
-    const theme = new MutationObserver(() => still.matches && draw(0));
-    theme.observe(document.documentElement, { attributeFilter: ['data-theme'] });
     still.addEventListener('change', start);
     return () => {
       cancelAnimationFrame(frame);
       size.disconnect();
-      theme.disconnect();
       still.removeEventListener('change', start);
     };
   }, []);

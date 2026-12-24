@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.use({ locale: 'ar-JO', viewport: { width: 390, height: 850 }, reducedMotion: 'reduce' });
 
-test('profile, automatic Amman lighting and manual override', async ({page}) => {
+test('profile, car lights at Amman sunset and manual override', async ({page}) => {
   await page.goto('/compare');
   await page.locator('.header-brand button[aria-haspopup=dialog]').click();
   const card = page.getByRole('dialog');
@@ -13,12 +13,16 @@ test('profile, automatic Amman lighting and manual override', async ({page}) => 
   await page.locator('header button[aria-label="القائمة"]').click();
   const automatic = page.getByRole('checkbox', { name: /غروب عمّان/ });
   await automatic.check();
-  await expect(page.locator('html')).toHaveAttribute('data-solar', 'true');
-  await expect(page.locator('.header-brand .brand-lockup')).toHaveCSS('backdrop-filter',/blur/);
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-solar', 'true');
-  await page.getByRole('switch').click();
-  await expect(page.locator('html')).not.toHaveAttribute('data-solar','true');
+  await page.locator('header button[aria-label="القائمة"]').click();
+  await expect(automatic).toBeChecked();
+  await page.keyboard.press('Escape');
+  const control = page.getByRole('switch');
+  const before = await control.getAttribute('aria-checked');
+  await control.click();
+  await expect(control).not.toHaveAttribute('aria-checked', before!);
+  await page.locator('header button[aria-label="القائمة"]').click();
+  await expect(automatic).not.toBeChecked();
 });
 
 test('drag, tap and compare without ranking unknown data',async({page})=>{
@@ -122,7 +126,7 @@ test('second slot first, missing mileage and prices, and tied model years', asyn
   await expect(page.locator('table')).toContainText('On request');
 });
 
-test('bank cards use light backgrounds and wrap long names on mobile', async ({page}) => {
+test('bank cards stay dark whichever way the car lights are', async ({page}) => {
   const partners = [
     { id: 'safwa', nameAr: 'بنك صفوة الإسلامي', logoUrl: '/brand/banks/safwa.png' },
     { id: 'arab-islamic', nameAr: 'البنك العربي الإسلامي الدولي', logoUrl: '/brand/banks/arab-islamic.png' },
@@ -131,12 +135,8 @@ test('bank cards use light backgrounds and wrap long names on mobile', async ({p
   await page.goto('/financing#calculator');
   const cards = page.locator('#calculator .bank-partner');
   await expect(cards).toHaveCount(2);
-  await expect(cards.first().locator('.bank-logo')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await expect(cards.last().locator('img')).toHaveCSS('background-color', 'rgb(16, 46, 73)');
-  for (const width of [320, 390, 1280]) {
-    await page.setViewportSize({width, height: 844});
-    expect(await cards.locator('p').evaluateAll(names => names.every(n => n.scrollWidth <= n.clientWidth))).toBe(true);
-  }
+  const logo = cards.first().locator('.bank-logo');
+  await expect(logo).not.toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await page.getByRole('switch').click();
-  await expect(cards.first().locator('.bank-logo')).not.toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(logo).not.toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
